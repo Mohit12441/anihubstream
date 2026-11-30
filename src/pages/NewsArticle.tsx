@@ -54,8 +54,10 @@ export function cleanHeadingText(str: string): string {
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // Extract link text from [Title](url)
     .replace(/\*\*(.*?)\*\*/g, '$1')           // Strip bold **
     .replace(/\*(.*?)\*/g, '$1')               // Strip italics *
-    .replace(/^#+\s*/, '')                     // Strip leading hashtags (e.g. ### or #2)
-    .replace(/^#(?=\d)/, '')                   // Strip # right before a number (e.g. #1 -> 1)
+    .replace(/^#+\s*/, '')                     // Strips markdown hashtags (###)
+    .replace(/^#?(?=\d)/, '')                  // Strips '#' before a digit
+    .replace(/^\d+[\.\:\s-]+/, '')             // NEW: Strips numbers and dots (e.g., "3. " or "10: ")
+    .replace(/^#+\s*/, '')                     // Extra safety pass
     .trim();
 }
 
@@ -329,7 +331,10 @@ export function NewsArticle() {
               headline: article.title,
               description: article.excerpt,
               articleSection: article.category,
-              keywords: article.tags?.join(', ') || 'anime news, anime stream, anihubstream',
+              keywords: [
+                ...(article.tags || []),
+                ...(article.targetKeywords || [])
+              ].filter(Boolean).join(', ') || 'anime news, anime stream, anihubstream',
               inLanguage: 'en-US',
               image: [article.coverImage.startsWith('http') ? article.coverImage : `https://anihubstream.com${article.coverImage}`],
               datePublished: `${article.date}T10:00:00+00:00`,
@@ -589,22 +594,27 @@ export function NewsArticle() {
         </div>
 
         <div className="article-cover-wrap">
-          <img
-            src={article.coverImage}
-            alt={article.title}
-            className="article-cover"
-            width={1200}
-            height={675}
-            loading="eager"
-            decoding="async"
-            onError={(e) => {
-              const target = e.currentTarget;
-              if (!target.getAttribute('data-fallback-tried')) {
-                target.setAttribute('data-fallback-tried', 'true');
-                target.src = '/images/banners/banner-spring-2026.jpg';
-              }
-            }}
-          />
+          <div
+            className="hero-image-wrapper"
+            style={{ '--bg-image-url': `url(${article.coverImage})` } as React.CSSProperties}
+          >
+            <img
+              src={article.coverImage}
+              alt={article.title}
+              className="hero-image-front"
+              width={1200}
+              height={675}
+              loading="eager"
+              decoding="async"
+              onError={(e) => {
+                const target = e.currentTarget;
+                if (!target.getAttribute('data-fallback-tried')) {
+                  target.setAttribute('data-fallback-tried', 'true');
+                  target.src = '/images/banners/banner-spring-2026.jpg';
+                }
+              }}
+            />
+          </div>
         </div>
       </div>
 
@@ -699,8 +709,8 @@ export function NewsArticle() {
           </nav>
         )}
 
-        {/* Featured Series Showcase Bar (Positioned below the Lede so answers are first) */}
-        {allMentionedAnime.length > 0 && (
+        {/* Featured Series Showcase Bar (Only for non-ranking articles to avoid duplication) */}
+        {allMentionedAnime.length > 0 && !article.title.includes('Power Rankings') && !article.title.includes('Top 10') && (
           <section className="mentioned-anime-section">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
               <h2 style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.98rem', fontWeight: 800, color: '#fff', margin: 0 }}>
@@ -868,29 +878,7 @@ export function NewsArticle() {
           ))}
         </div>
 
-        {/* Target Semantic & LSI Queries (GEO Citation Discovery) */}
-        {article.targetKeywords && article.targetKeywords.length > 0 && (
-          <div style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.4)', fontWeight: 600, textTransform: 'uppercase' }}>
-              Semantic Search Clusters:
-            </span>
-            {article.targetKeywords.map((kw) => (
-              <span
-                key={kw}
-                style={{
-                  background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(255,255,255,0.08)',
-                  color: 'rgba(255,255,255,0.7)',
-                  fontSize: '0.75rem',
-                  padding: '2px 8px',
-                  borderRadius: 'var(--r-xs)',
-                }}
-              >
-                {kw}
-              </span>
-            ))}
-          </div>
-        )}
+
 
         {/* Backlink & Internal Streaming Call-to-Action */}
         <div

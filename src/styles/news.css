@@ -895,6 +895,36 @@
   }
 }
 
+/* Wrapper for the hero image */
+.hero-image-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #08090f;
+}
+
+/* The blurred background layer */
+.hero-image-wrapper::before {
+  content: "";
+  position: absolute;
+  inset: -20px; /* Scale slightly to hide blur edges */
+  background-image: var(--bg-image-url); /* We will pass this via inline style */
+  background-size: cover;
+  background-position: center;
+  filter: blur(20px) brightness(0.4);
+  z-index: 0;
+}
+
+/* The actual portrait image */
+.hero-image-front {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* Keeps the portrait from stretching */
+}
+
 .article-content {
   font-size: 1.05rem;
   line-height: 1.8;

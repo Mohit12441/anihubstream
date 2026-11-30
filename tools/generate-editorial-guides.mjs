@@ -336,6 +336,19 @@ Every ranked anime is evaluated across three primary metrics:
 
 `.trim();
 
+  const trendingReasons = [
+    "Fans are obsessed with the pacing and animation quality this week.",
+    "A massive plot twist has pushed this series to the top of community discussions.",
+    "Consistent weekly releases and high-tier voice acting keep viewers coming back.",
+    "Strong character development arcs have massively boosted audience engagement.",
+    "The recent episodes have delivered some of the best action sequences of the season.",
+    "Intense emotional payoffs and breathtaking cinematography have captivated global audiences.",
+    "Rapidly growing viewership momentum driven by viral climax scenes and standout direction.",
+    "Unmatched world-building and sharp dialogue make each episode an unmissable weekly event.",
+    "Exceptional sound design and thrilling confrontations have earned stellar community reviews.",
+    "A masterclass in suspense and character growth that dominates global discussion boards."
+  ];
+
   trendingList.forEach((anime, idx) => {
     const rank = idx + 1;
     const title = anime.title || 'Unknown Title';
@@ -351,11 +364,13 @@ Every ranked anime is evaluated across three primary metrics:
       .replace(/\s{2,}/g, ' ')
       .trim();
 
+    const randomReason = trendingReasons[idx % trendingReasons.length];
+
     markdown += `\n\n### #${rank}. ${title}
 - **Global Rank:** #${rank} | **Format:** ${kind} (${season}) | **Rating:** ⭐ ${rating}
 - **Where to Stream:** [Watch on AniHubStream Free](/anime/${slug})
 - **The Narrative Hook:** ${synopsis}
-- **Why It's Trending This Week:** Holding a commanding position across streaming leaderboards, #${rank} excels in weekly momentum, delivering gripping character development and pivotal climaxes that keep viewers eagerly counting down to every new broadcast episode.`;
+- **Why It's Trending This Week:** ${randomReason}`;
   });
 
   markdown += `\n\n---
