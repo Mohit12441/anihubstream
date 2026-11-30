@@ -36,6 +36,11 @@ jobs:
         env:
           BING_WEBMASTER_API_KEY: ${{ secrets.BING_WEBMASTER_API_KEY || '0f95f3641de8422999f1ab7d7acf9f53' }}
           GSC_KEY_JSON: ${{ secrets.GSC_KEY_JSON }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_DATABASE_ID: ${{ secrets.CF_DATABASE_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
         run: |
           if [ -n "$GSC_KEY_JSON" ]; then
             echo "$GSC_KEY_JSON" > /tmp/gsc-key.json
