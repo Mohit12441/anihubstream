@@ -165,6 +165,37 @@ export async function withEdgeCache(request, env, ttlSeconds, computeFn, { allow
     }
 
     return cachedResponse;
+  } else if (responseToCache.status === 404) {
+    // Negative caching: Cache 404s for 10 minutes at the Edge to protect D1 from crawler/bot 404 floods
+    const notFoundHeaders = new Headers(responseToCache.headers);
+    notFoundHeaders.set('Cache-Control', 'public, max-age=60, s-maxage=600, stale-while-revalidate=600');
+    notFoundHeaders.set('Vary', 'Accept-Encoding');
+    notFoundHeaders.delete('Set-Cookie');
+    notFoundHeaders.set('X-D1-Read', '1-d1-fresh-404');
+
+    const notFoundCached = new Response(responseToCache.body, {
+      status: 404,
+      statusText: 'Not Found',
+      headers: notFoundHeaders,
+    });
+
+    if (hasCloudflareCache) {
+      const putPromise = caches.default.put(cacheKeyReq, notFoundCached.clone()).catch(() => {});
+      if (waitUntil) waitUntil(putPromise);
+      else await putPromise;
+    } else {
+      try {
+        const bodyText = await notFoundCached.clone().text();
+        devMemoryCache.set(normalizedUrl, {
+          body: bodyText,
+          status: 404,
+          headers: Object.fromEntries(notFoundCached.headers.entries()),
+          expires: Date.now() + 600 * 1000,
+        });
+      } catch {}
+    }
+
+    return notFoundCached;
   }
 
   return responseToCache;

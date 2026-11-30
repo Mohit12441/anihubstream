@@ -161,6 +161,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS uk_id_map_mal ON anime_id_map(mal_id) WHERE ma
 CREATE UNIQUE INDEX IF NOT EXISTS uk_id_map_anilist ON anime_id_map(anilist_id) WHERE anilist_id IS NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS uk_id_map_kitsu ON anime_id_map(kitsu_id) WHERE kitsu_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS id_map_by_anidb ON anime_id_map(anidb_id) WHERE anidb_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_id_map_anikoto_slug ON anime_id_map(anikoto_slug);
+CREATE INDEX IF NOT EXISTS idx_id_map_hianime_slug ON anime_id_map(hianime_slug);
+CREATE INDEX IF NOT EXISTS idx_id_map_aniwatch_slug ON anime_id_map(aniwatch_slug);
 
 
 CREATE TABLE IF NOT EXISTS anime_redirect (

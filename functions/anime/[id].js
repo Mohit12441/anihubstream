@@ -50,7 +50,7 @@ function notFoundResponse(id) {
     status: 404,
     headers: {
       'content-type': 'text/html; charset=utf-8',
-      'cache-control': 'public, max-age=3600',
+      'cache-control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400',
     },
   });
 }
@@ -61,6 +61,28 @@ export async function onRequestGet(context) {
 
   if (!rawId || !/^[A-Za-z0-9_.:\-!()'"+~@, %]{1,200}$/.test(rawId)) {
     return notFoundResponse(rawId || 'unknown');
+  }
+
+  const hasCloudflareCache = typeof caches !== 'undefined' && caches.default;
+  const isNoCache = request.headers.get('cache-control')?.includes('no-cache') || request.headers.get('pragma')?.includes('no-cache');
+  const deployTag = env?.CF_PAGES_COMMIT_SHA || 'v1';
+  let edgeCacheKey = request;
+  if (hasCloudflareCache) {
+    try {
+      const cacheUrl = new URL(request.url);
+      cacheUrl.searchParams.set('__deploy', deployTag);
+      edgeCacheKey = new Request(cacheUrl.toString(), request);
+    } catch (_) {}
+  }
+
+  // 0. High-performance Edge Cache Check (serves pre-rendered HTML in <10ms with ZERO D1 reads)
+  if (hasCloudflareCache && !isNoCache && (request.method === 'GET' || request.method === 'HEAD')) {
+    try {
+      const cached = await caches.default.match(edgeCacheKey);
+      if (cached) {
+        return cached;
+      }
+    } catch (_) {}
   }
 
   const url = new URL(request.url);
@@ -107,7 +129,13 @@ export async function onRequestGet(context) {
   // If anime does not exist in our database, return a genuine 404
   // This explicitly prevents Googlebot from categorizing dead/unmapped links as "Soft 404"
   if (!card) {
-    return notFoundResponse(rawId);
+    const res404 = notFoundResponse(rawId);
+    if (hasCloudflareCache && !isNoCache) {
+      try {
+        context.waitUntil?.(caches.default.put(edgeCacheKey, res404.clone()));
+      } catch (_) {}
+    }
+    return res404;
   }
 
   // 301 Redirect to canonical slug if resolved via alias or legacy slug
@@ -354,8 +382,16 @@ export async function onRequestGet(context) {
   newHeaders.set('content-type', 'text/html; charset=utf-8');
   newHeaders.set('cache-control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400');
 
-  return new Response(transformed.body, {
+  const deliveredResponse = new Response(transformed.body, {
     status: 200,
     headers: newHeaders,
   });
+
+  if (hasCloudflareCache && !isNoCache) {
+    try {
+      context.waitUntil?.(caches.default.put(edgeCacheKey, deliveredResponse.clone()));
+    } catch (_) {}
+  }
+
+  return deliveredResponse;
 }
