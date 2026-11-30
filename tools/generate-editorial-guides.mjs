@@ -27,6 +27,192 @@ import { d1All, hasD1Credentials } from '../cloud-sync/d1.mjs';
 const TODAY = new Date().toISOString().split('T')[0];
 
 /**
+ * Strips markdown hashtags, numbers, dots, and bold/italics from heading string
+ * @param {string} str
+ * @returns {string}
+ */
+export function cleanHeadingText(str) {
+  if (!str) return '';
+  return str
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // Extract link text from [Title](url)
+    .replace(/\*\*(.*?)\*\*/g, '$1')           // Strip bold **
+    .replace(/\*(.*?)\*/g, '$1')               // Strip italics *
+    .replace(/^#+\s*/, '')                     // Strips markdown hashtags (###)
+    .replace(/^#?(?=\d)/, '')                  // Strips '#' before a digit
+    .replace(/^\d+[\.\:\s-]+/, '')             // Strips numbers and dots (e.g., "3. " or "10: ")
+    .replace(/^#+\s*/, '')                     // Extra safety pass
+    .trim();
+}
+
+/**
+ * Slugifies a heading into a stable URL/anchor id (max 50 chars)
+ * @param {string} text
+ * @returns {string}
+ */
+export function slugifyAnchor(text) {
+  if (!text) return '';
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 50);
+}
+
+/**
+ * Parses markdown content into a sequential structured block array
+ * @param {string} content
+ * @returns {Array<any>}
+ */
+export function parseContentIntoBlocks(content) {
+  if (!content) return [];
+  const lines = content.replace(/\r\n/g, '\n').split('\n');
+  const blocks = [];
+  let i = 0;
+  let hasFoundLead = false;
+
+  while (i < lines.length) {
+    const line = lines[i].trim();
+    if (!line) {
+      i++;
+      continue;
+    }
+
+    // Heading 3 or numbered anime entry heading (e.g. '### 1. Title', '### #1. Title')
+    const h3Match = line.match(/^###\s+(.*)/) || line.match(/^#+(\d+[\.:\s-].*)/);
+    if (h3Match) {
+      const rawText = h3Match[1].trim();
+      const text = cleanHeadingText(rawText);
+      const rankMatch = rawText.match(/^#?(\d+)[\.:\s-]+/);
+      const rank = rankMatch ? parseInt(rankMatch[1], 10) : undefined;
+      const id = slugifyAnchor(text) || `entry-${blocks.length}`;
+
+      i++;
+      const bodyLines = [];
+      while (i < lines.length) {
+        const next = lines[i].trim();
+        if (!next) {
+          i++;
+          continue;
+        }
+        if (next.startsWith('#') || next === '---' || next === '===') {
+          break;
+        }
+        bodyLines.push(next);
+        i++;
+      }
+
+      blocks.push({
+        type: 'entry',
+        id,
+        rank,
+        title: text,
+        heading: rank ? `#${rank}. ${text}` : text,
+        body: bodyLines.join('\n') || undefined
+      });
+      continue;
+    }
+
+    // Heading 2 (e.g. '## Section Title')
+    if (line.startsWith('## ')) {
+      const rawText = line.replace('## ', '').trim();
+      const text = cleanHeadingText(rawText);
+      const id = slugifyAnchor(text) || `section-${blocks.length}`;
+      blocks.push({ type: 'h2', id, text });
+      i++;
+
+      // Check if this section represents evaluation criteria
+      if (/criteria|evaluation/i.test(text)) {
+        while (i < lines.length && !lines[i].trim()) i++;
+        if (i < lines.length && !lines[i].trim().startsWith('#')) {
+          if (!lines[i].trim().match(/^\d+\.\s+/) && !lines[i].trim().startsWith('- ') && !lines[i].trim().startsWith('* ')) {
+            blocks.push({
+              type: 'paragraph',
+              id: `p-${blocks.length}`,
+              text: lines[i].trim()
+            });
+            i++;
+            while (i < lines.length && !lines[i].trim()) i++;
+          }
+
+          if (i < lines.length && lines[i].trim().match(/^\d+\.\s+/)) {
+            const items = [];
+            while (i < lines.length) {
+              const curr = lines[i].trim();
+              const m = curr.match(/^\d+\.\s+(.*)/);
+              if (!m) break;
+              items.push({ raw: m[2] });
+              i++;
+            }
+            if (items.length > 0) {
+              blocks.push({
+                type: 'criteria-list',
+                id: 'evaluation-criteria-list',
+                items
+              });
+            }
+            continue;
+          }
+        }
+      }
+      continue;
+    }
+
+    // Numbered List
+    const numMatch = line.match(/^(\d+)\.\s+(.*)/);
+    if (numMatch) {
+      const items = [];
+      while (i < lines.length) {
+        const curr = lines[i].trim();
+        const m = curr.match(/^\d+\.\s+(.*)/);
+        if (!m) break;
+        items.push({ rank: parseInt(m[1], 10), raw: m[2] });
+        i++;
+      }
+      blocks.push({ type: 'numbered-list', id: `numbered-list-${blocks.length}`, items });
+      continue;
+    }
+
+    // Bullet List
+    if (line.startsWith('- ') || line.startsWith('* ')) {
+      const items = [];
+      while (i < lines.length) {
+        const curr = lines[i].trim();
+        if (!curr.startsWith('- ') && !curr.startsWith('* ')) break;
+        items.push({ raw: curr.replace(/^[-*]\s+/, '') });
+        i++;
+      }
+      blocks.push({ type: 'bullet-list', id: `bullet-list-${blocks.length}`, items });
+      continue;
+    }
+
+    // Paragraph
+    const paraLines = [];
+    while (i < lines.length) {
+      const curr = lines[i].trim();
+      if (!curr || curr.startsWith('#') || curr.match(/^\d+\.\s+/) || curr.startsWith('- ') || curr.startsWith('* ') || curr === '---' || curr === '===') {
+        break;
+      }
+      paraLines.push(curr);
+      i++;
+    }
+
+    if (paraLines.length > 0) {
+      const paraText = paraLines.join(' ');
+      if (!hasFoundLead && blocks.length === 0) {
+        blocks.push({ type: 'lead', id: 'lead', text: paraText });
+        hasFoundLead = true;
+      } else {
+        blocks.push({ type: 'paragraph', id: `p-${blocks.length}`, text: paraText });
+      }
+    } else {
+      i++;
+    }
+  }
+
+  return blocks;
+}
+
+/**
  * Derives a clean, clamped excerpt (140-160 chars) on a word boundary
  * - Input: the entry's first non-empty content paragraph, falling back to synopsis, then to title sentence
  * - Strips markdown, HTML, entities, ruby, zero-width chars, and collapses whitespace
@@ -458,20 +644,72 @@ function buildLivePowerRankingsArticle(trendingList) {
   const dayIndex = new Date().getDate() % titles.length;
   const primaryTitle = titles[dayIndex];
 
-  let markdown = `
-The global anime landscape evolves rapidly as weekly broadcast episodes, studio animations, and streaming metrics shift audience engagement. Based on synchronized audience engagement scores, community reception, and daily playback telemetry, here is the official **Top 10 Trending Anime Power Rankings** for this week.
+  const leadText = `The global anime landscape evolves rapidly as weekly broadcast episodes, studio animations, and streaming metrics shift audience engagement. Based on synchronized audience engagement scores, community reception, and daily playback telemetry, here is the official **Top 10 Trending Anime Power Rankings** for this week.`;
 
-## Evaluation Criteria for Global Trending Ranks
-Every ranked anime is evaluated across three primary metrics:
-1. **Audience Engagement & Velocity**: Real-time broadcast conversation, community upvotes, and weekly ratings volume.
-2. **Production Quality & Animation Impact**: Sakuga execution, voice acting performances, and narrative pacing.
-3. **Broadcast Consistency**: Episode-over-episode retention and streaming milestones.
+  const criteriaHeading = `Evaluation Criteria for Global Trending Ranks`;
+  const criteriaIntro = `Every ranked anime is evaluated across three primary metrics:`;
+  const criteriaItems = [
+    {
+      title: 'Audience Engagement & Velocity',
+      description: 'Real-time broadcast conversation, community upvotes, and weekly ratings volume.',
+      raw: '**Audience Engagement & Velocity**: Real-time broadcast conversation, community upvotes, and weekly ratings volume.'
+    },
+    {
+      title: 'Production Quality & Animation Impact',
+      description: 'Sakuga execution, voice acting performances, and narrative pacing.',
+      raw: '**Production Quality & Animation Impact**: Sakuga execution, voice acting performances, and narrative pacing.'
+    },
+    {
+      title: 'Broadcast Consistency',
+      description: 'Episode-over-episode retention and streaming milestones.',
+      raw: '**Broadcast Consistency**: Episode-over-episode retention and streaming milestones.'
+    }
+  ];
+
+  const rankingsHeading = `The Official Weekly Top 10 Power Rankings`;
+
+  let markdown = `
+${leadText}
+
+## ${criteriaHeading}
+${criteriaIntro}
+1. ${criteriaItems[0].raw}
+2. ${criteriaItems[1].raw}
+3. ${criteriaItems[2].raw}
 
 ---
 
-## The Official Weekly Top 10 Power Rankings
+## ${rankingsHeading}
 
 `.trim();
+
+  const blocks = [
+    {
+      type: 'lead',
+      id: 'lead',
+      text: leadText
+    },
+    {
+      type: 'h2',
+      id: slugifyAnchor(cleanHeadingText(criteriaHeading)),
+      text: criteriaHeading
+    },
+    {
+      type: 'paragraph',
+      id: 'criteria-intro',
+      text: criteriaIntro
+    },
+    {
+      type: 'criteria-list',
+      id: 'evaluation-criteria-list',
+      items: criteriaItems
+    },
+    {
+      type: 'h2',
+      id: slugifyAnchor(cleanHeadingText(rankingsHeading)),
+      text: rankingsHeading
+    }
+  ];
 
   const trendingReasons = [
     "Fans are obsessed with the pacing and animation quality this week.",
@@ -508,12 +746,50 @@ Every ranked anime is evaluated across three primary metrics:
 - **Where to Stream:** [Watch on AniHubStream Free](/anime/${slug})
 - **The Narrative Hook:** ${synopsis}
 - **Why It's Trending This Week:** ${randomReason}`;
+
+    const cleanTitle = cleanHeadingText(title);
+    const entryId = slugifyAnchor(cleanTitle) || `rank-${rank}`;
+    const entryBody = `- **Global Rank:** #${rank} | **Format:** ${kind} (${season}) | **Rating:** ⭐ ${rating}\n- **Where to Stream:** [Watch on AniHubStream Free](/anime/${slug})\n- **The Narrative Hook:** ${synopsis}\n- **Why It's Trending This Week:** ${randomReason}`;
+
+    blocks.push({
+      type: 'entry',
+      id: entryId,
+      rank,
+      title: cleanTitle,
+      slug,
+      heading: `#${rank}. ${cleanTitle}`,
+      body: entryBody,
+      spotlight: {
+        title: cleanTitle,
+        slug,
+        rating,
+        season,
+        kind,
+        art: anime.key_art || anime.art || ''
+      }
+    });
   });
+
+  const nextHeading = `What to Watch Next: Finding Your Next Favorite Series`;
+  const nextBody = `Whether you are caught up on the latest weekly releases or looking to binge an ongoing season, these top-ranked titles represent the very best of contemporary anime. Bookmark this guide to track weekly ranking changes and stream every episode with zero intrusive interruptions on AniHubStream.`;
 
   markdown += `\n\n---
 
-## What to Watch Next: Finding Your Next Favorite Series
-Whether you are caught up on the latest weekly releases or looking to binge an ongoing season, these top-ranked titles represent the very best of contemporary anime. Bookmark this guide to track weekly ranking changes and stream every episode with zero intrusive interruptions on AniHubStream.`;
+## ${nextHeading}
+${nextBody}`;
+
+  blocks.push(
+    {
+      type: 'h2',
+      id: slugifyAnchor(cleanHeadingText(nextHeading)),
+      text: nextHeading
+    },
+    {
+      type: 'paragraph',
+      id: 'what-to-watch-next-body',
+      text: nextBody
+    }
+  );
 
   return {
     slug: 'weekly-anime-power-rankings-top-trending',
@@ -536,6 +812,7 @@ Whether you are caught up on the latest weekly releases or looking to binge an o
     ],
     relatedAnimeSlugs: trendingList.map((a) => a.id).filter(Boolean),
     content: markdown,
+    blocks,
     social: {
       reddit: {
         title: `Weekly Anime Power Rankings (${TODAY}): Did your favorite show make the Top 10?`,
@@ -1592,7 +1869,7 @@ Stream all 10 sports masterpieces with synchronized subtitles on AniHubStream.
     }
   ];
 
-  // Automatically derive excerpts and resolve verified anime key art from catalog
+  // Automatically derive excerpts, blocks, and resolve verified anime key art from catalog
   for (const guide of guides) {
     if (!guide.excerpt) {
       guide.excerpt = deriveExcerpt(guide.content || guide.synopsis || guide.title);
@@ -1600,6 +1877,9 @@ Stream all 10 sports masterpieces with synchronized subtitles on AniHubStream.
     const catalogArt = resolveCoverImageForGuide(guide);
     if (catalogArt) {
       guide.coverImage = catalogArt;
+    }
+    if (!guide.blocks) {
+      guide.blocks = parseContentIntoBlocks(guide.content);
     }
   }
 

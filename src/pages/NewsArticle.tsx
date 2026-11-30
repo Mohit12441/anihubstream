@@ -1,5 +1,5 @@
 // @ts-check
-import { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, Fragment } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Calendar, Clock, User, ArrowLeft, Share2, Tag, Play, Star, Sparkles, Film, Bookmark, ListOrdered, ChevronDown, ChevronUp } from 'lucide-react';
 import { getNewsArticleBySlug, getAllNewsArticles, convertLiveNewsToArticle, NewsArticleItem } from '../data/newsData';
@@ -25,16 +25,17 @@ function slugifyAnchor(text: string): string {
 }
 
 interface ParsedBlock {
-  type: 'h2' | 'h3' | 'numbered-list' | 'bullet-list' | 'paragraph';
+  type: 'lead' | 'h2' | 'h3' | 'entry' | 'criteria-list' | 'numbered-list' | 'bullet-list' | 'paragraph' | string;
+  id?: string;
   text?: string;
+  rank?: number;
+  title?: string;
+  heading?: string;
+  slug?: string;
+  body?: string;
   matchedAnime?: ReturnType<typeof resolveAnime>;
-  items?: Array<{
-    rank?: number;
-    raw: string;
-    title?: string;
-    body?: string;
-    matchedAnime?: ReturnType<typeof resolveAnime>;
-  }>;
+  spotlight?: any;
+  items?: any[];
 }
 
 function renderMarkdown(str: string): string {
@@ -65,6 +66,7 @@ function parseArticleBlocks(content: string): ParsedBlock[] {
   const lines = content.replace(/\r\n/g, '\n').split('\n');
   const blocks: ParsedBlock[] = [];
   let i = 0;
+  let hasFoundLead = false;
 
   while (i < lines.length) {
     const line = lines[i].trim();
@@ -80,8 +82,34 @@ function parseArticleBlocks(content: string): ParsedBlock[] {
       const rawText = h3Match[1].trim();
       const text = cleanHeadingText(rawText);
       const matched = resolveAnime(text) || resolveAnime(rawText);
-      blocks.push({ type: 'h3', text, matchedAnime: matched });
+      const rankMatch = rawText.match(/^#?(\d+)[\.:\s-]+/);
+      const rank = rankMatch ? parseInt(rankMatch[1], 10) : undefined;
+      const id = slugifyAnchor(text) || `entry-${blocks.length}`;
+
       i++;
+      const bodyLines: string[] = [];
+      while (i < lines.length) {
+        const next = lines[i].trim();
+        if (!next) {
+          i++;
+          continue;
+        }
+        if (next.startsWith('#') || next === '---' || next === '===') {
+          break;
+        }
+        bodyLines.push(next);
+        i++;
+      }
+
+      blocks.push({
+        type: 'entry',
+        id,
+        rank,
+        title: text,
+        heading: rank ? `#${rank}. ${text}` : text,
+        body: bodyLines.join('\n') || undefined,
+        matchedAnime: matched
+      });
       continue;
     }
 
@@ -89,35 +117,94 @@ function parseArticleBlocks(content: string): ParsedBlock[] {
     if (line.startsWith('## ')) {
       const rawText = line.replace('## ', '').trim();
       const text = cleanHeadingText(rawText);
-      blocks.push({ type: 'h2', text });
+      const id = slugifyAnchor(text) || `section-${blocks.length}`;
+      blocks.push({ type: 'h2', id, text });
       i++;
+
+      // Check if this section represents evaluation criteria
+      if (/criteria|evaluation/i.test(text)) {
+        while (i < lines.length && !lines[i].trim()) i++;
+        if (i < lines.length && !lines[i].trim().startsWith('#')) {
+          if (!lines[i].trim().match(/^\d+\.\s+/) && !lines[i].trim().startsWith('- ') && !lines[i].trim().startsWith('* ')) {
+            blocks.push({
+              type: 'paragraph',
+              id: `p-${blocks.length}`,
+              text: lines[i].trim()
+            });
+            i++;
+            while (i < lines.length && !lines[i].trim()) i++;
+          }
+
+          if (i < lines.length && lines[i].trim().match(/^\d+\.\s+/)) {
+            const items: ParsedBlock['items'] = [];
+            while (i < lines.length) {
+              const curr = lines[i].trim();
+              const m = curr.match(/^\d+\.\s+(.*)/);
+              if (!m) break;
+              items.push({ raw: m[2] });
+              i++;
+            }
+            if (items.length > 0) {
+              blocks.push({
+                type: 'criteria-list',
+                id: 'evaluation-criteria-list',
+                items
+              });
+            }
+            continue;
+          }
+        }
+      }
       continue;
     }
 
     // Standalone numbered entry with link (e.g. "1. [Mushoku Tensei: Jobless Reincarnation](/anime/...)")
     const standaloneEntryMatch = line.match(/^(\d+)\.\s+\[([^\]]+)\]\(([^)]+)\)$/);
     if (standaloneEntryMatch) {
-      const rank = standaloneEntryMatch[1];
+      const rank = parseInt(standaloneEntryMatch[1], 10);
       const title = standaloneEntryMatch[2];
-      const text = `${rank}. ${title}`;
+      const text = cleanHeadingText(title);
       const matched = resolveAnime(title) || resolveAnime(text);
-      blocks.push({ type: 'h3', text, matchedAnime: matched });
+      const id = slugifyAnchor(text) || `entry-${blocks.length}`;
+
       i++;
+      const bodyLines: string[] = [];
+      while (i < lines.length) {
+        const next = lines[i].trim();
+        if (!next) {
+          i++;
+          continue;
+        }
+        if (next.startsWith('#') || next === '---' || next === '===') {
+          break;
+        }
+        bodyLines.push(next);
+        i++;
+      }
+
+      blocks.push({
+        type: 'entry',
+        id,
+        rank,
+        title: text,
+        heading: `#${rank}. ${text}`,
+        body: bodyLines.join('\n') || undefined,
+        matchedAnime: matched
+      });
       continue;
     }
 
-    // Numbered List (e.g. 1. **Berserk**: ...)
+    // Numbered List
     const numMatch = line.match(/^(\d+)\.\s+(.*)/);
     if (numMatch) {
       const items: ParsedBlock['items'] = [];
       while (i < lines.length) {
         const curr = lines[i].trim();
-        const m = curr.match(/^(\d+)\.\s+(.*)/);
+        const m = curr.match(/^\d+\.\s+(.*)/);
         if (!m) break;
         const rank = parseInt(m[1], 10);
         const textContent = m[2];
 
-        // Extract **Title**: Body or [Title](url): Body if present
         const boldMatch = textContent.match(/^\*\*(.*?)\*\*(.*)/);
         let title = '';
         let body = textContent;
@@ -144,36 +231,44 @@ function parseArticleBlocks(content: string): ParsedBlock[] {
         });
         i++;
       }
-      blocks.push({ type: 'numbered-list', items });
+      blocks.push({ type: 'numbered-list', id: `numbered-list-${blocks.length}`, items });
       continue;
     }
 
-    // Bullet List (e.g. - **Item**: ...)
+    // Bullet List
     if (line.startsWith('- ') || line.startsWith('* ')) {
       const items: ParsedBlock['items'] = [];
       while (i < lines.length) {
         const curr = lines[i].trim();
         if (!curr.startsWith('- ') && !curr.startsWith('* ')) break;
-        const textContent = curr.replace(/^[-*]\s+/, '');
-        items.push({ raw: textContent });
+        items.push({ raw: curr.replace(/^[-*]\s+/, '') });
         i++;
       }
-      blocks.push({ type: 'bullet-list', items });
+      blocks.push({ type: 'bullet-list', id: `bullet-list-${blocks.length}`, items });
       continue;
     }
 
-    // Regular paragraph (accumulate consecutive non-empty lines that aren't headings or lists)
+    // Paragraph
     const paraLines: string[] = [];
     while (i < lines.length) {
       const curr = lines[i].trim();
-      if (!curr || curr.startsWith('#') || curr.match(/^\d+\.\s+/) || curr.startsWith('- ') || curr.startsWith('* ')) {
+      if (!curr || curr.startsWith('#') || curr.match(/^\d+\.\s+/) || curr.startsWith('- ') || curr.startsWith('* ') || curr === '---' || curr === '===') {
         break;
       }
       paraLines.push(curr);
       i++;
     }
+
     if (paraLines.length > 0) {
-      blocks.push({ type: 'paragraph', text: paraLines.join(' ') });
+      const paraText = paraLines.join(' ');
+      if (!hasFoundLead && blocks.length === 0) {
+        blocks.push({ type: 'lead', id: 'lead', text: paraText });
+        hasFoundLead = true;
+      } else {
+        blocks.push({ type: 'paragraph', id: `p-${blocks.length}`, text: paraText });
+      }
+    } else {
+      i++;
     }
   }
 
@@ -244,30 +339,56 @@ export function NewsArticle() {
 
   // Structured Block Parser for Rankings, Lists, Headings, and Spotlights
   const blocks = useMemo(() => {
-    return article ? parseArticleBlocks(article.content) : [];
-  }, [article?.content]);
+    if (!article) return [];
+    const customBlocks = (article as any).blocks;
+    if (customBlocks && Array.isArray(customBlocks) && customBlocks.length > 0) {
+      return customBlocks as ParsedBlock[];
+    }
+    return parseArticleBlocks(article.content);
+  }, [article]);
 
-  // Generate Table of Contents items
+  // Generate Table of Contents items (Phase 2: promote entry blocks only)
   const tocItems = useMemo(() => {
     if (!article) return [];
     const items: TocItem[] = [];
-    blocks.forEach((block, bIdx) => {
-      if (block.type === 'h2' && block.text) {
-        const id = slugifyAnchor(block.text) || `section-${bIdx}`;
-        items.push({ id, title: block.text, level: 2 });
-      } else if (block.type === 'h3' && block.text) {
-        const id = slugifyAnchor(block.text) || `entry-${bIdx}`;
-        items.push({ id, title: block.text, level: 3 });
-      } else if (block.type === 'numbered-list' && block.items) {
-        block.items.forEach((item, itemIdx) => {
-          const id = `rank-${item.rank || itemIdx + 1}`;
-          const title = item.rank ? `#${item.rank} ${item.title || item.raw}` : (item.title || item.raw);
+
+    // Check if blocks has explicit entry blocks
+    const entryBlocks = blocks.filter((b) => b.type === 'entry');
+    if (entryBlocks.length > 0) {
+      entryBlocks.forEach((block, bIdx) => {
+        const cleanTitle = cleanHeadingText(block.title || block.heading || '');
+        const id = block.id || slugifyAnchor(cleanTitle) || `entry-${bIdx}`;
+        const title = block.rank ? `#${block.rank} ${cleanTitle}` : cleanTitle;
+        items.push({ id, title, level: 3 });
+      });
+    } else {
+      // Fallback for markdown-only articles where entries are h3 blocks
+      blocks.forEach((block, bIdx) => {
+        if (block.type === 'h3' && block.text) {
+          const cleanTitle = cleanHeadingText(block.text);
+          const id = block.id || slugifyAnchor(cleanTitle) || `entry-${bIdx}`;
+          const rankMatch = block.text.match(/^#?(\d+)[\.:\s-]+/);
+          const title = rankMatch ? `#${rankMatch[1]} ${cleanTitle}` : cleanTitle;
           items.push({ id, title, level: 3 });
-        });
-      }
-    });
+        }
+      });
+    }
+
     return items;
   }, [article, blocks]);
+
+  const tocInsertIndex = useMemo(() => {
+    const firstEntryIdx = blocks.findIndex((b) => b.type === 'entry' || b.type === 'h3');
+    if (firstEntryIdx === -1) {
+      return blocks.length > 0 ? 1 : 0;
+    }
+    // If the block immediately preceding the first entry is an H2, insert ToC before that H2
+    // so the H2 heading sits immediately above Entry #1 rather than having ToC between them.
+    if (firstEntryIdx > 0 && blocks[firstEntryIdx - 1]?.type === 'h2') {
+      return firstEntryIdx - 1;
+    }
+    return firstEntryIdx;
+  }, [blocks]);
 
   useEffect(() => {
     if (tocItems.length === 0) return;
@@ -467,6 +588,233 @@ export function NewsArticle() {
   const textAnime = findAnimeInText(article.content);
   const allMentionedAnime = Array.from(new Map([...explicitAnime, ...textAnime].map((a) => [a.slug, a])).values());
 
+  const renderTableOfContents = () => {
+    if (tocItems.length < 3) return null;
+    return (
+      <nav className="article-toc" aria-label="Table of Contents">
+        <div
+          className="article-toc__header"
+          onClick={() => setTocOpen(!tocOpen)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setTocOpen(!tocOpen);
+            }
+          }}
+          aria-expanded={tocOpen}
+        >
+          <div className="article-toc__title">
+            <ListOrdered size={16} style={{ color: 'var(--cyan)' }} />
+            <span>Table of Contents</span>
+            <span className="article-toc__count">{tocItems.length} entries</span>
+          </div>
+          <button
+            type="button"
+            className="btn btn--xs btn--ghost"
+            style={{ padding: '2px 8px', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+            aria-label={tocOpen ? 'Collapse Table of Contents' : 'Expand Table of Contents'}
+          >
+            {tocOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            <span>{tocOpen ? 'Hide' : 'Show'}</span>
+          </button>
+        </div>
+
+        {tocOpen && (
+          <div className="article-toc__body">
+            <div className="article-toc__grid">
+              {tocItems.map((item) => (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  className={`article-toc__link ${activeTocId === item.id ? 'is-active' : ''}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    const target = document.getElementById(item.id);
+                    if (target) {
+                      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      window.history.replaceState(null, '', `#${item.id}`);
+                      setActiveTocId(item.id);
+                    }
+                  }}
+                  title={item.title}
+                >
+                  {item.title}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+      </nav>
+    );
+  };
+
+  const renderBlock = (block: ParsedBlock, idx: number) => {
+    if (block.type === 'lead') {
+      return (
+        <p
+          key={block.id || idx}
+          id={block.id}
+          className="article-lead"
+          style={{ fontSize: '1.12rem', lineHeight: 1.72, color: 'rgba(255, 255, 255, 0.92)', marginBottom: 24, fontWeight: 450 }}
+          dangerouslySetInnerHTML={{ __html: renderMarkdown(block.text || '') }}
+        />
+      );
+    }
+
+    if (block.type === 'criteria-list') {
+      return (
+        <ul key={block.id || idx} id={block.id || 'criteria-list'} className="article-criteria-list" style={{ margin: '16px 0 24px 0', paddingLeft: 24, listStyleType: 'disc' }}>
+          {Array.isArray(block.items) && block.items.map((item: any, itemIdx: number) => {
+            const itemText = typeof item === 'string'
+              ? item
+              : (item.raw || `${item.title ? `**${item.title}**: ` : ''}${item.description || item.body || ''}`);
+            return (
+              <li
+                key={itemIdx}
+                style={{ marginBottom: 10, lineHeight: 1.6, color: 'rgba(255, 255, 255, 0.85)' }}
+                dangerouslySetInnerHTML={{ __html: renderMarkdown(itemText) }}
+              />
+            );
+          })}
+        </ul>
+      );
+    }
+
+    if (block.type === 'entry') {
+      const cleanTitle = cleanHeadingText(block.title || block.heading || '');
+      const entryId = block.id || slugifyAnchor(cleanTitle) || `entry-${idx}`;
+      const matched = block.matchedAnime || (block.slug ? resolveAnime(block.slug) : undefined) || resolveAnime(cleanTitle);
+      const headingText = block.heading || (block.rank ? `#${block.rank}. ${cleanTitle}` : cleanTitle);
+
+      return (
+        <div key={block.id || idx} id={entryId} style={{ marginTop: 28, marginBottom: 14 }}>
+          <h3>{headingText}</h3>
+          {matched && (
+            <AnimeSpotlightCard
+              anime={matched}
+              variant="inline-banner"
+              subtitle={`Featured in this section: Stream ${matched.title} with high-definition multi-source playback, synchronized subtitles, and zero ad takeovers on AniHubStream.`}
+            />
+          )}
+          {block.body && (
+            <div
+              style={{ marginTop: 14 }}
+              dangerouslySetInnerHTML={{ __html: renderMarkdown(block.body) }}
+            />
+          )}
+        </div>
+      );
+    }
+
+    if (block.type === 'h3') {
+      const cleanTitle = cleanHeadingText(block.text || '');
+      const h3Id = block.id || slugifyAnchor(cleanTitle) || `entry-${idx}`;
+      const matched = block.matchedAnime || resolveAnime(cleanTitle);
+
+      return (
+        <div key={block.id || idx} id={h3Id} style={{ marginTop: 28, marginBottom: 14 }}>
+          <h3>{block.text}</h3>
+          {matched && (
+            <AnimeSpotlightCard
+              anime={matched}
+              variant="inline-banner"
+              subtitle={`Featured in this section: Stream ${matched.title} with high-definition multi-source playback, synchronized subtitles, and zero ad takeovers on AniHubStream.`}
+            />
+          )}
+        </div>
+      );
+    }
+
+    if (block.type === 'h2') {
+      const h2Id = block.id || slugifyAnchor(cleanHeadingText(block.text || '')) || `section-${idx}`;
+      return <h2 key={block.id || idx} id={h2Id}>{block.text}</h2>;
+    }
+
+    if (block.type === 'numbered-list') {
+      return (
+        <ol key={block.id || idx} className="article-numbered-list">
+          {block.items?.map((item: any, itemIdx: number) => {
+            const cleanTitle = item.title ? cleanHeadingText(item.title) : '';
+            const matched = item.matchedAnime || (cleanTitle ? resolveAnime(cleanTitle) : undefined);
+            const anchorId = `rank-${item.rank || itemIdx + 1}`;
+
+            return (
+              <li key={itemIdx} id={anchorId} className="article-numbered-item">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <strong style={{ fontSize: '1.05rem', color: '#fff' }}>
+                        {item.title || item.raw}
+                      </strong>
+                      {matched?.status && (
+                        <span style={{ padding: '2px 7px', borderRadius: 4, fontSize: '0.7rem', background: matched.status.toLowerCase().includes('ongoing') || matched.status.toLowerCase().includes('simulcast') ? 'rgba(34, 197, 94, 0.15)' : 'rgba(255,255,255,0.08)', color: matched.status.toLowerCase().includes('ongoing') || matched.status.toLowerCase().includes('simulcast') ? '#4ade80' : 'rgba(255,255,255,0.7)', fontWeight: 700, border: '1px solid rgba(255,255,255,0.1)' }}>
+                          {matched.status}
+                        </span>
+                      )}
+                    </div>
+                    {matched && (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                        <Link
+                          to={`/watch/${encodeURIComponent(matched.slug)}/1`}
+                          className="btn btn--xs btn--primary"
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 10px', fontSize: '0.74rem', fontWeight: 700 }}
+                          title={`Watch ${matched.title} Episode 1`}
+                        >
+                          <Play size={10} fill="currentColor" /> Watch Ep 1
+                        </Link>
+                        <Link
+                          to={matched.streamUrl}
+                          className="btn btn--xs btn--ghost"
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 8px', fontSize: '0.74rem' }}
+                          title={`View ${matched.title} Hub`}
+                        >
+                          Hub
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+                  {item.body && (
+                    <p style={{ margin: 0, color: 'rgba(255, 255, 255, 0.8)', fontSize: '0.94rem', lineHeight: 1.6 }}>
+                      {item.body}
+                    </p>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      );
+    }
+
+    if (block.type === 'bullet-list') {
+      return (
+        <ul key={block.id || idx} className="article-bullet-list">
+          {block.items?.map((item: any, itemIdx: number) => (
+            <li
+              key={itemIdx}
+              dangerouslySetInnerHTML={{
+                __html: renderMarkdown(typeof item === 'string' ? item : item.raw),
+              }}
+            />
+          ))}
+        </ul>
+      );
+    }
+
+    // Default: unknown block type renders as paragraph rather than throwing
+    return (
+      <p
+        key={block.id || idx}
+        id={block.id}
+        dangerouslySetInnerHTML={{
+          __html: renderMarkdown(block.text || (typeof block === 'string' ? block : '')),
+        }}
+      />
+    );
+  };
+
   return (
     <article className="page news-article-view shell">
       <div
@@ -619,95 +967,13 @@ export function NewsArticle() {
       </div>
 
       <div className="article-content" style={{ margin: '0 auto' }}>
-        {/* Render Lead Blocks (H1/H2 intro & opening paragraph) first so lede is above fold */}
-        {blocks.slice(0, Math.min(2, blocks.length)).map((block, idx) => {
-          if (block.type === 'h3') {
-            return (
-              <div key={idx} style={{ marginTop: 28, marginBottom: 14 }}>
-                <h3>{block.text}</h3>
-                {block.matchedAnime && (
-                  <AnimeSpotlightCard
-                    anime={block.matchedAnime}
-                    variant="inline-banner"
-                    subtitle={`Featured in this section: Stream ${block.matchedAnime.title} with high-definition multi-source playback, synchronized subtitles, and zero ad takeovers on AniHubStream.`}
-                  />
-                )}
-              </div>
-            );
-          }
-          if (block.type === 'h2') {
-            return <h2 key={idx}>{block.text}</h2>;
-          }
-          if (block.type === 'paragraph') {
-            return (
-              <p
-                key={idx}
-                dangerouslySetInnerHTML={{ __html: renderMarkdown(block.text || '') }}
-              />
-            );
-          }
-          return null;
-        })}
-
-        {/* Table of Contents for Long-form Articles */}
-        {tocItems.length >= 3 && (
-          <nav className="article-toc" aria-label="Table of Contents">
-            <div
-              className="article-toc__header"
-              onClick={() => setTocOpen(!tocOpen)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  setTocOpen(!tocOpen);
-                }
-              }}
-              aria-expanded={tocOpen}
-            >
-              <div className="article-toc__title">
-                <ListOrdered size={16} style={{ color: 'var(--cyan)' }} />
-                <span>Table of Contents</span>
-                <span className="article-toc__count">{tocItems.length} entries</span>
-              </div>
-              <button
-                type="button"
-                className="btn btn--xs btn--ghost"
-                style={{ padding: '2px 8px', display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                aria-label={tocOpen ? 'Collapse Table of Contents' : 'Expand Table of Contents'}
-              >
-                {tocOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                <span>{tocOpen ? 'Hide' : 'Show'}</span>
-              </button>
-            </div>
-
-            {tocOpen && (
-              <div className="article-toc__body">
-                <div className="article-toc__grid">
-                  {tocItems.map((item) => (
-                    <a
-                      key={item.id}
-                      href={`#${item.id}`}
-                      className={`article-toc__link ${activeTocId === item.id ? 'is-active' : ''}`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        const target = document.getElementById(item.id);
-                        if (target) {
-                          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                          window.history.replaceState(null, '', `#${item.id}`);
-                          setActiveTocId(item.id);
-                        }
-                      }}
-                      title={item.title}
-                    >
-                      {item.title}
-                    </a>
-                  ))}
-                </div>
-              </div>
-            )}
-          </nav>
-        )}
+        {blocks.map((block, idx) => (
+          <Fragment key={block.id || idx}>
+            {idx === tocInsertIndex && renderTableOfContents()}
+            {renderBlock(block, idx)}
+          </Fragment>
+        ))}
+        {tocInsertIndex >= blocks.length && renderTableOfContents()}
 
         {/* Featured Series Showcase Bar (Only for non-ranking articles to avoid duplication) */}
         {allMentionedAnime.length > 0 && !article.title.includes('Power Rankings') && !article.title.includes('Top 10') && (
@@ -766,107 +1032,6 @@ export function NewsArticle() {
             </div>
           </section>
         )}
-
-        {/* Structured Article Blocks (Remaining Content) */}
-        {blocks.slice(Math.min(2, blocks.length)).map((block, idx) => {
-          if (block.type === 'h3') {
-            const h3Id = slugifyAnchor(block.text || '') || `entry-${idx}`;
-            return (
-              <div key={idx} id={h3Id} style={{ marginTop: 28, marginBottom: 14 }}>
-                <h3>{block.text}</h3>
-                {block.matchedAnime && (
-                  <AnimeSpotlightCard
-                    anime={block.matchedAnime}
-                    variant="inline-banner"
-                    subtitle={`Featured in this section: Stream ${block.matchedAnime.title} with high-definition multi-source playback, synchronized subtitles, and zero ad takeovers on AniHubStream.`}
-                  />
-                )}
-              </div>
-            );
-          }
-
-          if (block.type === 'h2') {
-            const h2Id = slugifyAnchor(block.text || '') || `section-${idx}`;
-            return <h2 key={idx} id={h2Id}>{block.text}</h2>;
-          }
-
-          if (block.type === 'numbered-list') {
-            return (
-              <ol key={idx} className="article-numbered-list">
-                {block.items?.map((item, itemIdx) => {
-                  const itemId = `rank-${item.rank || itemIdx + 1}`;
-                  return (
-                    <li key={itemIdx} id={itemId} className="article-numbered-item">
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                            <strong style={{ fontSize: '1.05rem', color: '#fff' }}>
-                              {item.title || item.raw}
-                            </strong>
-                            {item.matchedAnime?.status && (
-                              <span style={{ padding: '2px 7px', borderRadius: 4, fontSize: '0.7rem', background: item.matchedAnime.status.toLowerCase().includes('ongoing') || item.matchedAnime.status.toLowerCase().includes('simulcast') ? 'rgba(34, 197, 94, 0.15)' : 'rgba(255,255,255,0.08)', color: item.matchedAnime.status.toLowerCase().includes('ongoing') || item.matchedAnime.status.toLowerCase().includes('simulcast') ? '#4ade80' : 'rgba(255,255,255,0.7)', fontWeight: 700, border: '1px solid rgba(255,255,255,0.1)' }}>
-                                {item.matchedAnime.status}
-                              </span>
-                            )}
-                          </div>
-                          {item.matchedAnime && (
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                              <Link
-                                to={`/watch/${encodeURIComponent(item.matchedAnime.slug)}/1`}
-                                className="btn btn--xs btn--primary"
-                                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 10px', fontSize: '0.74rem', fontWeight: 700 }}
-                                title={`Watch ${item.matchedAnime.title} Episode 1`}
-                              >
-                                <Play size={10} fill="currentColor" /> Watch Ep 1
-                              </Link>
-                              <Link
-                                to={item.matchedAnime.streamUrl}
-                                className="btn btn--xs btn--ghost"
-                                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 8px', fontSize: '0.74rem' }}
-                                title={`View ${item.matchedAnime.title} Hub`}
-                              >
-                                Hub
-                              </Link>
-                            </div>
-                          )}
-                        </div>
-                        {item.body && (
-                          <p style={{ margin: 0, color: 'rgba(255, 255, 255, 0.8)', fontSize: '0.94rem', lineHeight: 1.6 }}>
-                            {item.body}
-                          </p>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-            );
-          }
-
-          if (block.type === 'bullet-list') {
-            return (
-              <ul key={idx} className="article-bullet-list">
-                {block.items?.map((item, itemIdx) => (
-                  <li
-                    key={itemIdx}
-                    dangerouslySetInnerHTML={{
-                      __html: renderMarkdown(item.raw),
-                    }}
-                  />
-                ))}
-              </ul>
-            );
-          }
-
-          return (
-            <p
-              key={idx}
-              dangerouslySetInnerHTML={{
-                __html: renderMarkdown(block.text || ''),
-              }}
-            />
-          );
-        })}
 
         {/* Tags */}
         <div className="article-tags">
