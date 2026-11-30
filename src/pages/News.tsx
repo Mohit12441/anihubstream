@@ -204,10 +204,10 @@ export function News() {
       }
       const q = searchQuery.toLowerCase().trim();
       const matchesSearch = !q ||
-        a.title.toLowerCase().includes(q) ||
-        a.excerpt.toLowerCase().includes(q) ||
-        (a.tags && a.tags.some((t: string) => t.toLowerCase().includes(q))) ||
-        (a.relatedAnimeSlugs && a.relatedAnimeSlugs.some((s: string) => s.toLowerCase().includes(q)));
+        (a.title || '').toLowerCase().includes(q) ||
+        (a.excerpt || '').toLowerCase().includes(q) ||
+        (Array.isArray(a.tags) && a.tags.some((t: string) => typeof t === 'string' && t.toLowerCase().includes(q))) ||
+        (Array.isArray(a.relatedAnimeSlugs) && a.relatedAnimeSlugs.some((s: string) => typeof s === 'string' && s.toLowerCase().includes(q)));
       return matchesSearch;
     });
   }, [editorialArticles, selectedCat, searchQuery, savedSlugs, tagParam]);
@@ -476,9 +476,11 @@ export function News() {
                     </Link>
                   </h2>
 
-                  <p className="featured-news-hero__excerpt">
-                    {featured.excerpt}
-                  </p>
+                  {featured.excerpt && featured.excerpt.trim() !== '' && (
+                    <p className="featured-news-hero__excerpt">
+                      {featured.excerpt}
+                    </p>
+                  )}
 
                   <div className="featured-news-hero__actions">
                     <Link to={`/news/${featured.slug}`} className="featured-news-hero__btn">
@@ -564,7 +566,9 @@ export function News() {
                       <Link to={`/news/${article.slug}`}>{article.title}</Link>
                     </h3>
 
-                    <p className="news-card__excerpt">{article.excerpt}</p>
+                    {article.excerpt && article.excerpt.trim() !== '' && (
+                      <p className="news-card__excerpt">{article.excerpt}</p>
+                    )}
 
                     <div className="news-card__footer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                       <Link to={`/news/${article.slug}`} className="news-card__read-link">

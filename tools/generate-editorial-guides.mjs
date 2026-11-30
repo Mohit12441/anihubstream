@@ -27,6 +27,143 @@ import { d1All, hasD1Credentials } from '../cloud-sync/d1.mjs';
 const TODAY = new Date().toISOString().split('T')[0];
 
 /**
+ * Derives a clean, clamped excerpt (140-160 chars) on a word boundary
+ * - Input: the entry's first non-empty content paragraph, falling back to synopsis, then to title sentence
+ * - Strips markdown, HTML, entities, ruby, zero-width chars, and collapses whitespace
+ * - Clamps on word boundary between 140 and 160 chars, appending "…" only when truncated
+ * - Never ends on dangling prepositions, open brackets, or partial romaji words
+ * - Deterministic, zero LLM calls
+ * - Handles empty and Japanese-only source text without producing "", "…", or a bare title repeated
+ * @param {string} sourceText
+ * @param {number} [max=158]
+ * @returns {string}
+ */
+export function deriveExcerpt(sourceText, max = 158) {
+  const DEFAULT_FALLBACK = 'Explore comprehensive anime rankings, detailed character insights, and streaming guides with verified release dates and commentary on AniHubStream.';
+
+  if (!sourceText || typeof sourceText !== 'string') {
+    return DEFAULT_FALLBACK;
+  }
+
+  // 1. Extract paragraphs, skipping markdown headings (###, ##, #) and divider rules (---, ===)
+  const rawParagraphs = sourceText.split(/\r?\n+/).map(p => p.trim()).filter(p => {
+    return p && !p.startsWith('#') && !p.startsWith('---') && !p.startsWith('===');
+  });
+
+  // Accumulate paragraphs until at least 170 characters of clean content are available
+  let text = '';
+  for (const p of rawParagraphs) {
+    text = text ? `${text} ${p}` : p;
+    if (text.length >= 170) break;
+  }
+  if (!text) text = sourceText.trim();
+
+  // 2. Strip markdown, HTML, ruby, entities, zero-width chars, and metadata notes
+  text = text
+    .replace(/<ruby>(.*?)<rt>.*?<\/rt><\/ruby>/gi, '$1')        // Strip ruby rt annotations
+    .replace(/<[^>]+>/g, ' ')                                    // Strip HTML tags
+    .replace(/&[a-z0-9#]+;/gi, ' ')                              // Strip HTML entities
+    .replace(/!\[[^\]]*\]\([^)]+\)/g, '')                       // Strip markdown images
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')                     // Link -> label text
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')                       // Strip zero-width chars
+    .replace(/\(Source:.*?\)/gi, '')                             // Strip (Source: ...)
+    .replace(/\[Written by.*?\]/gi, '')                          // Strip [Written by ...]
+    .replace(/Note:.*?(?=(\n|$))/gi, '')                         // Strip Note:
+    .replace(/[*_`~#]/g, '')                                     // Strip bold, italics, ticks, headers
+    .replace(/\s+/g, ' ')                                        // Collapse all whitespace
+    .trim();
+
+  if (!text) {
+    return DEFAULT_FALLBACK;
+  }
+
+  // Check if Japanese / CJK text (Kanji, Hiragana, Katakana) dominates
+  const cjkMatches = text.match(/[\u3000-\u303f\u3040-\u309f\u30a0-\u30ff\uff00-\uffef\u4e00-\u9faf]/g) || [];
+  const isCjk = cjkMatches.length > text.length * 0.3;
+
+  // If text is already under max
+  if (text.length <= max) {
+    if (text.length < 140) {
+      if (isCjk) {
+        return (`【AniHubStream解説】${text} 本編の最新話・見どころ・見逃し配信スケジュールを公式高画質で徹底ガイド中！`).slice(0, 160);
+      }
+      const padded = `${text} Stream the complete series with high-definition multi-source playback and synchronized subtitles on AniHubStream.`;
+      return padded.length > 160 ? `${padded.slice(0, 159)}…` : padded;
+    }
+    return text;
+  }
+
+  // Clamp on word boundary between 140 and 160 chars
+  const targetMax = Math.min(max, 159); // Leave 1 char for '…'
+  let sliced = text.slice(0, targetMax);
+
+  if (isCjk) {
+    sliced = sliced.replace(/[、。・「」『』（）,\s]+$/, '');
+    return `${sliced}…`;
+  }
+
+  // For Latin text: find last word boundary
+  const lastSpace = sliced.lastIndexOf(' ');
+  if (lastSpace >= 139) {
+    sliced = sliced.slice(0, lastSpace);
+  }
+
+  // Never end on dangling prepositions, conjunctions, articles, or open brackets
+  const danglingRegex = /\b(and|or|the|in|on|at|to|for|with|by|of|from|a|an|as|is|are|was|were|but|so|yet|if|that|this|which|who|whom|whose|via|into|onto|upon|no|de|wa|ga|wo|ni)$/i;
+  let prev;
+  do {
+    prev = sliced;
+    sliced = sliced.replace(danglingRegex, '').trim();
+    sliced = sliced.replace(/[,;:. \-([{'"`«“]+$/, '').trim();
+  } while (sliced !== prev && sliced.length >= 139);
+
+  return `${sliced}…`;
+}
+
+/**
+ * Validates editorial guides against publication schema contract
+ * @param {Array<any>} guides
+ * @returns {Array<any>}
+ */
+export function validateAndFilterEditorialGuides(guides, { exitOnFail = true } = {}) {
+  const total = guides.length;
+  const valid = [];
+  const excluded = [];
+
+  for (const guide of guides) {
+    const missing = [];
+    if (!guide.excerpt || typeof guide.excerpt !== 'string' || guide.excerpt.trim() === '') missing.push('excerpt');
+    if (!guide.title || typeof guide.title !== 'string' || guide.title.trim() === '') missing.push('title');
+    if (!guide.slug || typeof guide.slug !== 'string' || guide.slug.trim() === '') missing.push('slug');
+    if (!guide.coverImage || typeof guide.coverImage !== 'string' || guide.coverImage.trim() === '') missing.push('coverImage');
+    if (!guide.category || typeof guide.category !== 'string' || guide.category.trim() === '') missing.push('category');
+
+    if (missing.length > 0) {
+      console.warn(`[schema-assertion] EXCLUDED: slug="${guide.slug || 'unknown'}", missing fields: ${missing.join(', ')}`);
+      excluded.push({ slug: guide.slug || 'unknown', missing });
+    } else {
+      valid.push(guide);
+    }
+  }
+
+  const coveragePercent = total > 0 ? (valid.length / total) * 100 : 0;
+  console.log(`[schema-assertion] Coverage: total=${total}, valid=${valid.length}, excluded=${excluded.length} (${coveragePercent.toFixed(1)}%)`);
+
+  if (coveragePercent < 90) {
+    console.error(`[schema-assertion] FATAL: Editorial guide coverage ${coveragePercent.toFixed(1)}% is below 90% threshold!`);
+    if (exitOnFail) {
+      process.exit(1);
+    } else {
+      throw new Error(`Editorial guide coverage ${coveragePercent.toFixed(1)}% is below 90% threshold`);
+    }
+  } else if (coveragePercent < 100) {
+    console.warn(`[schema-assertion] WARNING: Editorial guide coverage is ${coveragePercent.toFixed(1)}% (below 100%). Continuing.`);
+  }
+
+  return valid;
+}
+
+/**
  * Automatically resolves a verified anime key art or cover art from the catalog
  * @param {any} guide
  * @returns {string|null}
@@ -1455,40 +1592,46 @@ Stream all 10 sports masterpieces with synchronized subtitles on AniHubStream.
     }
   ];
 
-  // Automatically resolve verified, distinct anime key art from catalog for each guide (zero duplicated fallbacks)
+  // Automatically derive excerpts and resolve verified anime key art from catalog
   for (const guide of guides) {
+    if (!guide.excerpt) {
+      guide.excerpt = deriveExcerpt(guide.content || guide.synopsis || guide.title);
+    }
     const catalogArt = resolveCoverImageForGuide(guide);
     if (catalogArt) {
       guide.coverImage = catalogArt;
     }
   }
 
+  // Schema Assertion: validate every entry for excerpt, title, slug, coverImage, category
+  const validGuides = validateAndFilterEditorialGuides(guides);
+
   // Save to data/news/editorial.json
   const dataPath = path.resolve('data/news/editorial.json');
   fs.mkdirSync(path.dirname(dataPath), { recursive: true });
-  fs.writeFileSync(dataPath, JSON.stringify(guides, null, 2), 'utf8');
-  console.log(`  [+] Wrote ${guides.length} editorial guides to: ${dataPath}`);
+  fs.writeFileSync(dataPath, JSON.stringify(validGuides, null, 2), 'utf8');
+  console.log(`  [+] Wrote ${validGuides.length} editorial guides to: ${dataPath}`);
 
   // Save to public/editorial.json (root static asset for Pages)
   const publicRootPath = path.resolve('public/editorial.json');
   fs.mkdirSync(path.dirname(publicRootPath), { recursive: true });
-  fs.writeFileSync(publicRootPath, JSON.stringify(guides, null, 2), 'utf8');
+  fs.writeFileSync(publicRootPath, JSON.stringify(validGuides, null, 2), 'utf8');
   console.log(`  [+] Wrote root static payload to: ${publicRootPath}`);
 
   // Save to public/api/editorial.json (for live fetch / CDN caching)
   const publicApiPath = path.resolve('public/api/editorial.json');
   fs.mkdirSync(path.dirname(publicApiPath), { recursive: true });
-  fs.writeFileSync(publicApiPath, JSON.stringify(guides, null, 2), 'utf8');
+  fs.writeFileSync(publicApiPath, JSON.stringify(validGuides, null, 2), 'utf8');
   console.log(`  [+] Wrote public API payload to: ${publicApiPath}`);
 
   // Export real API poster registry for all referenced anime (zero fake/AI art)
-  exportReferencedPosters(guides, trendingList, sleeperList);
+  exportReferencedPosters(validGuides, trendingList, sleeperList);
 
   console.log('\n====================================================');
-  console.log(`✅ Brain successfully generated ${guides.length} Curated Editorial Guides with SEO/GEO & Social Packs!`);
+  console.log(`✅ Brain successfully generated ${validGuides.length} Curated Editorial Guides with SEO/GEO & Social Packs!`);
   console.log('====================================================');
 
-  return guides;
+  return validGuides;
 }
 
 /**

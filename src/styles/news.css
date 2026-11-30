@@ -321,12 +321,14 @@
   display: grid;
   grid-template-columns: minmax(320px, 1.25fr) 1fr;
   min-height: 380px;
+  align-items: stretch;
 }
 
 .featured-news-hero__cover-wrap {
   position: relative;
   overflow: hidden;
-  min-height: 280px;
+  min-height: 100%;
+  aspect-ratio: 16 / 10;
   background: #08090f;
 }
 
@@ -384,6 +386,7 @@
 
 .featured-news-hero__body {
   padding: 36px 32px;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: center;
