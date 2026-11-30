@@ -375,17 +375,24 @@ export function resolveCoverImageForGuide(guide) {
  * Index: idx_play_events_slug_ts ON play_events (slug, ts)
  */
 export async function ensurePlayEventsTable(db = null) {
-  const ddl = `
-    CREATE TABLE IF NOT EXISTS play_events (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      slug TEXT NOT NULL,
-      event TEXT NOT NULL,
-      ts INTEGER NOT NULL
-    );
-    CREATE INDEX IF NOT EXISTS idx_play_events_slug_ts ON play_events (slug, ts);
-  `;
+  const initDb = (database) => {
+    database.exec(`
+      CREATE TABLE IF NOT EXISTS play_events (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        slug TEXT NOT NULL,
+        event TEXT NOT NULL,
+        session TEXT,
+        ts INTEGER NOT NULL
+      );
+    `);
+    try { database.exec('ALTER TABLE play_events ADD COLUMN session TEXT;'); } catch {}
+    try { database.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_play_events_slug_session_event ON play_events (slug, session, event);'); } catch {}
+    try { database.exec('CREATE INDEX IF NOT EXISTS idx_play_events_slug_ts ON play_events (slug, ts);'); } catch {}
+    try { database.exec('CREATE INDEX IF NOT EXISTS idx_play_events_ts ON play_events (ts);'); } catch {}
+  };
+
   if (db && typeof db.exec === 'function') {
-    db.exec(ddl);
+    initDb(db);
     return;
   }
   if (hasD1Credentials()) {
@@ -395,20 +402,25 @@ export async function ensurePlayEventsTable(db = null) {
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           slug TEXT NOT NULL,
           event TEXT NOT NULL,
+          session TEXT,
           ts INTEGER NOT NULL
         )
       `);
-      await d1Query(`CREATE INDEX IF NOT EXISTS idx_play_events_slug_ts ON play_events (slug, ts)`);
+      try { await d1Query('ALTER TABLE play_events ADD COLUMN session TEXT'); } catch {}
+      await d1Query('CREATE UNIQUE INDEX IF NOT EXISTS idx_play_events_slug_session_event ON play_events (slug, session, event)');
+      await d1Query('CREATE INDEX IF NOT EXISTS idx_play_events_slug_ts ON play_events (slug, ts)');
+      await d1Query('CREATE INDEX IF NOT EXISTS idx_play_events_ts ON play_events (ts)');
       return;
     } catch (e) {
       console.warn('[editorial-brain] D1 play_events table check failed:', e.message);
     }
   }
-  const dbPath = findSqlitePath();
+  const fixturePath = path.resolve('tests/fixtures/anime-test.sqlite');
+  const dbPath = findSqlitePath() || (fs.existsSync(fixturePath) ? fixturePath : null);
   if (dbPath && fs.existsSync(dbPath)) {
     try {
       const localDb = new DatabaseSync(dbPath);
-      localDb.exec(ddl);
+      initDb(localDb);
     } catch (e) {
       console.warn('[editorial-brain] SQLite play_events table check failed:', e.message);
     }
@@ -532,15 +544,18 @@ export async function getTopTrendingAnime(limit = 10, options = {}) {
   let candidates = [];
   let playEventsData = [];
 
+  const currentYear = new Date().getFullYear();
+  const prevYear = currentYear - 1;
+
   const candidateSql = `
     SELECT id, title, rating, year, season, kind, status, synopsis, trend_rank, art, key_art, sched_date, added_at
     FROM anime
     WHERE (
-      (LOWER(status) IN ('ongoing', 'simulcast', 'airing', 'releasing'))
-      OR (year >= 2026 AND LOWER(status) NOT IN ('finished', 'completed'))
+      (LOWER(status) LIKE '%ongoing%' OR LOWER(status) LIKE '%simulcast%' OR LOWER(status) LIKE '%airing%' OR LOWER(status) LIKE '%releasing%')
+      OR (year >= ${currentYear} AND LOWER(status) NOT LIKE '%finished%' AND LOWER(status) NOT LIKE '%completed%')
     )
-    AND (LOWER(status) NOT IN ('finished', 'completed'))
-    AND (year >= 2025 OR (sched_date IS NOT NULL AND sched_date != ''))
+    AND (LOWER(status) NOT LIKE '%finished%' AND LOWER(status) NOT LIKE '%completed%')
+    AND (year >= ${prevYear} OR (sched_date IS NOT NULL AND sched_date != ''))
   `;
 
   // 1. Injected DB (for unit/integration tests)
@@ -600,9 +615,10 @@ export async function getTopTrendingAnime(limit = 10, options = {}) {
       }
     }
 
-    // 3. Local SQLite fallback
+    // 3. Local SQLite fallback (or committed CI fixture)
     if (!fetchedFromD1 || candidates.length === 0) {
-      const dbPath = findSqlitePath();
+      const fixturePath = path.resolve('tests/fixtures/anime-test.sqlite');
+      const dbPath = findSqlitePath() || (fs.existsSync(fixturePath) ? fixturePath : null);
       if (dbPath && fs.existsSync(dbPath)) {
         try {
           const db = new DatabaseSync(dbPath);
@@ -689,7 +705,8 @@ export async function getTopTrendingAnime(limit = 10, options = {}) {
       if (b.events7d !== a.events7d) return b.events7d - a.events7d;
       if (b.completionRate !== a.completionRate) return b.completionRate - a.completionRate;
       if (b.latestTs !== a.latestTs) return b.latestTs - a.latestTs;
-      return (b.rating || 0) - (a.rating || 0);
+      if ((b.rating || 0) !== (a.rating || 0)) return (b.rating || 0) - (a.rating || 0);
+      return (a.id || a.slug || '').localeCompare(b.id || b.slug || '');
     });
   } else {
     enriched.sort((a, b) => {
@@ -697,7 +714,8 @@ export async function getTopTrendingAnime(limit = 10, options = {}) {
       const bDate = b.sched_date && b.sched_date.trim() ? b.sched_date : '9999';
       if (aDate !== bDate) return aDate.localeCompare(bDate);
       if ((b.rating || 0) !== (a.rating || 0)) return (b.rating || 0) - (a.rating || 0);
-      return (a.trend_rank || 999) - (b.trend_rank || 999);
+      if ((a.trend_rank || 999) !== (b.trend_rank || 999)) return (a.trend_rank || 999) - (b.trend_rank || 999);
+      return (a.id || a.slug || '').localeCompare(b.id || b.slug || '');
     });
   }
 

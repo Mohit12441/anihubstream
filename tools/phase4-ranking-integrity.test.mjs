@@ -104,9 +104,11 @@ test('T2: Zero titles older than 12 months without a live airing in the top 10',
   assert.equal(topSlugs.includes('live-scheduled-veteran'), true);
   assert.equal(topSlugs.includes('current-season-2026'), true);
 
-  // Audit real DB if available to verify 0 titles older than 12 months without live airing
-  const realDbPath = path.resolve('.wrangler/state/v3/d1/miniflare-D1DatabaseObject/c9fc89a7d1503de9966d667e6f96a3aa931cd48bcd765060548934038357609a.sqlite');
-  if (fs.existsSync(realDbPath)) {
+  // Audit real DB (or committed CI fixture if .wrangler is absent)
+  const wranglerPath = path.resolve('.wrangler/state/v3/d1/miniflare-D1DatabaseObject/c9fc89a7d1503de9966d667e6f96a3aa931cd48bcd765060548934038357609a.sqlite');
+  const fixturePath = path.resolve('tests/fixtures/anime-test.sqlite');
+  const realDbPath = fs.existsSync(wranglerPath) ? wranglerPath : (fs.existsSync(fixturePath) ? fixturePath : null);
+  if (realDbPath && fs.existsSync(realDbPath)) {
     const realDb = new DatabaseSync(realDbPath);
     const realTop = await getTopTrendingAnime(10, { db: realDb, previousSlugs: [], forceColdStart: true });
     for (const item of realTop) {

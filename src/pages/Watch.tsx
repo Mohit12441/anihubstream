@@ -56,6 +56,54 @@ export function titleMatches(a?: string | null, b?: string | null): boolean {
   return ratio >= 0.5;
 }
 
+/**
+ * 16-character random session ID stored in sessionStorage (anonymous, zero PII)
+ */
+export function getPlaySessionId(): string {
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      let sid = sessionStorage.getItem('anihub_play_session');
+      if (sid && /^[A-Za-z0-9_-]{16}$/.test(sid)) {
+        return sid;
+      }
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+      let gen = '';
+      for (let i = 0; i < 16; i++) {
+        gen += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      sessionStorage.setItem('anihub_play_session', gen);
+      return gen;
+    }
+  } catch {}
+  return 'default16charsid';
+}
+
+/**
+ * Fires play telemetry event to /api/play-event using navigator.sendBeacon
+ * Fails silently; never blocks playback.
+ */
+export function emitPlayTelemetry(slug: string, event: 'start' | 'complete'): void {
+  if (!slug) return;
+  try {
+    const session = getPlaySessionId();
+    const payload = JSON.stringify({ slug, event, session });
+    const url = '/api/play-event';
+    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+      const blob = new Blob([payload], { type: 'application/json' });
+      navigator.sendBeacon(url, blob);
+    } else if (typeof fetch !== 'undefined') {
+      void fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+        keepalive: true
+      }).catch(() => {});
+    }
+  } catch {
+    // Failures are strictly silent
+  }
+}
+
 export const DEFAULT_PLAY_SERVERS: PlayServer[] = [
   { id: 'anikoto:HD-1', name: 'AniKoto · HD-1', provider: 'anikoto', quality: '1080p', audio: 'sub', status: 'ready', streamUrl: '', type: 'hls' },
   { id: 'anikoto:Vidstream-2', name: 'AniKoto · Vidstream-2', provider: 'anikoto', quality: '1080p', audio: 'sub', status: 'ready', streamUrl: '', type: 'hls' },
@@ -315,6 +363,44 @@ export function Watch() {
   const [epDrawerOpen, setEpDrawerOpen] = useState(false);
   const [currentStream, setCurrentStream] = useState<BridgeSource | null>(null);
   const lastFallbackNotified = useRef<string>('');
+
+  // Playback telemetry deduplication refs per session per slug
+  const firedStartSlugsRef = useRef<Set<string>>(new Set());
+  const firedCompleteSlugsRef = useRef<Set<string>>(new Set());
+  const lastPlaybackProgressRef = useRef<{ slug: string; time: number; runtime: number }>({ slug: '', time: 0, runtime: 0 });
+
+  // 1. Fire 'start' on media play event
+  useEffect(() => {
+    const handleMediaPlay = (e: Event) => {
+      if (e.target instanceof HTMLMediaElement && anime?.id) {
+        const slug = anime.id;
+        if (!firedStartSlugsRef.current.has(slug)) {
+          firedStartSlugsRef.current.add(slug);
+          emitPlayTelemetry(slug, 'start');
+        }
+      }
+    };
+    window.addEventListener('play', handleMediaPlay, true);
+    return () => window.removeEventListener('play', handleMediaPlay, true);
+  }, [anime?.id]);
+
+  // 2. Fire on visibilitychange -> hidden for partially watched
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden' && anime?.id) {
+        const slug = anime.id;
+        const last = lastPlaybackProgressRef.current;
+        if (last.slug === slug && last.time >= 5 && !firedCompleteSlugsRef.current.has(slug)) {
+          if (!firedStartSlugsRef.current.has(slug)) {
+            firedStartSlugsRef.current.add(slug);
+            emitPlayTelemetry(slug, 'start');
+          }
+        }
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, [anime?.id]);
 
   // Floating Mini-Player on Scroll (Scroll PiP - fli.cx inspired)
   const playerAnchorRef = useRef<HTMLDivElement>(null);
@@ -1093,6 +1179,27 @@ export function Watch() {
                 onProgress={(t) => {
                   record(key, t, runtime);
                   recordPosition(anime, idx, episode?.title || `Episode ${idx}`, t, runtime);
+
+                  // Telemetry Ingestion (Phase 4b):
+                  if (anime?.id) {
+                    const slug = anime.id;
+                    lastPlaybackProgressRef.current = { slug, time: t, runtime };
+
+                    // Fire 'start' once per session per slug if not already fired by play event
+                    if (!firedStartSlugsRef.current.has(slug)) {
+                      firedStartSlugsRef.current.add(slug);
+                      emitPlayTelemetry(slug, 'start');
+                    }
+
+                    // Fire 'complete' at 80% watch depth or 5 minutes (300s), whichever first, once per session per slug
+                    const is80Depth = runtime > 0 && (t / runtime) >= 0.8;
+                    const is5Minutes = t >= 300;
+                    if ((is80Depth || is5Minutes) && !firedCompleteSlugsRef.current.has(slug)) {
+                      firedCompleteSlugsRef.current.add(slug);
+                      emitPlayTelemetry(slug, 'complete');
+                    }
+                  }
+
                   // Prefetch next episode when reaching 80% progress
                   if (runtime > 0 && t / runtime >= 0.8 && anime && idx < anime.episodes.length) {
                     const nextEp = idx + 1;

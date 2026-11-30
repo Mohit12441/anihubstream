@@ -47,6 +47,7 @@ jobs:
             export GSC_KEY_PATH=/tmp/gsc-key.json
           fi
           node tools/generate-editorial-guides.mjs
+          node tools/prune-play-events.mjs
           node tools/sync-news.mjs
           node scripts/generate-sitemap.mjs
           node scripts/generate-rss.mjs
