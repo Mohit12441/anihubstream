@@ -30,29 +30,45 @@ const staticPages = [
 ];
 
 export function generateSitemap() {
+  const idsPath = path.resolve('data/anime-ids.json');
   const catalogDir = path.resolve('data/catalog');
   let animeIds = [];
 
-  if (fs.existsSync(catalogDir)) {
-    const files = fs.readdirSync(catalogDir);
-    for (const f of files) {
-      if (f.endsWith('.json')) {
-        const id = f.slice(0, -5);
-        if (!RETIRED_SLUGS.has(id)) {
-          animeIds.push(id);
-        }
-      }
-    }
-  } else {
-    // Fallback to manifest.json if catalog folder not present
-    const manifestPath = path.resolve('data/manifest.json');
-    if (fs.existsSync(manifestPath)) {
-      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-      for (const k of Object.keys(manifest.files || {})) {
-        if (k.startsWith('catalog/') && k.endsWith('.json')) {
-          const id = k.slice('catalog/'.length, -5);
+  if (fs.existsSync(idsPath)) {
+    try {
+      const ids = JSON.parse(fs.readFileSync(idsPath, 'utf8'));
+      if (Array.isArray(ids)) {
+        for (const id of ids) {
           if (!RETIRED_SLUGS.has(id)) {
             animeIds.push(id);
+          }
+        }
+      }
+    } catch {}
+  }
+
+  if (animeIds.length === 0) {
+    if (fs.existsSync(catalogDir)) {
+      const files = fs.readdirSync(catalogDir);
+      for (const f of files) {
+        if (f.endsWith('.json')) {
+          const id = f.slice(0, -5);
+          if (!RETIRED_SLUGS.has(id)) {
+            animeIds.push(id);
+          }
+        }
+      }
+    } else {
+      // Fallback to manifest.json if catalog folder not present
+      const manifestPath = path.resolve('data/manifest.json');
+      if (fs.existsSync(manifestPath)) {
+        const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+        for (const k of Object.keys(manifest.files || {})) {
+          if (k.startsWith('catalog/') && k.endsWith('.json')) {
+            const id = k.slice('catalog/'.length, -5);
+            if (!RETIRED_SLUGS.has(id)) {
+              animeIds.push(id);
+            }
           }
         }
       }

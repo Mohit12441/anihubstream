@@ -2,6 +2,9 @@ User-agent: *
 Allow: /
 Allow: /anime
 Allow: /watch
+Allow: /genres
+Allow: /schedule
+Allow: /news
 Allow: /embed
 Allow: /feed.xml
 Allow: /rss.xml
@@ -14,7 +17,6 @@ Allow: /api/search
 Allow: /api/img
 Disallow: /search
 Disallow: /*?s=
-Disallow: /*?genre=
 Disallow: /*?status=
 Disallow: /*?format=
 Disallow: /*?sort=

@@ -7,16 +7,7 @@ export async function onRequestGet(context) {
   const { request, env } = context;
   const origin = request?.url ? new URL(request.url).origin : 'https://anihubstream.com';
 
-  if (env?.ASSETS) {
-    try {
-      const assetRes = await env.ASSETS.fetch(new URL('/sitemap.xml', origin));
-      if (assetRes && assetRes.status === 200) {
-        return assetRes;
-      }
-    } catch {}
-  }
-
-  return withEdgeCache(request, env, 3600, async () => {
+  return withEdgeCache(request, env, 86400, async () => {
     const now = new Date().toISOString().slice(0, 10);
 
   const staticUrls = [
@@ -80,6 +71,15 @@ export async function onRequestGet(context) {
     }
   }
 
+  if (animeUrls.length === 0 && env?.ASSETS) {
+    try {
+      const assetRes = await env.ASSETS.fetch(new URL('/sitemap.xml', origin));
+      if (assetRes && assetRes.status === 200) {
+        return assetRes;
+      }
+    } catch (_) {}
+  }
+
   const allUrls = [...staticUrls, ...newsUrls, ...animeUrls];
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -98,7 +98,7 @@ ${allUrls
       status: 200,
       headers: {
         'content-type': 'application/xml; charset=utf-8',
-        'cache-control': 'public, max-age=3600, s-maxage=3600',
+        'cache-control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400',
       },
     });
   });
