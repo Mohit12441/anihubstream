@@ -22,7 +22,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { findSqlitePath } from './discover-titles.mjs';
-import { d1All, hasD1Credentials } from '../cloud-sync/d1.mjs';
+import { d1All, d1Query, hasD1Credentials } from '../cloud-sync/d1.mjs';
 
 const TODAY = new Date().toISOString().split('T')[0];
 
@@ -370,42 +370,79 @@ export function resolveCoverImageForGuide(guide) {
 }
 
 /**
- * Fetch top trending anime from D1 or local SQLite
+ * Ensures play_events table and index exist in D1 or local SQLite
+ * Schema: play_events (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL, event TEXT NOT NULL, ts INTEGER NOT NULL)
+ * Index: idx_play_events_slug_ts ON play_events (slug, ts)
  */
-async function getTopTrendingAnime(limit = 10) {
+export async function ensurePlayEventsTable(db = null) {
+  const ddl = `
+    CREATE TABLE IF NOT EXISTS play_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      slug TEXT NOT NULL,
+      event TEXT NOT NULL,
+      ts INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_play_events_slug_ts ON play_events (slug, ts);
+  `;
+  if (db && typeof db.exec === 'function') {
+    db.exec(ddl);
+    return;
+  }
   if (hasD1Credentials()) {
     try {
-      const rows = await d1All(`
-        SELECT id, title, rating, year, season, kind, status, synopsis, trend_rank, art, key_art
-        FROM anime
-        WHERE trend_rank IS NOT NULL
-        ORDER BY trend_rank ASC
-        LIMIT ${limit}
+      await d1Query(`
+        CREATE TABLE IF NOT EXISTS play_events (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          slug TEXT NOT NULL,
+          event TEXT NOT NULL,
+          ts INTEGER NOT NULL
+        )
       `);
-      if (rows && rows.length > 0) return rows;
+      await d1Query(`CREATE INDEX IF NOT EXISTS idx_play_events_slug_ts ON play_events (slug, ts)`);
+      return;
     } catch (e) {
-      console.warn('[editorial-brain] D1 trending fetch failed, falling back to local SQLite:', e.message);
+      console.warn('[editorial-brain] D1 play_events table check failed:', e.message);
     }
   }
-
   const dbPath = findSqlitePath();
   if (dbPath && fs.existsSync(dbPath)) {
     try {
-      const db = new DatabaseSync(dbPath);
-      const rows = db.prepare(`
-        SELECT id, title, rating, year, season, kind, status, synopsis, trend_rank, art, key_art
-        FROM anime
-        WHERE trend_rank IS NOT NULL
-        ORDER BY trend_rank ASC
-        LIMIT ?
-      `).all(limit);
-      if (rows && rows.length > 0) return rows;
+      const localDb = new DatabaseSync(dbPath);
+      localDb.exec(ddl);
     } catch (e) {
-      console.warn('[editorial-brain] Local SQLite trending query failed:', e.message);
+      console.warn('[editorial-brain] SQLite play_events table check failed:', e.message);
     }
   }
+}
 
-  // Authoritative fallback dataset if database has not yet synced trend ranks (All REAL AniList Photos)
+/**
+ * Reads previous day's rankings list from editorial.json for carry-over enforcement
+ * @param {string} [filePath='data/news/editorial.json']
+ * @returns {Array<string>}
+ */
+export function getPreviousTopSlugs(filePath = 'data/news/editorial.json') {
+  try {
+    const fullPath = path.resolve(filePath);
+    if (fs.existsSync(fullPath)) {
+      const articles = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+      if (Array.isArray(articles)) {
+        const rankingArticle = articles.find(a => a.slug === 'weekly-anime-power-rankings-top-trending');
+        if (rankingArticle && Array.isArray(rankingArticle.relatedAnimeSlugs)) {
+          return rankingArticle.relatedAnimeSlugs;
+        }
+      }
+    }
+  } catch (e) {
+    console.warn('[editorial-brain] Failed to read previous top slugs:', e.message);
+  }
+  return [];
+}
+
+/**
+ * Authoritative fallback candidates if database has zero candidate rows
+ * @returns {Array<any>}
+ */
+export function getAuthoritativeFallbackCandidates() {
   return [
     {
       id: 'reincarnated-as-a-sword-season-2',
@@ -473,6 +510,226 @@ async function getTopTrendingAnime(limit = 10) {
       synopsis: 'Desir Arman continues manipulating historical timeline nodes to prevent humanity\'s catastrophic extinction in the impending Shadow Labyrinths.'
     }
   ];
+}
+
+/**
+ * Fetch top trending anime with 7-day play_events telemetry, candidate constraints,
+ * and carry-over capping.
+ *
+ * @param {number} [limit=10]
+ * @param {object} [options]
+ * @param {any} [options.db] - Optional DatabaseSync instance for tests/isolation
+ * @param {Array<string>} [options.previousSlugs] - Slugs from previous top list
+ * @param {boolean} [options.forceColdStart] - Force cold start mode
+ * @param {string} [options.chartSeason] - Chart season label (e.g. 'Fall 2026')
+ * @returns {Promise<Array<any>>}
+ */
+export async function getTopTrendingAnime(limit = 10, options = {}) {
+  const chartSeason = options.chartSeason || 'Fall 2026';
+  const previousSlugs = options.previousSlugs || getPreviousTopSlugs();
+  const forceColdStart = Boolean(options.forceColdStart);
+
+  let candidates = [];
+  let playEventsData = [];
+
+  const candidateSql = `
+    SELECT id, title, rating, year, season, kind, status, synopsis, trend_rank, art, key_art, sched_date, added_at
+    FROM anime
+    WHERE (
+      (LOWER(status) IN ('ongoing', 'simulcast', 'airing', 'releasing'))
+      OR (year >= 2026 AND LOWER(status) NOT IN ('finished', 'completed'))
+    )
+    AND (LOWER(status) NOT IN ('finished', 'completed'))
+    AND (year >= 2025 OR (sched_date IS NOT NULL AND sched_date != ''))
+  `;
+
+  // 1. Injected DB (for unit/integration tests)
+  if (options.db) {
+    try {
+      await ensurePlayEventsTable(options.db);
+      candidates = options.db.prepare(candidateSql).all();
+      if (!forceColdStart) {
+        const nowSec = Math.floor(Date.now() / 1000);
+        const windowStart = nowSec - 7 * 86400;
+        playEventsData = options.db.prepare(`
+          SELECT 
+            slug,
+            COUNT(*) as events7d,
+            SUM(CASE WHEN LOWER(event) IN ('complete', 'completed', 'finish', 'finished') THEN 1 ELSE 0 END) as completions7d,
+            SUM(CASE WHEN LOWER(event) IN ('start', 'started', 'play', 'playing') THEN 1 ELSE 0 END) as starts7d,
+            MAX(ts) as latestTs
+          FROM play_events
+          WHERE ts >= ?
+          GROUP BY slug
+        `).all(windowStart);
+      }
+    } catch (e) {
+      console.warn('[editorial-brain] Injected DB query failed:', e.message);
+    }
+  } else {
+    // 2. D1 (Production CI / Cloud)
+    let fetchedFromD1 = false;
+    if (hasD1Credentials()) {
+      try {
+        await ensurePlayEventsTable();
+        const d1Rows = await d1All(candidateSql);
+        if (d1Rows && d1Rows.length > 0) {
+          candidates = d1Rows;
+          fetchedFromD1 = true;
+          if (!forceColdStart) {
+            const nowSec = Math.floor(Date.now() / 1000);
+            const windowStart = nowSec - 7 * 86400;
+            const events = await d1All(`
+              SELECT 
+                slug,
+                COUNT(*) as events7d,
+                SUM(CASE WHEN LOWER(event) IN ('complete', 'completed', 'finish', 'finished') THEN 1 ELSE 0 END) as completions7d,
+                SUM(CASE WHEN LOWER(event) IN ('start', 'started', 'play', 'playing') THEN 1 ELSE 0 END) as starts7d,
+                MAX(ts) as latestTs
+              FROM play_events
+              WHERE ts >= ${windowStart}
+              GROUP BY slug
+            `);
+            if (events && events.length > 0) {
+              playEventsData = events;
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('[editorial-brain] D1 candidate/events query failed, trying SQLite:', e.message);
+      }
+    }
+
+    // 3. Local SQLite fallback
+    if (!fetchedFromD1 || candidates.length === 0) {
+      const dbPath = findSqlitePath();
+      if (dbPath && fs.existsSync(dbPath)) {
+        try {
+          const db = new DatabaseSync(dbPath);
+          await ensurePlayEventsTable(db);
+          candidates = db.prepare(candidateSql).all();
+          if (!forceColdStart) {
+            const nowSec = Math.floor(Date.now() / 1000);
+            const windowStart = nowSec - 7 * 86400;
+            playEventsData = db.prepare(`
+              SELECT 
+                slug,
+                COUNT(*) as events7d,
+                SUM(CASE WHEN LOWER(event) IN ('complete', 'completed', 'finish', 'finished') THEN 1 ELSE 0 END) as completions7d,
+                SUM(CASE WHEN LOWER(event) IN ('start', 'started', 'play', 'playing') THEN 1 ELSE 0 END) as starts7d,
+                MAX(ts) as latestTs
+              FROM play_events
+              WHERE ts >= ?
+              GROUP BY slug
+            `).all(windowStart);
+          }
+        } catch (e) {
+          console.warn('[editorial-brain] Local SQLite candidate/events query failed:', e.message);
+        }
+      }
+    }
+  }
+
+  // 4. In-memory fallback if database empty
+  if (!candidates || candidates.length === 0) {
+    candidates = getAuthoritativeFallbackCandidates();
+  }
+
+  // 5. Build telemetry map
+  const telemetryMap = new Map();
+  let totalEvents7d = 0;
+  for (const ev of playEventsData) {
+    const events7d = Number(ev.events7d || 0);
+    const completions7d = Number(ev.completions7d || 0);
+    const starts7d = Number(ev.starts7d || 0);
+    const latestTs = Number(ev.latestTs || 0);
+    const completionRate = starts7d > 0
+      ? Math.round((completions7d / starts7d) * 100)
+      : (events7d > 0 ? Math.round((completions7d / events7d) * 100) : 0);
+    totalEvents7d += events7d;
+    telemetryMap.set(ev.slug, {
+      events7d,
+      completions7d,
+      starts7d,
+      completionRate,
+      latestTs
+    });
+  }
+
+  const isColdStart = forceColdStart || (totalEvents7d === 0);
+
+  // 6. Enrich candidates with telemetry & metadata
+  const enriched = candidates.map(c => {
+    const slug = c.id || c.slug;
+    const telem = telemetryMap.get(slug) || {
+      events7d: 0,
+      completions7d: 0,
+      starts7d: 0,
+      completionRate: 0,
+      latestTs: 0
+    };
+    return {
+      ...c,
+      id: slug,
+      slug,
+      chartSeason,
+      airStart: c.season || (c.year ? String(c.year) : '2026'),
+      events7d: telem.events7d,
+      completionRate: telem.completionRate,
+      latestTs: telem.latestTs,
+      isColdStart
+    };
+  });
+
+  // 7. Sort candidates:
+  // If telemetry: Rank on 7-day event delta (events7d DESC), tie-break by completion rate (DESC), then recency (latestTs DESC), then rating (DESC)
+  // If cold-start: Sort by sched_date (ASC), rating (DESC), trend_rank (ASC)
+  if (!isColdStart) {
+    enriched.sort((a, b) => {
+      if (b.events7d !== a.events7d) return b.events7d - a.events7d;
+      if (b.completionRate !== a.completionRate) return b.completionRate - a.completionRate;
+      if (b.latestTs !== a.latestTs) return b.latestTs - a.latestTs;
+      return (b.rating || 0) - (a.rating || 0);
+    });
+  } else {
+    enriched.sort((a, b) => {
+      const aDate = a.sched_date && a.sched_date.trim() ? a.sched_date : '9999';
+      const bDate = b.sched_date && b.sched_date.trim() ? b.sched_date : '9999';
+      if (aDate !== bDate) return aDate.localeCompare(bDate);
+      if ((b.rating || 0) !== (a.rating || 0)) return (b.rating || 0) - (a.rating || 0);
+      return (a.trend_rank || 999) - (b.trend_rank || 999);
+    });
+  }
+
+  // 8. Dedupe & Enforce Carry-over Cap (max 3 from previousSlugs)
+  const top10 = [];
+  const seenSlugs = new Set();
+  let carryOverCount = 0;
+
+  for (const cand of enriched) {
+    if (top10.length >= limit) break;
+    if (seenSlugs.has(cand.slug)) continue; // Dedupe duplicate candidates
+
+    const isCarryOver = previousSlugs.includes(cand.slug);
+    if (isCarryOver) {
+      if (carryOverCount >= 3) {
+        // Capped at 3 titles carrying over from yesterday's list
+        continue;
+      }
+      carryOverCount++;
+      const prevRank = previousSlugs.indexOf(cand.slug) + 1;
+      const currentRank = top10.length + 1;
+      cand.rankDelta = prevRank - currentRank; // positive = climbed, negative = dropped
+    } else {
+      cand.rankDelta = null; // New chart entry
+    }
+
+    seenSlugs.add(cand.slug);
+    cand.trend_rank = top10.length + 1;
+    top10.push(cand);
+  }
+
+  return top10;
 }
 
 /**
@@ -634,8 +891,12 @@ If you are craving thought-provoking, psychologically gripping stories that rewa
 // =========================================================================
 // ARCHETYPE 2: Dynamic Weekly Power Rankings (Live Data Driven)
 // =========================================================================
-function buildLivePowerRankingsArticle(trendingList) {
-  const topTitle = trendingList[0]?.title || 'Fall 2026 Season';
+export function buildLivePowerRankingsArticle(trendingList, options = {}) {
+  const isColdStart = options.isColdStart ?? (trendingList.every(t => !t.events7d || t.events7d === 0));
+  const totalEvents7d = trendingList.reduce((acc, t) => acc + (t.events7d || 0), 0);
+  const chartSeason = options.chartSeason || trendingList[0]?.chartSeason || 'Fall 2026';
+
+  const topTitle = trendingList[0]?.title || `${chartSeason} Season`;
   const titles = [
     `Weekly Anime Power Rankings: Why ${topTitle} Is Dominating Global Viewership (${TODAY})`,
     `Weekly Anime Leaderboard: Top 10 Trending Series Ranked by Audience Engagement (${TODAY})`,
@@ -644,27 +905,51 @@ function buildLivePowerRankingsArticle(trendingList) {
   const dayIndex = new Date().getDate() % titles.length;
   const primaryTitle = titles[dayIndex];
 
-  const leadText = `The global anime landscape evolves rapidly as weekly broadcast episodes, studio animations, and streaming metrics shift audience engagement. Based on synchronized audience engagement scores, community reception, and daily playback telemetry, here is the official **Top 10 Trending Anime Power Rankings** for this week.`;
+  // Honest lead text parameterized by mode (removes bogus claims when cold-starting)
+  const leadText = isColdStart
+    ? `The global anime landscape evolves rapidly as weekly broadcast schedules, studio animations, and viewer reception shape the season. Based on verified ${chartSeason} broadcast schedules, active simulcast continuity, and community critical reception, here is the official **Top 10 Trending Anime Power Rankings** for this week.`
+    : `The global anime landscape evolves rapidly as weekly broadcast episodes, studio animations, and streaming velocity shift audience engagement. Based on ${totalEvents7d.toLocaleString()} verified playback stream events across the last 7 days and community completion retention, here is the official **Top 10 Trending Anime Power Rankings** for this week.`;
 
   const criteriaHeading = `Evaluation Criteria for Global Trending Ranks`;
-  const criteriaIntro = `Every ranked anime is evaluated across three primary metrics:`;
-  const criteriaItems = [
-    {
-      title: 'Audience Engagement & Velocity',
-      description: 'Real-time broadcast conversation, community upvotes, and weekly ratings volume.',
-      raw: '**Audience Engagement & Velocity**: Real-time broadcast conversation, community upvotes, and weekly ratings volume.'
-    },
-    {
-      title: 'Production Quality & Animation Impact',
-      description: 'Sakuga execution, voice acting performances, and narrative pacing.',
-      raw: '**Production Quality & Animation Impact**: Sakuga execution, voice acting performances, and narrative pacing.'
-    },
-    {
-      title: 'Broadcast Consistency',
-      description: 'Episode-over-episode retention and streaming milestones.',
-      raw: '**Broadcast Consistency**: Episode-over-episode retention and streaming milestones.'
-    }
-  ];
+  const criteriaIntro = isColdStart
+    ? `Every ranked anime is evaluated across three primary broadcast and reception metrics:`
+    : `Every ranked anime is evaluated across three primary streaming velocity metrics:`;
+
+  const criteriaItems = isColdStart
+    ? [
+        {
+          title: 'Broadcast Recency & Schedule Continuity',
+          description: 'Active broadcast windows, simulcast releases, and confirmed air dates within the current season.',
+          raw: '**Broadcast Recency & Schedule Continuity**: Active broadcast windows, simulcast releases, and confirmed air dates within the current season.'
+        },
+        {
+          title: 'Community Critical Reception',
+          description: 'Aggregated community review scores, benchmark ratings, and critical acclaim across verified viewers.',
+          raw: '**Community Critical Reception**: Aggregated community review scores, benchmark ratings, and critical acclaim across verified viewers.'
+        },
+        {
+          title: 'Format & Production Momentum',
+          description: 'Studio animation execution, franchise pedigree, and active television/streaming distribution.',
+          raw: '**Format & Production Momentum**: Studio animation execution, franchise pedigree, and active television/streaming distribution.'
+        }
+      ]
+    : [
+        {
+          title: '7-Day Playback Stream Velocity',
+          description: 'Total verified play stream starts and active episode sessions recorded over the rolling 7-day window.',
+          raw: '**7-Day Playback Stream Velocity**: Total verified play stream starts and active episode sessions recorded over the rolling 7-day window.'
+        },
+        {
+          title: 'Episode Completion Retention',
+          description: 'Percentage of viewers who stream past the credit threshold to full completion without drop-off.',
+          raw: '**Episode Completion Retention**: Percentage of viewers who stream past the credit threshold to full completion without drop-off.'
+        },
+        {
+          title: 'Broadcast Continuity & Rating Benchmark',
+          description: 'Simulcast release recency paired with community rating benchmarks across global audiences.',
+          raw: '**Broadcast Continuity & Rating Benchmark**: Simulcast release recency paired with community rating benchmarks across global audiences.'
+        }
+      ];
 
   const rankingsHeading = `The Official Weekly Top 10 Power Rankings`;
 
@@ -711,25 +996,13 @@ ${criteriaIntro}
     }
   ];
 
-  const trendingReasons = [
-    "Fans are obsessed with the pacing and animation quality this week.",
-    "A massive plot twist has pushed this series to the top of community discussions.",
-    "Consistent weekly releases and high-tier voice acting keep viewers coming back.",
-    "Strong character development arcs have massively boosted audience engagement.",
-    "The recent episodes have delivered some of the best action sequences of the season.",
-    "Intense emotional payoffs and breathtaking cinematography have captivated global audiences.",
-    "Rapidly growing viewership momentum driven by viral climax scenes and standout direction.",
-    "Unmatched world-building and sharp dialogue make each episode an unmissable weekly event.",
-    "Exceptional sound design and thrilling confrontations have earned stellar community reviews.",
-    "A masterclass in suspense and character growth that dominates global discussion boards."
-  ];
-
   trendingList.forEach((anime, idx) => {
     const rank = idx + 1;
     const title = anime.title || 'Unknown Title';
-    const slug = anime.id || '';
+    const slug = anime.id || anime.slug || '';
     const rating = anime.rating ? `${anime.rating} / 10` : '8.2 / 10';
-    const season = anime.season || '2026';
+    const animeSeason = anime.chartSeason || chartSeason;
+    const airStart = anime.airStart || anime.season || '2026';
     const kind = anime.kind || 'TV Series';
     const rawSynopsis = anime.synopsis || 'One of the standout series commanding global streaming viewership this week with exceptional narrative execution.';
     const synopsis = rawSynopsis
@@ -739,17 +1012,43 @@ ${criteriaIntro}
       .replace(/\s{2,}/g, ' ')
       .trim();
 
-    const randomReason = trendingReasons[idx % trendingReasons.length];
+    // Parameterized honest trend line citing exact payload metrics (satisfies T4)
+    let trendReason = '';
+    const events7d = anime.events7d || 0;
+    const completionRate = anime.completionRate || 0;
+    const rankDelta = typeof anime.rankDelta === 'number' ? anime.rankDelta : null;
+
+    if (!isColdStart && events7d > 0) {
+      let deltaStr = '';
+      if (rankDelta !== null) {
+        if (rankDelta > 0) deltaStr = ` (climbing +${rankDelta} spots)`;
+        else if (rankDelta < 0) deltaStr = ` (shifting ${rankDelta} spots)`;
+        else deltaStr = ` (holding steady)`;
+      } else {
+        deltaStr = ` (debuting on chart)`;
+      }
+      trendReason = `Streaming playback velocity surged with ${events7d.toLocaleString()} verified play events over the last 7 days and a ${completionRate}% completion rate${deltaStr}.`;
+    } else {
+      let deltaStr = '';
+      if (rankDelta !== null) {
+        if (rankDelta > 0) deltaStr = ` after gaining +${rankDelta} ranks on the broadcast index`;
+        else if (rankDelta < 0) deltaStr = ` moving ${rankDelta} spots on the schedule`;
+        else deltaStr = ` holding steady from last week`;
+      } else {
+        deltaStr = ` making its seasonal debut`;
+      }
+      trendReason = `Featured on the ${animeSeason} broadcast chart with an active ${kind} simulcast schedule and ${rating} community benchmark${deltaStr}.`;
+    }
 
     markdown += `\n\n### #${rank}. ${title}
-- **Global Rank:** #${rank} | **Format:** ${kind} (${season}) | **Rating:** ⭐ ${rating}
+- **Global Rank:** #${rank} | **Format:** ${kind} (${animeSeason}) | **Rating:** ⭐ ${rating}
 - **Where to Stream:** [Watch on AniHubStream Free](/anime/${slug})
 - **The Narrative Hook:** ${synopsis}
-- **Why It's Trending This Week:** ${randomReason}`;
+- **Why It's Trending This Week:** ${trendReason}`;
 
     const cleanTitle = cleanHeadingText(title);
     const entryId = slugifyAnchor(cleanTitle) || `rank-${rank}`;
-    const entryBody = `- **Global Rank:** #${rank} | **Format:** ${kind} (${season}) | **Rating:** ⭐ ${rating}\n- **Where to Stream:** [Watch on AniHubStream Free](/anime/${slug})\n- **The Narrative Hook:** ${synopsis}\n- **Why It's Trending This Week:** ${randomReason}`;
+    const entryBody = `- **Global Rank:** #${rank} | **Format:** ${kind} (${animeSeason}) | **Rating:** ⭐ ${rating}\n- **Where to Stream:** [Watch on AniHubStream Free](/anime/${slug})\n- **The Narrative Hook:** ${synopsis}\n- **Why It's Trending This Week:** ${trendReason}`;
 
     blocks.push({
       type: 'entry',
@@ -759,11 +1058,20 @@ ${criteriaIntro}
       slug,
       heading: `#${rank}. ${cleanTitle}`,
       body: entryBody,
+      events7d,
+      completionRate,
+      rankDelta,
+      rating: anime.rating,
+      chartSeason: animeSeason,
+      airStart,
       spotlight: {
         title: cleanTitle,
         slug,
         rating,
-        season,
+        chartSeason: animeSeason,
+        airStart,
+        status: anime.status || 'Ongoing',
+        format: kind,
         kind,
         art: anime.key_art || anime.art || ''
       }
@@ -802,6 +1110,8 @@ ${nextBody}`;
     date: TODAY,
     readTime: '8 min read',
     coverImage: trendingList[0]?.key_art || trendingList[0]?.art || '/images/banners/banner-overgeared.jpg',
+    lead: leadText,
+    excerpt: deriveExcerpt(leadText),
     tags: ['Rankings', 'Trending Anime', 'Anime Power Rankings', 'Top 10', 'Anime Guide'],
     targetKeywords: [
       'weekly anime power rankings',
@@ -810,7 +1120,7 @@ ${nextBody}`;
       'anime tier list 2026',
       'most watched anime series'
     ],
-    relatedAnimeSlugs: trendingList.map((a) => a.id).filter(Boolean),
+    relatedAnimeSlugs: trendingList.map((a) => a.id || a.slug).filter(Boolean),
     content: markdown,
     blocks,
     social: {

@@ -55,16 +55,25 @@ export function resolveTitleLink(status?: string | null, slug: string = ''): { h
   return { href: `/anime/${cleanSlug}`, label: 'View Overview' };
 }
 
+export type SpotlightAnime = ResolvedAnime & {
+  chartSeason?: string;
+  airStart?: string;
+};
+
 interface Props {
-  anime: ResolvedAnime;
+  anime: SpotlightAnime;
   variant?: 'inline-banner' | 'compact-chip' | 'live-badge';
   subtitle?: string;
   className?: string;
+  chartSeason?: string;
+  airStart?: string;
 }
 
-export function AnimeSpotlightCard({ anime, variant = 'inline-banner', subtitle, className = '' }: Props) {
+export function AnimeSpotlightCard({ anime, variant = 'inline-banner', subtitle, className = '', chartSeason, airStart }: Props) {
   const fallback = anime.fallbackArt || anime.art;
   const titleLink = resolveTitleLink(anime.status, anime.slug);
+  const activeChartSeason = chartSeason || anime.chartSeason;
+  const activeAirStart = airStart || anime.airStart;
 
   if (variant === 'compact-chip') {
     return (
@@ -119,6 +128,11 @@ export function AnimeSpotlightCard({ anime, variant = 'inline-banner', subtitle,
             <span className="pill pill--xs" style={{ background: 'rgba(255, 31, 74, 0.2)', color: 'var(--crimson-soft)', fontWeight: 700, border: '1px solid rgba(255, 31, 74, 0.4)' }}>
               FEATURED SERIES
             </span>
+            {activeChartSeason && (
+              <span className="pill pill--xs pill--chart-season" style={{ background: 'rgba(255, 255, 255, 0.08)', color: 'var(--text-secondary)', border: '1px solid rgba(255, 255, 255, 0.15)', fontWeight: 600 }}>
+                {activeChartSeason}
+              </span>
+            )}
             <span className="anime-live-spotlight__rating">
               <Star size={12} fill="currentColor" style={{ color: 'var(--gold)' }} /> {anime.rating}
             </span>
@@ -148,7 +162,11 @@ export function AnimeSpotlightCard({ anime, variant = 'inline-banner', subtitle,
 
   // Default: 'inline-banner' (used inside articles and hero showcases)
   return (
-    <div className={`anime-spotlight-banner ${className}`}>
+    <div
+      className={`anime-spotlight-banner ${className}`}
+      data-chart-season={activeChartSeason}
+      data-air-start={activeAirStart}
+    >
       <div className="anime-spotlight-banner__backdrop" style={{ backgroundImage: anime.banner ? `url(${anime.banner})` : undefined }} />
       <div className="anime-spotlight-banner__overlay" />
 
@@ -182,6 +200,11 @@ export function AnimeSpotlightCard({ anime, variant = 'inline-banner', subtitle,
             <span className="pill pill--sm" style={{ background: 'rgba(36, 211, 238, 0.15)', color: 'var(--cyan)', border: '1px solid rgba(36, 211, 238, 0.3)', fontWeight: 700 }}>
               <Sparkles size={12} style={{ marginRight: 4, verticalAlign: 'middle' }} /> {anime.status}
             </span>
+            {activeChartSeason && (
+              <span className="pill pill--sm pill--chart-season" style={{ background: 'rgba(255, 255, 255, 0.08)', color: 'var(--text-primary)', border: '1px solid rgba(255, 255, 255, 0.15)', fontWeight: 600 }}>
+                {activeChartSeason}
+              </span>
+            )}
             <span className="anime-spotlight-banner__score">
               <Star size={13} fill="currentColor" style={{ color: 'var(--gold)', marginRight: 4 }} />
               <b>{anime.rating}</b> / 10
