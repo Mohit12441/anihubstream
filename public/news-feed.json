@@ -453,63 +453,13 @@
     "format": "Manga",
     "category": "Manga News",
     "imageUrl": "https://cdn.myanimelist.net/s/common/uploaded_files/1795951964-19643d599d8f7d4aafc45bf9fcb58346.jpeg",
-    "studio": "MAPPA",
-    "staff": [
-      {
-        "role": "Original Creator",
-        "name": "Eko Mikawa"
-      },
-      {
-        "role": "Director",
-        "name": "Masato Nakazono"
-      },
-      {
-        "role": "Assistant Director",
-        "name": "Tsuyoshi Iida"
-      },
-      {
-        "role": "Series Composition",
-        "name": "Michiko Yokote"
-      },
-      {
-        "role": "Character Design",
-        "name": "Hitomi Hasegawa"
-      },
-      {
-        "role": "Game Production",
-        "name": "Eijuu Takashima"
-      }
-    ],
-    "voiceCast": [
-      {
-        "character": "Tarou Yamada",
-        "actor": "Yuuki Kaji",
-        "voiceActor": "Yuuki Kaji",
-        "name": "Yuuki Kaji"
-      },
-      {
-        "character": "Kei Kaname",
-        "actor": "Mamoru Miyano",
-        "voiceActor": "Mamoru Miyano",
-        "name": "Mamoru Miyano"
-      },
-      {
-        "character": "Haruka Kiyomine",
-        "actor": "Toshiki Masuda",
-        "voiceActor": "Toshiki Masuda",
-        "name": "Toshiki Masuda"
-      },
-      {
-        "character": "Aoi Toudou",
-        "actor": "Youhei Azakami",
-        "voiceActor": "Youhei Azakami",
-        "name": "Youhei Azakami"
-      }
-    ],
-    "sourceMaterial": "MANGA",
+    "studio": null,
+    "staff": [],
+    "voiceCast": [],
+    "sourceMaterial": null,
     "matchedAnime": null,
-    "editorialSummary": "Industry sources have confirmed new developments concerning 'Boukyaku Battery 2nd Season' Reveals Additional Cast, New Staff, Teaser Promo for Spring 2027. Animation production is spearheaded by MAPPA, featuring key leadership under Original Creator Eko Mikawa, originating from MANGA. As the anime industry continues its global expansion, developments regarding production committees, streaming licensing, animation studio workflows, and seasonal schedules offer valuable foresight into upcoming programming trends. AniHubStream monitors ongoing Japanese broadcast updates to ensure international audiences have access to synchronized episode schedules, official streaming metadata, and timely announcements across all major seasonal titles with zero disruptive takeovers. Full reporting and official production announcements originally published by MyAnimeList.",
-    "wordCount": 106
+    "editorialSummary": "Industry sources have confirmed new developments concerning 'Boukyaku Battery 2nd Season' Reveals Additional Cast, New Staff, Teaser Promo for Spring 2027. As the anime industry continues its global expansion, developments regarding production committees, streaming licensing, animation studio workflows, and seasonal schedules offer valuable foresight into upcoming programming trends. AniHubStream monitors ongoing Japanese broadcast updates to ensure international audiences have access to synchronized episode schedules, official streaming metadata, and timely announcements across all major seasonal titles with zero disruptive takeovers. Full reporting and official production announcements originally published by MyAnimeList.",
+    "wordCount": 89
   },
   {
     "id": "0b5642a14698",
@@ -613,63 +563,13 @@
     "format": "Anime",
     "category": "Anime News",
     "imageUrl": "https://cdn.myanimelist.net/s/common/uploaded_files/1795944537-ee88b954155bd4218f482948af051bc7.jpeg",
-    "studio": "Nomad",
-    "staff": [
-      {
-        "role": "Original Creator",
-        "name": "Suzuhito Yasuda"
-      },
-      {
-        "role": "Director",
-        "name": "Kou Matsuo"
-      },
-      {
-        "role": "Assistant Director",
-        "name": "Mitsue Yamazaki"
-      },
-      {
-        "role": "Series Composition",
-        "name": "Jukki Hanada"
-      },
-      {
-        "role": "Character Design",
-        "name": "Toshihiro Kikuchi"
-      },
-      {
-        "role": "Color Design",
-        "name": "Hiroko Umezaki"
-      }
-    ],
-    "voiceCast": [
-      {
-        "character": "Akina Hiizumi",
-        "actor": "Yuuki Kaji",
-        "voiceActor": "Yuuki Kaji",
-        "name": "Yuuki Kaji"
-      },
-      {
-        "character": "Hime Yarizakura",
-        "actor": "Misato Fukuen",
-        "voiceActor": "Misato Fukuen",
-        "name": "Misato Fukuen"
-      },
-      {
-        "character": "Ao Nanami",
-        "actor": "Saki Fujita",
-        "voiceActor": "Saki Fujita",
-        "name": "Saki Fujita"
-      },
-      {
-        "character": "Kotoha Isone",
-        "actor": "Miyuki Sawashiro",
-        "voiceActor": "Miyuki Sawashiro",
-        "name": "Miyuki Sawashiro"
-      }
-    ],
-    "sourceMaterial": "MANGA",
+    "studio": null,
+    "staff": [],
+    "voiceCast": [],
+    "sourceMaterial": null,
     "matchedAnime": null,
-    "editorialSummary": "Production updates surrounding 'Yozakura-san Chi no Daisakusen 2nd Season Part 2' Reveals Supporting Cast Pair, Character Promo have been officially unveiled. Animation production is spearheaded by Nomad, featuring key leadership under Original Creator Suzuhito Yasuda, originating from MANGA, holding a strong 6.4/10 community rating. Broadcast schedules for upcoming seasons highlight an exciting convergence of celebrated auteur directors, returning blockbuster series, and inventive original productions. Anime fans looking for current seasonal broadcasts can explore AniHubStream's searchable index featuring verified episode countdowns, HD releases, and subtitle tracks. Official promotional materials, cast details, and coverage sourced from MyAnimeList.",
-    "wordCount": 95
+    "editorialSummary": "Production updates surrounding 'Yozakura-san Chi no Daisakusen 2nd Season Part 2' Reveals Supporting Cast Pair, Character Promo have been officially unveiled. Broadcast schedules for upcoming seasons highlight an exciting convergence of celebrated auteur directors, returning blockbuster series, and inventive original productions. Anime fans looking for current seasonal broadcasts can explore AniHubStream's searchable index featuring verified episode countdowns, HD releases, and subtitle tracks. Official promotional materials, cast details, and coverage sourced from MyAnimeList.",
+    "wordCount": 72
   },
   {
     "id": "9382b3885e6e",
@@ -1317,34 +1217,13 @@
     "format": "Anime",
     "category": "Anime News",
     "imageUrl": "https://cdn.myanimelist.net/s/common/uploaded_files/1795878610-296fb40614df20ebb9bc09c18c798d08.jpeg",
-    "studio": "studio CANDY BOX",
-    "staff": [
-      {
-        "role": "Original Creator",
-        "name": "Garena"
-      },
-      {
-        "role": "Director",
-        "name": "Ken Takahashi"
-      },
-      {
-        "role": "Series Composition",
-        "name": "Hotaru Asafuji"
-      },
-      {
-        "role": "Music",
-        "name": "Kouji Fujimoto"
-      },
-      {
-        "role": "Script",
-        "name": "Hotaru Asafuji"
-      }
-    ],
+    "studio": null,
+    "staff": [],
     "voiceCast": [],
-    "sourceMaterial": "VIDEO GAME",
+    "sourceMaterial": null,
     "matchedAnime": null,
-    "editorialSummary": "Production updates surrounding 'Free Fire Daybreak' Unveils Main Cast, Third Promo have been officially unveiled. Animation production is spearheaded by studio CANDY BOX, featuring key leadership under Original Creator Garena, originating from VIDEO GAME. Broadcast schedules for upcoming seasons highlight an exciting convergence of celebrated auteur directors, returning blockbuster series, and inventive original productions. Anime fans looking for current seasonal broadcasts can explore AniHubStream's searchable index featuring verified episode countdowns, HD releases, and subtitle tracks. Official promotional materials, cast details, and coverage sourced from MyAnimeList.",
-    "wordCount": 85
+    "editorialSummary": "Production updates surrounding 'Free Fire Daybreak' Unveils Main Cast, Third Promo have been officially unveiled. Broadcast schedules for upcoming seasons highlight an exciting convergence of celebrated auteur directors, returning blockbuster series, and inventive original productions. Anime fans looking for current seasonal broadcasts can explore AniHubStream's searchable index featuring verified episode countdowns, HD releases, and subtitle tracks. Official promotional materials, cast details, and coverage sourced from MyAnimeList.",
+    "wordCount": 66
   },
   {
     "id": "71b4c545bf08",
@@ -1598,57 +1477,13 @@
     "format": "Anime",
     "category": "Anime News",
     "imageUrl": "https://cdn.myanimelist.net/s/common/uploaded_files/1795863447-900a8a65d03fad473e38278d4e93fe74.jpeg",
-    "studio": "WIT STUDIO",
-    "staff": [
-      {
-        "role": "Original Creator",
-        "name": "Akiko Nogi"
-      },
-      {
-        "role": "Original Character Design",
-        "name": "Posuka Demizu"
-      },
-      {
-        "role": "Director ",
-        "name": "Takashi Katagiri"
-      },
-      {
-        "role": "Character Design",
-        "name": "Yuudai Iino"
-      },
-      {
-        "role": "Sub Character Design",
-        "name": "Ayumi Yamada"
-      },
-      {
-        "role": "Sub Character Design",
-        "name": "Keisuke Ookura"
-      }
-    ],
-    "voiceCast": [
-      {
-        "character": "Ao",
-        "actor": "Minako Kotobuki",
-        "voiceActor": "Minako Kotobuki",
-        "name": "Minako Kotobuki"
-      },
-      {
-        "character": "Mugen",
-        "actor": "Fuuka Izumi",
-        "voiceActor": "Fuuka Izumi",
-        "name": "Fuuka Izumi"
-      },
-      {
-        "character": "Sango",
-        "actor": "Anna Nagase",
-        "voiceActor": "Anna Nagase",
-        "name": "Anna Nagase"
-      }
-    ],
-    "sourceMaterial": "ORIGINAL",
+    "studio": null,
+    "staff": [],
+    "voiceCast": [],
+    "sourceMaterial": null,
     "matchedAnime": null,
-    "editorialSummary": "Official production announcements have confirmed key details regarding 'LONA' Announces Additional Cast. Animation production is spearheaded by WIT STUDIO, featuring key leadership under Original Creator Akiko Nogi, originating from ORIGINAL. Industry observers note that sustained collaboration between animation studios and international distribution partners continues to elevate seasonal broadcast quality worldwide. Whether discovering new seasonal releases or revisiting classic series, AniHubStream's streaming platform delivers fast, uninterrupted playback with high-definition multi-source streams. Source verification and official Japanese press releases tracked via MyAnimeList.",
-    "wordCount": 80
+    "editorialSummary": "Official production announcements have confirmed key details regarding 'LONA' Announces Additional Cast. Industry observers note that sustained collaboration between animation studios and international distribution partners continues to elevate seasonal broadcast quality worldwide. Whether discovering new seasonal releases or revisiting classic series, AniHubStream's streaming platform delivers fast, uninterrupted playback with high-definition multi-source streams. Source verification and official Japanese press releases tracked via MyAnimeList.",
+    "wordCount": 62
   },
   {
     "id": "c0f3c8fb69f1",
