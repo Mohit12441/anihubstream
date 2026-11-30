@@ -13,6 +13,24 @@
 /favicon.ico
   Cache-Control: public, max-age=604800, must-revalidate
   Content-Type: image/x-icon
+/favicon-32x32.png
+  Cache-Control: public, max-age=604800, must-revalidate
+  Content-Type: image/png
+/favicon-16x16.png
+  Cache-Control: public, max-age=604800, must-revalidate
+  Content-Type: image/png
+/favicon-48x48.png
+  Cache-Control: public, max-age=604800, must-revalidate
+  Content-Type: image/png
+/apple-touch-icon.png
+  Cache-Control: public, max-age=604800, must-revalidate
+  Content-Type: image/png
+/icon-192.png
+  Cache-Control: public, max-age=604800, must-revalidate
+  Content-Type: image/png
+/icon-512.png
+  Cache-Control: public, max-age=604800, must-revalidate
+  Content-Type: image/png
 /emblem.svg
   Cache-Control: public, max-age=2592000, immutable
 /og.png
