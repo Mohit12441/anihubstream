@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Newspaper, Rss, ArrowRight, Calendar, Clock, Radio, ExternalLink, Search, ChevronLeft, ChevronRight, User, X, Sparkles, Film, Bookmark } from 'lucide-react';
 import { NEWS_ARTICLES } from '../data/newsData';
 import { resolveAnime } from '../data/animeResolver';
-import { AnimeSpotlightCard } from '../components/AnimeSpotlightCard';
+import { AnimeSpotlightCard, resolveTitleLink } from '../components/AnimeSpotlightCard';
 import { useSavedArticles } from '../lib/useSavedArticles';
 import { useSEO } from '../lib/useSEO';
 import INITIAL_LIVE_NEWS from '../../data/news/feed.json';
@@ -698,12 +698,15 @@ export function News() {
                             <span>Read Full Article</span>
                             <ArrowRight size={13} aria-hidden="true" />
                           </Link>
-                          {resolvedAnime && (
-                            <Link to={`/watch/${encodeURIComponent(resolvedAnime.slug)}/1`} className="btn btn--sm btn--ghost" title={`Watch ${resolvedAnime.title} Episode 1`}>
-                              <Film size={13} aria-hidden="true" />
-                              <span>Watch Ep 1</span>
-                            </Link>
-                          )}
+                          {resolvedAnime && (() => {
+                            const titleLink = resolveTitleLink(resolvedAnime.status, resolvedAnime.slug);
+                            return (
+                              <Link to={titleLink.href} className="btn btn--sm btn--ghost" title={`${titleLink.label} for ${resolvedAnime.title}`}>
+                                <Film size={13} aria-hidden="true" />
+                                <span>{titleLink.label === 'Watch Episode 1' ? 'Watch Ep 1' : titleLink.label}</span>
+                              </Link>
+                            );
+                          })()}
                           <button
                             type="button"
                             onClick={() => toggleSave(item.slug)}

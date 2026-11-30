@@ -4,6 +4,57 @@ import { Play, Star, Sparkles, Tv, ShieldCheck } from 'lucide-react';
 import type { ResolvedAnime } from '../data/animeResolver';
 import '../styles/news.css';
 
+/**
+ * Resolves title link and CTA label based on release status.
+ * Upcoming, announced, or unreleased series route to overview instead of an empty player.
+ * Missing or unknown statuses safely default to overview (never empty player).
+ */
+export function resolveTitleLink(status?: string | null, slug: string = ''): { href: string; label: string } {
+  const cleanSlug = encodeURIComponent(slug || '');
+  const s = (status || '').toLowerCase().trim();
+
+  if (!s || !slug) {
+    return { href: `/anime/${cleanSlug}`, label: 'View Overview' };
+  }
+
+  // Upcoming, announced, or unreleased titles
+  if (
+    s === 'upcoming' ||
+    s === 'not_yet_aired' ||
+    s === 'not_yet_released' ||
+    s === 'announced' ||
+    s.includes('upcoming') ||
+    s.includes('announced') ||
+    s.includes('confirmed') ||
+    s.includes('not_yet_aired') ||
+    s.includes('coming') ||
+    s.includes('production')
+  ) {
+    return { href: `/anime/${cleanSlug}`, label: 'View Overview' };
+  }
+
+  // Airing, ongoing, or completed titles
+  if (
+    s === 'airing' ||
+    s === 'ongoing' ||
+    s === 'complete' ||
+    s === 'completed' ||
+    s === 'finished' ||
+    s === 'simulcast' ||
+    s === 'releasing' ||
+    s.includes('airing') ||
+    s.includes('ongoing') ||
+    s.includes('complete') ||
+    s.includes('finished') ||
+    s.includes('simulcast')
+  ) {
+    return { href: `/watch/${cleanSlug}/1`, label: 'Watch Episode 1' };
+  }
+
+  // Missing or unknown status defaults safely to overview (never empty player)
+  return { href: `/anime/${cleanSlug}`, label: 'View Overview' };
+}
+
 interface Props {
   anime: ResolvedAnime;
   variant?: 'inline-banner' | 'compact-chip' | 'live-badge';
@@ -13,6 +64,7 @@ interface Props {
 
 export function AnimeSpotlightCard({ anime, variant = 'inline-banner', subtitle, className = '' }: Props) {
   const fallback = anime.fallbackArt || anime.art;
+  const titleLink = resolveTitleLink(anime.status, anime.slug);
 
   if (variant === 'compact-chip') {
     return (
@@ -85,8 +137,8 @@ export function AnimeSpotlightCard({ anime, variant = 'inline-banner', subtitle,
           )}
 
           <div className="anime-live-spotlight__footer">
-            <Link to={anime.streamUrl} className="btn btn--xs btn--primary anime-stream-btn">
-              <Play size={12} fill="currentColor" /> Stream on AniHub
+            <Link to={titleLink.href} className="btn btn--xs btn--primary anime-stream-btn">
+              <Play size={12} fill="currentColor" /> {titleLink.label}
             </Link>
           </div>
         </div>
@@ -149,8 +201,8 @@ export function AnimeSpotlightCard({ anime, variant = 'inline-banner', subtitle,
           </p>
 
           <div className="anime-spotlight-banner__actions">
-            <Link to={`/watch/${encodeURIComponent(anime.slug)}/1`} className="btn btn--sm btn--primary" style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontWeight: 700 }} title={`Watch ${anime.title} Episode 1`}>
-              <Play size={13} fill="currentColor" /> Watch Ep 1
+            <Link to={titleLink.href} className="btn btn--sm btn--primary" style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontWeight: 700 }} title={`${titleLink.label} for ${anime.title}`}>
+              <Play size={13} fill="currentColor" /> {titleLink.label === 'Watch Episode 1' ? 'Watch Ep 1' : titleLink.label}
             </Link>
             <Link to={anime.streamUrl} className="btn btn--sm btn--ghost" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 600 }} title={`View ${anime.title} details & all episodes`}>
               Overview &amp; Episodes

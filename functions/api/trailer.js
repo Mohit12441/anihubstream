@@ -2,14 +2,31 @@
 import { errorResponse, ok, withEdgeCache, cleanDisplayTitle, deriveSlugCandidates, findAnimeByCandidates } from './_lib.js';
 
 /**
- * Resolves official anime trailer from AniList GraphQL or Kitsu API
+ * Verifies if a YouTube video is publicly embeddable via oEmbed (2s timeout)
+ * @param {string|null} [youtubeId]
+ * @returns {Promise<boolean>}
+ */
+export async function verifyOEmbed(youtubeId) {
+  if (!youtubeId || typeof youtubeId !== 'string' || youtubeId.trim().length < 8) {
+    return false;
+  }
+  try {
+    const res = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${encodeURIComponent(youtubeId.trim())}&format=json`, {
+      signal: AbortSignal.timeout(2000),
+    });
+    return res.status === 200;
+  } catch (_) {
+    return false;
+  }
+}
+
+/**
+ * Resolves primary YouTube trailer ID from AniList GraphQL
  * @param {string} title
  * @param {number|null} [anilistId]
- * @param {number|null} [kitsuId]
  * @returns {Promise<string|null>}
  */
-async function fetchOfficialTrailerId(title, anilistId = null, kitsuId = null) {
-  // 1. Try AniList by ID (fastest, most accurate)
+async function fetchAniListTrailer(title, anilistId = null) {
   if (anilistId) {
     try {
       const res = await fetch('https://graphql.anilist.co', {
@@ -31,7 +48,6 @@ async function fetchOfficialTrailerId(title, anilistId = null, kitsuId = null) {
     } catch (_) {}
   }
 
-  // 2. Try AniList by Clean Search Title
   const cleanTitle = cleanDisplayTitle(title).replace(/[-_]+/g, ' ').trim();
   if (cleanTitle) {
     try {
@@ -54,7 +70,16 @@ async function fetchOfficialTrailerId(title, anilistId = null, kitsuId = null) {
     } catch (_) {}
   }
 
-  // 3. Fallback: Try Kitsu API by kitsuId or title
+  return null;
+}
+
+/**
+ * Resolves alternate YouTube trailer ID from Kitsu API
+ * @param {string} title
+ * @param {number|null} [kitsuId]
+ * @returns {Promise<string|null>}
+ */
+async function fetchKitsuTrailer(title, kitsuId = null) {
   if (kitsuId) {
     try {
       const res = await fetch(`https://kitsu.io/api/edge/anime/${kitsuId}`, {
@@ -71,6 +96,7 @@ async function fetchOfficialTrailerId(title, anilistId = null, kitsuId = null) {
     } catch (_) {}
   }
 
+  const cleanTitle = cleanDisplayTitle(title).replace(/[-_]+/g, ' ').trim();
   if (cleanTitle) {
     try {
       const res = await fetch(`https://kitsu.io/api/edge/anime?filter[text]=${encodeURIComponent(cleanTitle)}&page[limit]=1`, {
@@ -117,17 +143,76 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
       }
 
       if (!targetTitle && !id) {
-        return ok({ ok: false, error: 'missing_id_or_title', youtubeId: null });
+        return ok({ ok: false, error: 'missing_id_or_title', youtubeId: null, alternateYoutubeId: null, watchUrl: null });
       }
 
-      const youtubeId = await fetchOfficialTrailerId(targetTitle || id, anilistId, kitsuId);
+      // Step 1: Collect candidates (AniList primary, Kitsu alternate in parallel)
+      const [aniCandidate, kitsuCandidate] = await Promise.all([
+        fetchAniListTrailer(targetTitle || id, anilistId),
+        fetchKitsuTrailer(targetTitle || id, kitsuId),
+      ]);
 
+      const candidates = [];
+      if (aniCandidate && typeof aniCandidate === 'string' && aniCandidate.length >= 8) {
+        candidates.push(aniCandidate);
+      }
+      if (kitsuCandidate && typeof kitsuCandidate === 'string' && kitsuCandidate.length >= 8 && kitsuCandidate !== aniCandidate) {
+        candidates.push(kitsuCandidate);
+      }
+
+      if (candidates.length === 0) {
+        return ok({
+          ok: false,
+          id,
+          title: targetTitle || id,
+          youtubeId: null,
+          alternateYoutubeId: null,
+          watchUrl: null,
+        });
+      }
+
+      // Step 2: oEmbed pre-flight verification (2s timeout, first 200 wins)
+      let winningId = null;
+      let alternateId = null;
+
+      const c0Pass = await verifyOEmbed(candidates[0]);
+      if (c0Pass) {
+        winningId = candidates[0];
+        if (candidates[1]) {
+          const c1Pass = await verifyOEmbed(candidates[1]);
+          if (c1Pass) {
+            alternateId = candidates[1];
+          }
+        }
+      } else if (candidates[1]) {
+        const c1Pass = await verifyOEmbed(candidates[1]);
+        if (c1Pass) {
+          winningId = candidates[1];
+        }
+      }
+
+      // Both fail -> youtubeId: null, watchUrl: https://www.youtube.com/watch?v={primary}
+      if (!winningId) {
+        return ok({
+          ok: true,
+          id,
+          title: targetTitle || id,
+          youtubeId: null,
+          alternateYoutubeId: null,
+          watchUrl: `https://www.youtube.com/watch?v=${candidates[0]}`,
+        }, {
+          cache: 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400',
+        });
+      }
+
+      // First 200 wins -> drop embedUrl, provide watchUrl & alternateYoutubeId
       return ok({
         ok: true,
         id,
-        title: targetTitle,
-        youtubeId: youtubeId || null,
-        embedUrl: youtubeId ? `https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0&modestbranding=1` : null,
+        title: targetTitle || id,
+        youtubeId: winningId,
+        alternateYoutubeId: alternateId || null,
+        watchUrl: `https://www.youtube.com/watch?v=${winningId}`,
       }, {
         cache: 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400',
       });
