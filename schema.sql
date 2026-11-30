@@ -67,6 +67,10 @@ CREATE INDEX IF NOT EXISTS anime_by_skip_key ON anime(skip_key_space, skip_key_i
 CREATE INDEX IF NOT EXISTS anime_by_search_text ON anime(search_text);
 CREATE INDEX IF NOT EXISTS anime_by_title ON anime(title);
 CREATE INDEX IF NOT EXISTS anime_by_title_lower ON anime(lower(title));
+CREATE INDEX IF NOT EXISTS idx_anime_by_rank ON anime(rank ASC, rating DESC);
+CREATE INDEX IF NOT EXISTS idx_anime_rank_expr ON anime((rank IS NULL), rank ASC, rating DESC);
+CREATE INDEX IF NOT EXISTS idx_anime_trend_expr ON anime((trend_rank IS NULL), trend_rank ASC, rating DESC);
+CREATE INDEX IF NOT EXISTS idx_anime_added_expr ON anime((added_at IS NULL), added_at DESC, rating DESC);
 
 CREATE TABLE IF NOT EXISTS genre (
   id       TEXT PRIMARY KEY,
