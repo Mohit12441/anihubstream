@@ -25,10 +25,13 @@ export async function onRequestGet(context) {
   ];
 
   const newsUrls = [
-    { loc: `${origin}/news/spring-2026-anime-season-guide`, lastmod: '2026-03-20' },
-    { loc: `${origin}/news/top-10-dark-fantasy-anime-masterpieces`, lastmod: '2026-03-15' },
-    { loc: `${origin}/news/solo-leveling-reawakening-complete-guide`, lastmod: '2026-03-08' },
-    { loc: `${origin}/news/best-isekai-anime-ranked-by-worldbuilding`, lastmod: '2026-02-28' },
+    { loc: `${origin}/news/weekly-anime-power-rankings-top-trending`, lastmod: now },
+    { loc: `${origin}/news/6-anime-that-leave-you-thinking-long-after-they-end`, lastmod: now },
+    { loc: `${origin}/news/5-hidden-gem-anime-outclassing-modern-shonen`, lastmod: now },
+    { loc: `${origin}/news/anime-season-broadcast-guide-airing-schedules`, lastmod: now },
+    { loc: `${origin}/news/top-10-dark-fantasy-anime-masterpieces`, lastmod: now },
+    { loc: `${origin}/news/solo-leveling-reawakening-complete-guide`, lastmod: now },
+    { loc: `${origin}/news/best-isekai-anime-ranked-by-worldbuilding`, lastmod: now },
     { loc: `${origin}/news/top-10-psychological-thriller-anime-ranked`, lastmod: now },
     { loc: `${origin}/news/best-sci-fi-cyberpunk-anime-ranked`, lastmod: now },
     { loc: `${origin}/news/top-must-watch-romance-anime-emotional-payoff`, lastmod: now },

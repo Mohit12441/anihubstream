@@ -49,10 +49,15 @@ export function AnimeDetail() {
   }, [anime?.themes]);
 
   useSEO({
-    title: anime ? `${anime.title} — Watch Online & Episode Guide | AniHubStream` : 'Anime Details | AniHubStream',
-    description: anime ? anime.synopsis?.slice(0, 160) : 'Stream and explore high-definition anime series.',
+    title: anime
+      ? `${anime.title} — Watch Online & Episode Guide | AniHubStream`
+      : missing
+        ? 'Anime Not Found | AniHubStream'
+        : undefined,
+    description: anime ? anime.synopsis?.slice(0, 160) : undefined,
     image: anime?.poster,
     type: 'video.tv_show',
+    noindex: missing,
   });
 
   if (status === 'loading') {
