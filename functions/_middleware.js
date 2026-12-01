@@ -432,9 +432,35 @@ export async function onRequest(context) {
             ],
           };
 
+          const videoObject = !animeMatch
+            ? {
+                '@type': 'VideoObject',
+                name: epNum ? `${animeTitle} Episode ${epNum}${epTitleStr}` : `${animeTitle}${yearStr} — Watch Free`,
+                description: desc,
+                thumbnailUrl: [ogImage],
+                uploadDate: epRow?.airdate
+                  ? `${String(epRow.airdate).slice(0, 10)}T00:00:00+00:00`
+                  : row.year
+                    ? `${row.year}-01-01T00:00:00+00:00`
+                    : '2026-01-01T00:00:00+00:00',
+                embedUrl: `${origin}/embed/${id}${epNum ? `/${epNum}` : ''}`,
+                contentUrl: canonical,
+                inLanguage: ['ja', 'en'],
+                publisher: {
+                  '@type': 'Organization',
+                  name: 'AniHubStream',
+                  url: origin,
+                  logo: {
+                    '@type': 'ImageObject',
+                    url: `${origin}/og.png`,
+                  },
+                },
+              }
+            : null;
+
           jsonLd = {
             '@context': 'https://schema.org',
-            '@graph': [mainEntity, breadcrumbs],
+            '@graph': [mainEntity, ...(videoObject ? [videoObject] : []), breadcrumbs],
           };
 
           // Generate rich semantic HTML crawler shell to prevent duplicate content flags
@@ -732,15 +758,73 @@ export async function onRequest(context) {
       },
     };
     const prettyTitle = slug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-    const item = newsMap[slug] || {
+    let resolvedArticle = null;
+    let assetsChecked = false;
+    if (env?.ASSETS) {
+      try {
+        const [edRes, feedRes] = await Promise.all([
+          env.ASSETS.fetch(new URL('/editorial.json', origin)).catch(() => null),
+          env.ASSETS.fetch(new URL('/news-feed.json', origin)).catch(() => null),
+        ]);
+        if (edRes?.ok) {
+          assetsChecked = true;
+          const edList = await edRes.json().catch(() => []);
+          if (Array.isArray(edList)) {
+            resolvedArticle = edList.find((a) => a && a.slug === slug) || null;
+          }
+        }
+        if (!resolvedArticle && feedRes?.ok) {
+          assetsChecked = true;
+          const feedList = await feedRes.json().catch(() => []);
+          if (Array.isArray(feedList)) {
+            resolvedArticle = feedList.find((a) => a && a.slug === slug) || null;
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (!resolvedArticle && !newsMap[slug] && assetsChecked) {
+      return new Response(
+        `<!doctype html><html lang="en"><head><meta charset="UTF-8"><title>Article Not Found | AniHubStream News</title><meta name="robots" content="noindex, follow"><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>body{background:#07070b;color:#f0f0f5;font-family:sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;}a{color:#ff1f4a;text-decoration:none;font-weight:bold;}</style></head><body><div><h1>404 — Article Not Found</h1><p>The news article "${slug.replace(/[<>&"']/g, '')}" could not be found.</p><p><a href="/news">Browse News Hub</a> &bull; <a href="/">Return Home</a></p></div></body></html>`,
+        {
+          status: 404,
+          headers: {
+            'content-type': 'text/html; charset=utf-8',
+            'cache-control': 'public, max-age=300, s-maxage=3600',
+          },
+        }
+      );
+    }
+
+    const fallbackItem = newsMap[slug] || {
       title: prettyTitle,
       desc: `Read the latest verified announcement, broadcast schedule, and studio production details for ${prettyTitle} on AniHubStream.`,
       author: 'AniHub Editorial Desk',
-      image: `${origin}/images/banners/banner-spring-2026.jpg`,
+      image: `${origin}/og.png`,
     };
+    const item = resolvedArticle
+      ? {
+          title: resolvedArticle.title || fallbackItem.title,
+          desc: (resolvedArticle.excerpt || resolvedArticle.editorialSummary || resolvedArticle.summary || fallbackItem.desc).slice(0, 220),
+          author: resolvedArticle.author || resolvedArticle.source || fallbackItem.author,
+          image: resolvedArticle.coverImage || resolvedArticle.imageUrl || resolvedArticle.image || fallbackItem.image,
+          dateIso: resolvedArticle.publishedAt || (resolvedArticle.date ? `${resolvedArticle.date}T10:00:00+00:00` : new Date().toISOString()),
+          bodyText: resolvedArticle.content || resolvedArticle.editorialSummary || resolvedArticle.summary || '',
+          relatedSlugs: Array.isArray(resolvedArticle.relatedAnimeSlugs) ? resolvedArticle.relatedAnimeSlugs : (resolvedArticle.matchedAnime?.slug ? [resolvedArticle.matchedAnime.slug] : []),
+        }
+      : {
+          ...fallbackItem,
+          dateIso: new Date().toISOString().slice(0, 10) + 'T10:00:00+00:00',
+          bodyText: fallbackItem.desc,
+          relatedSlugs: [],
+        };
+
+    // Store for preHtml rendering below
+    url.__resolvedNewsItem = item;
+
     title = `${item.title} | AniHubStream News`;
     desc = item.desc;
-    ogImage = item.image;
+    ogImage = item.image.startsWith('http') ? item.image : `${origin}${item.image}`;
     jsonLd = {
       '@context': 'https://schema.org',
       '@graph': [
@@ -749,9 +833,9 @@ export async function onRequest(context) {
           headline: item.title,
           description: item.desc,
           mainEntityOfPage: `${origin}/news/${slug}`,
-          image: [item.image],
-          datePublished: '2026-11-25T10:00:00+00:00',
-          dateModified: '2026-11-25T10:00:00+00:00',
+          image: [ogImage],
+          datePublished: item.dateIso,
+          dateModified: item.dateIso,
           author: {
             '@type': 'Person',
             name: item.author,
@@ -1066,11 +1150,31 @@ ${scheduleLinksHtml}
 </main>`;
   } else if (path.startsWith('/news/')) {
     const slug = path.replace('/news/', '').replace(/\/$/, '');
+    const newsItem = url.__resolvedNewsItem;
+    const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const cleanBody = (newsItem?.bodyText || newsItem?.desc || '')
+      .replace(/^#+\s*/gm, '')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1')
+      .split(/\n{2,}/)
+      .map((p) => p.trim())
+      .filter(Boolean)
+      .slice(0, 12);
+    const bodyHtml = cleanBody.length > 0
+      ? cleanBody.map((p) => `<p>${esc(p)}</p>`).join('\n')
+      : `<p>${esc(newsItem?.desc || '')}</p>`;
+    const relatedHtml = (newsItem?.relatedSlugs || []).length > 0
+      ? `<p style="margin-top:2rem;">${newsItem.relatedSlugs.slice(0, 5).map((rs) => `<a href="/anime/${esc(rs)}" style="color:#ff1f4a;font-weight:bold;margin-right:1rem;">Watch ${esc(rs.replace(/-/g, ' '))}</a>`).join(' ')}<a href="/news" style="color:#24d3ee;">Back to News Hub</a></p>`
+      : `<p style="margin-top:2rem;"><a href="/anime" style="color:#ff1f4a;font-weight:bold;">Browse Anime Catalogue</a> &bull; <a href="/news" style="color:#24d3ee;">Back to News Hub</a></p>`;
+
     preHtml = `<main class="crawler-content" style="padding:2rem;max-width:860px;margin:0 auto;line-height:1.7;color:#e2e8f0;">
 <nav aria-label="Breadcrumb" style="font-size:0.9rem;margin-bottom:1rem;"><a href="/" style="color:#ff1f4a;">Home</a> &gt; <a href="/news" style="color:#ff1f4a;">News &amp; Guides</a></nav>
-<h1>AniHubStream Editorial Analysis: ${slug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}</h1>
-<p>Read full episode guides, seasonal release calendars, and character deep-dives on AniHubStream. Stream all featured anime episodes online free in 1080p high definition with multi-language subtitles and synchronized broadcast schedules.</p>
-<p style="margin-top:2rem;"><a href="/anime/solo-leveling" style="color:#ff1f4a;font-weight:bold;">Watch Solo Leveling</a> &bull; <a href="/anime/jujutsu-kaisen" style="color:#ff1f4a;font-weight:bold;">Watch Jujutsu Kaisen</a> &bull; <a href="/anime/demon-slayer" style="color:#ff1f4a;font-weight:bold;">Watch Demon Slayer</a> &bull; <a href="/news" style="color:#24d3ee;">Back to News Hub</a></p>
+<article>
+<h1>${esc(newsItem?.title || slug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '))}</h1>
+<p style="color:#94a3b8;font-size:0.9rem;">By ${esc(newsItem?.author || 'AniHub Editorial Desk')} &bull; Published ${esc(String(newsItem?.dateIso || '').slice(0, 10))}</p>
+${bodyHtml}
+</article>
+${relatedHtml}
 </main>`;
   } else if (path === '/' || path === '') {
     const topHomeSlugs = [

@@ -785,8 +785,8 @@ export function Watch() {
   useSEO({
     title: anime
       ? `${anime.title}${episode ? ` Ep ${episode.n}` : anime.year ? ` (${anime.year})` : ''} — Watch Free | AniHubStream`
-      : 'Watch Anime Free | AniHubStream',
-    description: cleanSynopsis,
+      : undefined,
+    description: anime ? cleanSynopsis : undefined,
     image: anime?.key || anime?.poster,
     type: episode ? 'video.episode' : 'video.tv_show',
     canonicalUrl,
