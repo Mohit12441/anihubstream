@@ -1,5 +1,10 @@
 User-agent: *
 Allow: /
+Allow: /favicon.ico
+Allow: /favicon-*.png
+Allow: /apple-touch-icon.png
+Allow: /icon-*.png
+Allow: /emblem.svg
 Allow: /anime
 Allow: /watch
 Allow: /genres
