@@ -2,8 +2,8 @@ name: Sync Trending Anime News
 
 on:
   schedule:
-    # Runs every 6 hours
-    - cron: '0 */6 * * *'
+    # Runs every 4 hours at :23 past the hour (avoids GitHub Actions :00 queue spikes/drops)
+    - cron: '23 */4 * * *'
   workflow_dispatch:
 
 permissions:
@@ -46,7 +46,7 @@ jobs:
             echo "$GSC_KEY_JSON" > /tmp/gsc-key.json
             export GSC_KEY_PATH=/tmp/gsc-key.json
           fi
-          node tools/generate-editorial-guides.mjs
+          # sync-news.mjs also runs generateEditorialGuides() internally
           node tools/sync-news.mjs
           node scripts/generate-sitemap.mjs
           node scripts/generate-rss.mjs
