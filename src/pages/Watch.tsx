@@ -1369,6 +1369,11 @@ export function Watch() {
                               </div>
                               <div className="watch__sd-mirror-right">
                                 <span className="watch__sd-quality">{s.quality || '1080p'}</span>
+                                {s.hardcodedSubs && <span className="watch__sd-quality">Hard Sub</span>}
+                                {!s.hardcodedSubs && s.id.includes('nekomux') && <span className="watch__sd-quality">Multi-Audio</span>}
+                                {!s.hardcodedSubs && s.id.includes('hindi') && <span className="watch__sd-quality">Hindi</span>}
+                                {!s.hardcodedSubs && !s.id.includes('nekomux') && !s.id.includes('hindi') && s.provider === 'hdrezka' && s.audio === 'dub' && <span className="watch__sd-quality">RU Dub</span>}
+                                {!s.hardcodedSubs && !s.id.includes('nekomux') && !s.id.includes('hindi') && s.audio !== 'dub' && s.provider !== 'torrent' && <span className="watch__sd-quality">Soft Sub</span>}
                                 {isSelected && <span className="watch__sd-badge">Active</span>}
                                 {!isSelected && isFailed && <span className="watch__sd-quality">Failed</span>}
                               </div>

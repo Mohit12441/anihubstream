@@ -876,6 +876,21 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
 
         return ok({ server: resolvedServer }, { cache: 'public, max-age=600, s-maxage=1800' });
       } catch (err) {
+        if (env?.STREAM_KV && (err?.status === 502 || err?.status === 504)) {
+          const rawProv = (new URL(request.url).searchParams.get('provider') || '').toLowerCase().trim();
+          if (rawProv) {
+            const cdKey = `cooldown:${rawProv}`;
+            const recordCooldown = env.STREAM_KV.get(cdKey, 'json')
+              .then((prev) => {
+                const failures = (prev?.failures || 0) + 1;
+                return env.STREAM_KV.put(cdKey, JSON.stringify({ failures, at: Date.now() }), {
+                  expirationTtl: 300,
+                });
+              })
+              .catch(() => {});
+            if (typeof waitUntil === 'function') waitUntil(recordCooldown);
+          }
+        }
         return errorResponse(err);
       }
     },

@@ -801,6 +801,20 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
       } catch {}
     }
 
+    if (env?.STREAM_KV) {
+      try {
+        const cdProvs = ['anikoto', 'hianime', 'aniwatch', 'anipm', 'hdrezka', 'animesalt'];
+        const cdVals = await Promise.all(
+          cdProvs.map((p) => env.STREAM_KV.get(`cooldown:${p}`, 'json').catch(() => null)),
+        );
+        cdProvs.forEach((p, i) => {
+          if (cdVals[i]?.failures >= 3) {
+            providerHealth[p] = { ...(providerHealth[p] || {}), status: 'degraded' };
+          }
+        });
+      } catch {}
+    }
+
     const hasRezkaBridge = Boolean(env?.STREAM_BRIDGE_URL);
 
     const availableSlugs = {
