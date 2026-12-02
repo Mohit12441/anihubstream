@@ -7,6 +7,11 @@ import '../styles/mobile-tabbar.css';
 export function MobileTabBar() {
   const { pathname } = useLocation();
   const { items } = useLibrary();
+
+  if (pathname.startsWith('/watch/')) {
+    return null;
+  }
+
   const count = items.length;
 
   const isHome = pathname === '/';

@@ -467,13 +467,13 @@ export function Watch() {
   }, [currentSubservers, activeServerId]);
 
   useEffect(() => {
-    if (!targetProvider) return;
+    if (!hasExplicitProvider || !targetProvider) return;
     const targetKey = targetProvider.toLowerCase();
     const currentProv = (activeServerId.includes(':') ? activeServerId.split(':')[0] : '').toLowerCase();
     if (currentProv !== targetKey) {
       setActiveServerId(serverIdFromProvider(targetKey, prefs.audio));
     }
-  }, [targetProvider, prefs.audio]);
+  }, [hasExplicitProvider, targetProvider, prefs.audio]);
 
   const allAvailableServers = useMemo(() => {
     return Object.values(providerRegistry).flatMap((bundle) => [
@@ -915,6 +915,8 @@ export function Watch() {
       : 0;
 
   const handleSelectServer = (server: PlayServer) => {
+    setIsStreamResolved(false);
+    setCurrentStream(null);
     setActiveServerId(server.id);
     const isDub = server.id.includes('-dub') || server.audio?.toLowerCase() === 'dub' || server.type?.toLowerCase() === 'dub';
     const srvAudio: 'dub' | 'sub' = isDub ? 'dub' : 'sub';
