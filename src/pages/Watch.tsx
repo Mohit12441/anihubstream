@@ -948,7 +948,7 @@ export function Watch() {
       allAvailableServers,
       currentId,
       nextFailed,
-      (prefs.audio as 'sub' | 'dub' | 'hindi') || 'sub',
+      'sub',
     );
     if (nextServer) {
       const failedLabel = activeServer?.name || currentId || 'Current server';
@@ -957,7 +957,7 @@ export function Watch() {
     } else {
       notify('All servers failed for this episode — please try Retry or pick another server.');
     }
-  }, [activeServerId, activeServer, allAvailableServers, prefs.audio, notify]);
+  }, [activeServerId, activeServer, allAvailableServers, notify]);
 
   if (missing && !loadedAnime && !params.get('title') && !params.get('provider')) {
     return (
