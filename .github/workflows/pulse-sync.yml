@@ -14,8 +14,8 @@ name: AniHub Automatic Sync
 
 on:
   schedule:
-    # Runs every 4 hours to keep trending ranks and airing schedules constantly fresh
-    - cron: '0 */4 * * *'
+    # Runs every 4 hours on an off-peak minute (:17) to avoid GitHub Actions :00 cron drops/delays
+    - cron: '17 */4 * * *'
   repository_dispatch:
     types: [pulse, daily, daily-sync, providers, providers-sync, catalog-sync, all]
   workflow_dispatch:
