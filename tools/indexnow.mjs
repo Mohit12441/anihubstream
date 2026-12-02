@@ -34,7 +34,7 @@ export async function submitUrlsToIndexNow(urlList, options = {}) {
   const host = options.host || DEFAULT_HOST;
   const key = options.key || INDEXNOW_KEY;
   const keyLocation = options.keyLocation || `https://${host}/${key}.txt`;
-  const chunkSize = options.chunkSize || 50;
+  const chunkSize = options.chunkSize || 250;
 
   if (!urlList || !urlList.length) {
     throw new Error('No URLs provided for IndexNow submission.');
@@ -91,7 +91,7 @@ export async function submitUrlsToIndexNow(urlList, options = {}) {
  * @returns {string[]}
  */
 export function extractPriorityUrlsFromSitemap(xmlContent, options = {}) {
-  const limit = options.limit || 100;
+  const limit = options.limit || 500;
   const matches = [...xmlContent.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
   if (!matches.length) return [];
 

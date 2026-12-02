@@ -41,6 +41,29 @@ export async function onRequestGet(context) {
     { loc: `${origin}/news/top-10-sports-anime-hype-adrenaline`, lastmod: now },
   ];
 
+  // Include live-wire news articles from news-feed.json so search engines find all /news/* pages in sitemap.xml
+  if (env?.ASSETS) {
+    try {
+      const feedRes = await env.ASSETS.fetch(new URL('/news-feed.json', origin)).catch(() => null);
+      if (feedRes?.ok) {
+        const feedItems = await feedRes.json().catch(() => []);
+        if (Array.isArray(feedItems)) {
+          const seenNews = new Set(newsUrls.map((u) => u.loc));
+          for (const item of feedItems) {
+            if (!item?.slug) continue;
+            const loc = `${origin}/news/${item.slug}`;
+            if (seenNews.has(loc)) continue;
+            seenNews.add(loc);
+            newsUrls.push({
+              loc,
+              lastmod: item.publishedAt ? String(item.publishedAt).slice(0, 10) : now,
+            });
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
   let animeUrls = [];
 
   if (env.ANIHUB) {
