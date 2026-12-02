@@ -1144,8 +1144,8 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
       serverParam.toLowerCase().includes('hd') ||
       serverParam.toLowerCase().includes('vidstream');
 
-    // Parallel fetch: AniSkip timestamps (D1 markers/cache/API), Direct Edge Resolution, and Bridge Stream Resolution
-    const [aniskipData, directRes, bridgeRes] = await Promise.all([
+    // Parallel fetch: AniSkip timestamps (D1 markers/cache/API), Direct Edge Resolution, Opposite-Audio Probe, and Bridge Stream Resolution
+    const [aniskipData, directRes, bridgeRes, audioAvailability] = await Promise.all([
       resolveSkipTimes(env.ANIHUB, resolvedMalId, ep, durationSeconds, rawEpisodeMarkers, id),
       (async () => {
         if (!canUseEdgeDirect) return null;
@@ -1428,6 +1428,20 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
         } catch {}
         return null;
       })(),
+      (async () => {
+        if (!resolvedMalId) return null;
+        const oppAudio = audio === 'dub' ? 'sub' : 'dub';
+        const [megaOpp, zokoOpp] = await Promise.all([
+          resolveMegaplayDirect({ malId: resolvedMalId, ep, audio: oppAudio, server: 'HD-1', provider: 'anikoto' }).catch(() => null),
+          resolveZokoEmbedEdge(`https://zokoanime.video/stream/mal/${resolvedMalId}/${ep}/${oppAudio}`, { signal: AbortSignal.timeout(2500) }).catch(() => null),
+        ]);
+        return {
+          oppAudio,
+          anikotoOpp: Boolean(megaOpp?.streamUrl),
+          hianimeOpp: Boolean(zokoOpp?.masterUrl),
+          hasOpp: Boolean(megaOpp?.streamUrl || zokoOpp?.masterUrl),
+        };
+      })(),
     ]);
 
     if (bridgeRes?.slug && bridgeRes?.provider && id && env.ANIHUB) {
@@ -1492,19 +1506,64 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
           downloads: [],
         };
 
-        const serverList = [
+        const markAudioAvailability = (list) => {
+          const dubProbed = audio === 'sub' ? audioAvailability : null;
+          const anikotoHasDub = audio === 'dub'
+            ? Boolean(directRes && directRes.provider === 'anikoto')
+            : (dubProbed ? dubProbed.anikotoOpp : true);
+          const hianimeHasDub = audio === 'dub'
+            ? Boolean(directRes && directRes.provider === 'hianime')
+            : (dubProbed ? dubProbed.hianimeOpp : true);
+          const anyEnglishDub = audio === 'dub'
+            ? Boolean(directRes)
+            : (dubProbed ? dubProbed.hasOpp : true);
+          const subProbed = audio === 'dub' ? audioAvailability : null;
+          const anikotoHasSub = audio === 'sub'
+            ? Boolean(directRes && directRes.provider === 'anikoto')
+            : (subProbed ? subProbed.anikotoOpp : true);
+          const hianimeHasSub = audio === 'sub'
+            ? Boolean(directRes && directRes.provider === 'hianime')
+            : (subProbed ? subProbed.hianimeOpp : true);
+
+          return list.map((s) => {
+            if (s.id === primaryServer.id) return s;
+            const p = (s.provider || '').toLowerCase();
+            const isSrvDub = s.audio === 'dub' || s.id.includes('-dub');
+            if (isSrvDub) {
+              if (p === 'anikoto' && !anikotoHasDub) {
+                return { ...s, status: 'unavailable', unavailableReason: 'Dub not available on AniKoto' };
+              }
+              if (p === 'hianime' && !hianimeHasDub) {
+                return { ...s, status: 'unavailable', unavailableReason: 'Dub not available on HiAnime' };
+              }
+              if ((p === 'aniwatch' || p === 'anipm') && !anyEnglishDub && directRes?.provider !== p) {
+                return { ...s, status: 'unavailable', unavailableReason: 'Dub not available for this episode' };
+              }
+            } else if (s.audio === 'sub') {
+              if (p === 'anikoto' && !anikotoHasSub) {
+                return { ...s, status: 'unavailable', unavailableReason: 'Sub not available on AniKoto' };
+              }
+              if (p === 'hianime' && !hianimeHasSub) {
+                return { ...s, status: 'unavailable', unavailableReason: 'Sub not available on HiAnime' };
+              }
+            }
+            return s;
+          });
+        };
+
+        const serverList = markAudioAvailability([
           primaryServer,
           ...defaultServers
             .filter((s) => s.id !== primaryServer.id)
             .map((s) => (s.subtitles?.length ? s : (subtitles.length ? { ...s, subtitles } : s))),
-        ];
+        ]);
 
         return ok({
           title: resolvedTitle,
           episode: ep,
           malId: resolvedMalId || null,
           scopedProvider: requested,
-          scopedProviderUnavailable: (requested && requested !== 'auto' && !isFromSchedule) ? (directRes.provider !== requested) : false,
+          scopedProviderUnavailable: (rawRequested && rawRequested !== 'auto') ? (directRes.provider !== requested) : false,
           servers: serverList,
           providers: buildProviderRegistryBuckets(serverList),
           aniskip: aniskipData || null,

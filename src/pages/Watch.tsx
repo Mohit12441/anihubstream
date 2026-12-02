@@ -380,6 +380,7 @@ export function Watch() {
   const [_providerHealth, setProviderHealth] = useState<Record<string, { status?: string; latencyMs?: number }>>({});
   const [availableProvidersList, setAvailableProvidersList] = useState<{ id: string; name: string; available: boolean; status?: string; latencyMs?: number }[]>([]);
   const isFromSchedule = params.get('from') === 'schedule' || params.get('source') === 'schedule';
+  const hasExplicitProvider = Boolean(params.get('provider'));
   const targetProvider = (
     params.get('provider') ||
     (isFromSchedule
@@ -593,10 +594,7 @@ export function Watch() {
         }
         const filteredServers = serverList.filter((s: PlayServer) => s && s.id !== 'aniwatch:HD-1' && s.id !== 'aniwatch:HD-1-dub');
         if (filteredServers.length > 0) {
-          const mergedServers = [
-            ...filteredServers,
-            ...DEFAULT_PLAY_SERVERS.filter((def) => !filteredServers.some((s: PlayServer) => s.id === def.id)),
-          ];
+          const mergedServers = filteredServers;
           setProviderRegistry(buildProviderRegistry(mergedServers));
           const explicitServer = params.get('server');
           const isDub = (prefs.audio ?? 'sub') === 'dub';
@@ -629,42 +627,38 @@ export function Watch() {
           }
 
           if (!matchedServer) {
-            // AniKoto is always the primary server when an anime is opened
-            matchedServer = mergedServers.find((s: PlayServer) => {
-              const isAnikoto = s.provider?.toLowerCase() === 'anikoto' || s.id?.toLowerCase().startsWith('anikoto:');
-              const matchesAudio = isDub ? (s.id.includes('-dub') || s.audio === 'dub') : (!s.id.includes('-dub') && s.audio !== 'dub');
-              return isAnikoto && matchesAudio && s.status !== 'unavailable';
-            }) || mergedServers.find((s: PlayServer) => (s.provider?.toLowerCase() === 'anikoto' || s.id?.toLowerCase().startsWith('anikoto:')) && s.status !== 'unavailable')
-               || serverList[0]
-               || null;
-          }
+            const matchesAudio = (s: PlayServer) =>
+              isDub ? (s.id.includes('-dub') || s.audio === 'dub') : (!s.id.includes('-dub') && s.audio !== 'dub');
+            const isAnikoto = (s: PlayServer) =>
+              s.provider?.toLowerCase() === 'anikoto' || s.id?.toLowerCase().startsWith('anikoto:');
 
-          // Schedule server selection logic: select which video is available on server (only for schedule)
-          if (isFromSchedule && !params.get('server')) {
-            const readyCandidate = mergedServers.find((s: PlayServer) => {
-              const matchesAudio = isDub ? (s.id.includes('-dub') || s.audio === 'dub') : (!s.id.includes('-dub') && s.audio !== 'dub');
-              return matchesAudio && s.status !== 'unavailable' && (s.status === 'ready' || Boolean(s.streamUrl));
-            }) || mergedServers.find((s: PlayServer) => {
-              const matchesAudio = isDub ? (s.id.includes('-dub') || s.audio === 'dub') : (!s.id.includes('-dub') && s.audio !== 'dub');
-              return matchesAudio && s.status !== 'unavailable';
-            }) || mergedServers.find((s: PlayServer) => s.status !== 'unavailable');
-
-            if (readyCandidate) {
-              matchedServer = readyCandidate;
-            }
+            // Unified initial selection (Normal + Schedule):
+            // 1. Prefer AniKoto for requested audio if available
+            // 2. Otherwise pick the first genuinely ready server for requested audio
+            // 3. Otherwise fall back to AniKoto (any audio) or any available server
+            matchedServer =
+              mergedServers.find((s: PlayServer) => isAnikoto(s) && matchesAudio(s) && s.status !== 'unavailable') ||
+              mergedServers.find((s: PlayServer) => matchesAudio(s) && s.status !== 'unavailable' && Boolean(s.streamUrl)) ||
+              mergedServers.find((s: PlayServer) => matchesAudio(s) && s.status !== 'unavailable') ||
+              mergedServers.find((s: PlayServer) => isAnikoto(s) && s.status !== 'unavailable') ||
+              mergedServers.find((s: PlayServer) => s.status !== 'unavailable') ||
+              serverList[0] ||
+              null;
           }
 
           if (matchedServer && matchedServer.status === 'unavailable') {
-            // If requested server is unavailable, fall back to first ready server of same provider
-            const fallbackServer = targetProvider
-              ? mergedServers.find((s: PlayServer) => (s.provider?.toLowerCase() === targetProvider || s.id?.toLowerCase().startsWith(`${targetProvider}:`)) && s.status !== 'unavailable')
-              : mergedServers.find((s: PlayServer) => s.status !== 'unavailable');
+            // If requested server is unavailable, fall back to first ready server of same provider, or any ready server
+            const fallbackServer =
+              (targetProvider
+                ? mergedServers.find((s: PlayServer) => (s.provider?.toLowerCase() === targetProvider || s.id?.toLowerCase().startsWith(`${targetProvider}:`)) && s.status !== 'unavailable')
+                : null) ||
+              mergedServers.find((s: PlayServer) => s.status !== 'unavailable');
             if (fallbackServer) matchedServer = fallbackServer;
           }
 
           if (matchedServer) {
             const matchedProv = (matchedServer.provider || (matchedServer.id.includes(':') ? matchedServer.id.split(':')[0] : '')).toLowerCase();
-            if (isFromSchedule || !targetProvider || targetProvider === 'auto' || matchedProv === targetProvider) {
+            if (!hasExplicitProvider || !targetProvider || targetProvider === 'auto' || matchedProv === targetProvider) {
               setActiveServerId(matchedServer.id);
             }
           }
@@ -938,7 +932,9 @@ export function Watch() {
       newParams.delete('audio');
     }
     navigate(`/watch/${encodeURIComponent(anime?.id || id || '')}/${epNum}?${newParams.toString()}`, { replace: true });
-    notify(`Switched to ${server.name} (${srvAudio.toUpperCase()})`);
+    const audioTag = `(${srvAudio.toUpperCase()})`;
+    const suffix = server.name.toUpperCase().includes(audioTag) ? '' : ` ${audioTag}`;
+    notify(`Switched to ${server.name}${suffix}`);
   };
 
   const handleStreamError = useCallback((reason: string) => {

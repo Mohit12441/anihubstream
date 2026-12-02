@@ -9,7 +9,7 @@ import { hdrezkaMeta, rezkaFetch, parseStreams, searchRezka } from '../../_lib/h
 import { resolveHindiFlixStream } from '../../_lib/hindiflix.js';
 import { resolveAnimeSaltDirect } from '../_animesalt.js';
 
-const BRIDGE_TIMEOUT_MS = 15_000;
+const BRIDGE_TIMEOUT_MS = 8_000;
 const REZKA_TID_CACHE = new Map();
 
 /**
@@ -744,7 +744,11 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
           if (isOngoing) {
             throw new HttpError(404, 'episode_not_yet_available', 'Episode not yet available on streaming servers. It may still be processing or awaiting upload after broadcast.');
           }
-          throw new HttpError(504, 'upstream_timeout', 'Stream bridge resolution timed out or unavailable');
+          throw new HttpError(
+            404,
+            'stream_unavailable',
+            audio === 'dub' ? 'Dub stream not available on this server' : 'Stream unavailable on this server',
+          );
         }
 
         if (!bridgeRes || (!bridgeRes.master && !bridgeRes.streamUrl)) {
