@@ -920,6 +920,49 @@ export function Watch() {
       ? Math.min(saved.t, Math.max(0, runtime - 5))
       : 0;
 
+  const handleSelectServer = (server: PlayServer) => {
+    setActiveServerId(server.id);
+    const isDub = server.id.includes('-dub') || server.audio?.toLowerCase() === 'dub' || server.type?.toLowerCase() === 'dub';
+    const srvAudio: 'dub' | 'sub' = isDub ? 'dub' : 'sub';
+    patch({ audio: srvAudio });
+    const newProv = server.provider || providerFromId(server.id).split(':')[0];
+    const newParams = new URLSearchParams(params);
+    newParams.delete('title');
+    newParams.delete('poster');
+    newParams.set('provider', newProv);
+    const serverNameOnly = (server.id.includes(':') ? server.id.split(':')[1] : server.id).replace(/-dub$/i, '').replace(/-sub$/i, '').replace(/\[.*?\]/g, '').trim();
+    newParams.set('server', serverNameOnly);
+    if (srvAudio === 'dub') {
+      newParams.set('audio', 'dub');
+    } else {
+      newParams.delete('audio');
+    }
+    navigate(`/watch/${encodeURIComponent(anime?.id || id || '')}/${epNum}?${newParams.toString()}`, { replace: true });
+    notify(`Switched to ${server.name} (${srvAudio.toUpperCase()})`);
+  };
+
+  const handleStreamError = useCallback((reason: string) => {
+    const currentId = activeServerId;
+    const nextFailed = new Set(failedServerIdsRef.current);
+    if (currentId) nextFailed.add(currentId);
+    failedServerIdsRef.current = nextFailed;
+    setFailedServerIds(nextFailed);
+
+    const nextServer = findNextFailoverServer(
+      allAvailableServers,
+      currentId,
+      nextFailed,
+      (prefs.audio as 'sub' | 'dub' | 'hindi') || 'sub',
+    );
+    if (nextServer) {
+      const failedLabel = activeServer?.name || currentId || 'Current server';
+      notify(`${failedLabel} unavailable (${reason.slice(0, 60)}) — switching to ${nextServer.name}…`);
+      handleSelectServer(nextServer);
+    } else {
+      notify('All servers failed for this episode — please try Retry or pick another server.');
+    }
+  }, [activeServerId, activeServer, allAvailableServers, prefs.audio, notify]);
+
   if (missing && !loadedAnime && !params.get('title') && !params.get('provider')) {
     return (
       <div className="page watch__missing shell">
@@ -987,50 +1030,6 @@ export function Watch() {
   const faved = favourites.has(anime.id);
   const goNext = () => idx < last && selectEpisode(idx + 1);
   const goPrev = () => idx > 1 && selectEpisode(idx - 1);
-
-
-  const handleStreamError = useCallback((reason: string) => {
-    const currentId = activeServerId;
-    const nextFailed = new Set(failedServerIdsRef.current);
-    if (currentId) nextFailed.add(currentId);
-    failedServerIdsRef.current = nextFailed;
-    setFailedServerIds(nextFailed);
-
-    const nextServer = findNextFailoverServer(
-      allAvailableServers,
-      currentId,
-      nextFailed,
-      (prefs.audio as 'sub' | 'dub' | 'hindi') || 'sub',
-    );
-    if (nextServer) {
-      const failedLabel = activeServer?.name || currentId || 'Current server';
-      notify(`${failedLabel} unavailable (${reason.slice(0, 60)}) — switching to ${nextServer.name}…`);
-      handleSelectServer(nextServer);
-    } else {
-      notify('All servers failed for this episode — please try Retry or pick another server.');
-    }
-  }, [activeServerId, activeServer, allAvailableServers, prefs.audio, notify]);
-
-  const handleSelectServer = (server: PlayServer) => {
-    setActiveServerId(server.id);
-    const isDub = server.id.includes('-dub') || server.audio?.toLowerCase() === 'dub' || server.type?.toLowerCase() === 'dub';
-    const srvAudio: 'dub' | 'sub' = isDub ? 'dub' : 'sub';
-    patch({ audio: srvAudio });
-    const newProv = server.provider || providerFromId(server.id).split(':')[0];
-    const newParams = new URLSearchParams(params);
-    newParams.delete('title');
-    newParams.delete('poster');
-    newParams.set('provider', newProv);
-    const serverNameOnly = (server.id.includes(':') ? server.id.split(':')[1] : server.id).replace(/-dub$/i, '').replace(/-sub$/i, '').replace(/\[.*?\]/g, '').trim();
-    newParams.set('server', serverNameOnly);
-    if (srvAudio === 'dub') {
-      newParams.set('audio', 'dub');
-    } else {
-      newParams.delete('audio');
-    }
-    navigate(`/watch/${encodeURIComponent(anime?.id || id || '')}/${epNum}?${newParams.toString()}`, { replace: true });
-    notify(`Switched to ${server.name} (${srvAudio.toUpperCase()})`);
-  };
 
   const handleSelectProvider = (provId: string) => {
     const targetKey = provId.toLowerCase();

@@ -1,5 +1,5 @@
-import { Suspense, lazy, useEffect } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Component, Suspense, lazy, useEffect, type ErrorInfo, type ReactNode } from 'react';
+import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { Header } from './components/Header';
 import { MobileTabBar } from './components/MobileTabBar';
 import { Footer } from './components/Footer';
@@ -15,6 +15,46 @@ import { checkAiringAlerts } from './lib/notifications';
 import { useMouseGlow } from './lib/useMouseGlow';
 import { useScrollReveal } from './lib/motion';
 import './styles/interactive-effects.css';
+
+class RouteErrorBoundary extends Component<{ children: ReactNode; resetKey: string }, { hasError: boolean }> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidUpdate(prevProps: { resetKey: string }) {
+    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false });
+    }
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('[RouteErrorBoundary]', error, info);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="page shell" style={{ padding: '80px 20px', textAlign: 'center', minHeight: '60vh' }}>
+          <h1>Something went wrong loading this page</h1>
+          <p style={{ opacity: 0.78, margin: '12px auto 24px', maxWidth: '460px' }}>
+            A temporary display error occurred. Reload the page or head back home.
+          </p>
+          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <button type="button" className="btn btn--primary" onClick={() => window.location.reload()}>
+              Reload Page
+            </button>
+            <Link className="btn btn--ghost" to="/" onClick={() => this.setState({ hasError: false })}>
+              Back Home
+            </Link>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 const Watch = lazy(() => import('./pages/Watch').then((m) => ({ default: m.Watch })));
 const AnimeDetail = lazy(() => import('./pages/AnimeDetail').then((m) => ({ default: m.AnimeDetail })));
@@ -86,6 +126,7 @@ export function App() {
       {!bare && <Header />}
       <main id="main">
         <div className="page-transition-wrap" key={pathname}>
+          <RouteErrorBoundary resetKey={pathname}>
           <Suspense fallback={<div className="page-loading" style={{ minHeight: '60vh' }} />}>
             <Routes>
               <Route path="/" element={<Home />} />
@@ -112,6 +153,7 @@ export function App() {
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
+          </RouteErrorBoundary>
         </div>
       </main>
       {!bare && <Footer />}
