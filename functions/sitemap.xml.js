@@ -39,6 +39,9 @@ export async function onRequestGet(context) {
     { loc: `${origin}/news/studio-mappa-best-anime-ranked`, lastmod: now },
     { loc: `${origin}/news/ufotable-best-anime-ranked`, lastmod: now },
     { loc: `${origin}/news/top-10-sports-anime-hype-adrenaline`, lastmod: now },
+    { loc: `${origin}/news/solo-leveling-watch-order-episodes-seasons-guide`, lastmod: now },
+    { loc: `${origin}/news/anime-like-frieren-beyond-journeys-end-recommendations`, lastmod: now },
+    { loc: `${origin}/news/best-english-dubbed-anime-to-watch-2026`, lastmod: now },
   ];
 
   // Include live-wire news articles from news-feed.json so search engines find all /news/* pages in sitemap.xml
