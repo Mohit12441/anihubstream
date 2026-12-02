@@ -94,6 +94,14 @@ export async function onRequestGet(context) {
           loc: `${origin}/anime/${row.id}`,
           lastmod,
         });
+
+        // 2. Canonical Episode 1 Watch Page (for "watch <anime> episode 1" queries)
+        if (row.episode_total === null || row.episode_total === undefined || row.episode_total > 0) {
+          animeUrls.push({
+            loc: `${origin}/watch/${row.id}/1`,
+            lastmod,
+          });
+        }
       }
     } catch (e) {
       console.error('Failed to generate dynamic sitemap entries:', e);

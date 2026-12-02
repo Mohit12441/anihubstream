@@ -1177,7 +1177,19 @@ ${bodyHtml}
 ${relatedHtml}
 </main>`;
   } else if (path === '/' || path === '') {
-    const topHomeSlugs = [
+    let homeAnimeItems = [];
+    if (env.ANIHUB) {
+      try {
+        const { results } = await env.ANIHUB.prepare(
+          `SELECT id, title FROM anime WHERE id IS NOT NULL ORDER BY added_at DESC, rating DESC LIMIT 120`
+        ).all().catch(() => ({ results: [] }));
+        if (results && results.length) {
+          homeAnimeItems = results.map((a) => [a.id, a.title || a.id]);
+        }
+      } catch (_) {}
+    }
+
+    const topHomeSlugs = homeAnimeItems.length > 0 ? homeAnimeItems : [
       ['solo-leveling', 'Solo Leveling'],
       ['jujutsu-kaisen', 'Jujutsu Kaisen'],
       ['demon-slayer', 'Demon Slayer'],
@@ -1205,7 +1217,7 @@ ${relatedHtml}
       ['re-zero-starting-life-in-another-world', 'Re:Zero'],
     ];
     const topHomeLinks = topHomeSlugs.map(([slug, name]) =>
-      `<a href="/anime/${slug}" style="display:inline-block;padding:0.4rem 0.8rem;background:#181824;color:#f0f0f5;border:1px solid #2e2e42;border-radius:6px;text-decoration:none;margin:0.25rem;">${name}</a>`
+      `<a href="/anime/${slug}" style="display:inline-block;padding:0.4rem 0.8rem;background:#181824;color:#f0f0f5;border:1px solid #2e2e42;border-radius:6px;text-decoration:none;margin:0.25rem;">${name}</a> <a href="/watch/${slug}/1" style="display:inline-block;padding:0.4rem 0.6rem;background:#11111a;color:#ff4d6d;border:1px solid #2e2e42;border-radius:6px;text-decoration:none;margin:0.25rem;">Watch ${name} Ep 1</a>`
     ).join(' ');
 
     preHtml = `<main class="crawler-content" style="padding:2rem;max-width:960px;margin:0 auto;line-height:1.6;color:#e2e8f0;">
@@ -1234,7 +1246,7 @@ ${topHomeLinks}
     if (env.ANIHUB) {
       try {
         const { results } = await env.ANIHUB.prepare(
-          `SELECT id, title, year, rating FROM anime WHERE rating > 7.5 ORDER BY rating DESC LIMIT 24`
+          `SELECT id, title, year, rating FROM anime WHERE rating > 7.5 ORDER BY rating DESC LIMIT 100`
         ).all().catch(() => ({ results: [] }));
         if (results && results.length) {
           topAnimeHtml = results.map(a => `<a href="/anime/${a.id}" style="display:inline-block;padding:0.4rem 0.8rem;background:#181824;color:#f0f0f5;border:1px solid #2e2e42;border-radius:6px;text-decoration:none;margin:0.25rem;">${a.title}${a.year ? ` (${a.year})` : ''}</a>`).join(' ');

@@ -38,6 +38,7 @@ test('TASK 5 (P1) SEO: sitemap.xml excludes retired duplicate slugs', async () =
 
   const xml = await response.text();
   assert.ok(xml.includes('https://anihubstream.com/anime/sousou-no-frieren'), 'Canonical /anime/ overview page must be present');
+  assert.ok(xml.includes('https://anihubstream.com/watch/sousou-no-frieren/1'), 'Canonical /watch/<slug>/1 page must be present');
   assert.ok(xml.includes('https://anihubstream.com/anime/demon-slayer'), 'Canonical /anime/ overview page must be present');
   assert.ok(xml.includes('https://anihubstream.com/anime/naruto'), 'Canonical /anime/ overview page must be present');
   assert.ok(!xml.includes('https://anihubstream.com/watch/frieren-beyond-journey-s-end'), 'Retired duplicate frieren-beyond-journey-s-end must be excluded');
