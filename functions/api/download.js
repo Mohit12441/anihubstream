@@ -8,6 +8,7 @@ import {
   parseMediaSegments,
   deriveSlugCandidates,
   findAnimeByCandidates,
+  withEdgeCache,
 } from './_lib.js';
 import { resolveMegaplayDirect } from './_megaplay.js';
 import { resolveZokoEmbedEdge } from './hianime/_zoko.js';
@@ -300,6 +301,9 @@ export async function streamEpisodePipe(masterUrl, referer, requestedQuality, an
  * GET /api/download?provider=:provider&id=:id&ep=:n&audio=:audio
  */
 export const onRequestGet = async ({ request, env }) => {
+  const reqUrl = new URL(request.url);
+  const isPipeReq = reqUrl.searchParams.get('mode') === 'pipe' || reqUrl.searchParams.get('pipe') === '1';
+  const runDownload = async () => {
   try {
     const url = new URL(request.url);
     const rawId = (url.searchParams.get('id') || url.searchParams.get('title') || '').trim();
@@ -937,6 +941,14 @@ export const onRequestGet = async ({ request, env }) => {
   } catch (err) {
     return errorResponse(err);
   }
+  };
+
+  if (isPipeReq) {
+    return runDownload();
+  }
+  return withEdgeCache(request, env, 300, runDownload, {
+    allowedParams: ['id', 'title', 'ep', 'season', 'audio', 'provider', 'quality'],
+  });
 };
 
 export const onRequestHead = onRequestGet;

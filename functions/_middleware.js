@@ -228,9 +228,9 @@ export async function onRequest(context) {
   // Delivers pre-rewritten HTML from edge memory in <15ms without touching D1 or HTMLRewriter
   const hasCloudflareCache = typeof caches !== 'undefined' && caches.default;
   const isGetOrHead = request.method === 'GET' || request.method === 'HEAD';
-  const hasUserSession = Boolean(request.headers.get('cookie')?.includes('anihub_session'));
-  const isNoCache = request.headers.get('cache-control')?.includes('no-cache') || request.headers.get('pragma')?.includes('no-cache');
-  const isPublicHtmlRoute = isGetOrHead && !hasUserSession && !url.searchParams.has('bypass') && !isNoCache;
+  // Public HTML shell is identical for all visitors (user state loads client-side via /api/me/*),
+  // so logged-in sessions and scraper no-cache/bypass params must not force D1 reads.
+  const isPublicHtmlRoute = isGetOrHead;
 
   // Use deployment-aware cache key so new git pushes / deployments invalidate edge cache instantly
   const deployTag = env?.CF_PAGES_COMMIT_SHA || 'v1';
@@ -1406,9 +1406,9 @@ ${topAnimeHtml}
     finalHeaders.set('X-Robots-Tag', 'noindex, follow');
   }
 
-  // Optimize HTML edge caching for anonymous visitors on public canonical routes:
+  // Optimize HTML edge caching for all visitors on public canonical routes:
   // Edge cache for 1 hour, browser cache for 60s, stale-while-revalidate for 1 day
-  if (!hasUserSession && finalResponse.status === 200) {
+  if (isPublicHtmlRoute && finalResponse.status === 200) {
     if (path === '/news' || path.startsWith('/news/')) {
       finalHeaders.set('Cache-Control', 'public, max-age=0, s-maxage=60, must-revalidate');
     } else {

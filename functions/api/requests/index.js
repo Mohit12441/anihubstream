@@ -1,4 +1,4 @@
-import { errorResponse, fail, ok, strParam, intParam } from '../_lib.js';
+import { errorResponse, fail, ok, strParam, intParam, withEdgeCache } from '../_lib.js';
 
 // SHA-256 helper for privacy-preserving rate limiting
 async function hashIp(ip, salt = 'anihub-req-salt-v1') {
@@ -11,32 +11,37 @@ async function hashIp(ip, salt = 'anihub-req-salt-v1') {
 const recentRequests = new Map();
 
 export const onRequestGet = async ({ request, env }) => {
-  try {
-    const url = new URL(request.url);
-    const status = strParam(url, 'status') || 'all';
-    const sort = strParam(url, 'sort') || 'popular';
-    const q = strParam(url, 'q');
-    const userUid = strParam(url, 'userUid');
-    const page = intParam(url, 'page', 1, 1000, 1);
-    const limit = intParam(url, 'limit', 1, 50, 20);
-    const offset = (page - 1) * limit;
+  return withEdgeCache(
+    request,
+    env,
+    30,
+    async () => {
+      try {
+        const url = new URL(request.url);
+        const status = strParam(url, 'status') || 'all';
+        const sort = strParam(url, 'sort') || 'popular';
+        const q = strParam(url, 'q');
+        const userUid = strParam(url, 'userUid');
+        const page = intParam(url, 'page', 1, 1000, 1);
+        const limit = intParam(url, 'limit', 1, 50, 20);
+        const offset = (page - 1) * limit;
 
-    const db = env.ANIHUB;
-    if (!db) return ok({ requests: [], total: 0, page, limit });
+        const db = env.ANIHUB;
+        if (!db) return ok({ requests: [], total: 0, page, limit });
 
-    const conditions = [];
-    const params = [];
+        const conditions = [];
+        const params = [];
 
-    if (status !== 'all') {
-      conditions.push('r.status = ?');
-      params.push(status);
-    }
+        if (status !== 'all') {
+          conditions.push('r.status = ?');
+          params.push(status);
+        }
 
-    if (q) {
-      conditions.push('(r.title LIKE ? OR r.native_title LIKE ?)');
-      const pattern = `%${q}%`;
-      params.push(pattern, pattern);
-    }
+        if (q) {
+          conditions.push('(r.title LIKE ? OR r.native_title LIKE ?)');
+          const pattern = `%${q.slice(0, 45)}%`;
+          params.push(pattern, pattern);
+        }
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
     const orderClause = sort === 'recent' ? 'r.created_at DESC' : 'r.vote_count DESC, r.created_at DESC';
@@ -105,6 +110,9 @@ export const onRequestGet = async ({ request, env }) => {
   } catch (err) {
     return fail(500, 'internal', err?.message || String(err));
   }
+    },
+    { allowedParams: ['status', 'sort', 'q', 'userUid', 'page', 'limit'] },
+  );
 };
 
 export const onRequestPost = async ({ request, env }) => {
