@@ -474,15 +474,34 @@ export function Watch() {
     }
   }, [targetProvider, prefs.audio]);
 
-  const hasDubForProvider = useMemo(() => {
-    return (activeProviderBundle?.servers.dub.length ?? 0) > 0;
-  }, [activeProviderBundle]);
+  const allAvailableServers = useMemo(() => {
+    return Object.values(providerRegistry).flatMap((bundle) => [
+      ...bundle.servers.sub,
+      ...bundle.servers.dub,
+    ]);
+  }, [providerRegistry]);
+
+  const canPlaySub = useMemo(() => {
+    return providerScopedServers.sub.some(
+      (s) => s.status !== 'unavailable' && !failedServerIds.has(s.id),
+    );
+  }, [providerScopedServers.sub, failedServerIds]);
+
+  const canPlayDub = useMemo(() => {
+    return providerScopedServers.dub.some(
+      (s) => s.status !== 'unavailable' && !failedServerIds.has(s.id),
+    );
+  }, [providerScopedServers.dub, failedServerIds]);
 
   const switchAudioMode = (targetAudio: 'sub' | 'dub') => {
     if (prefs.audio === targetAudio) return;
+    if (targetAudio === 'sub' && !canPlaySub) return;
+    if (targetAudio === 'dub' && !canPlayDub) return;
     patch({ audio: targetAudio });
     const targetServers = targetAudio === 'dub' ? activeProviderBundle?.servers.dub : activeProviderBundle?.servers.sub;
-    const matching = targetServers && targetServers.length > 0 ? targetServers[0] : null;
+    const matching =
+      targetServers?.find((s) => s.status !== 'unavailable' && !failedServerIds.has(s.id)) ??
+      (targetServers && targetServers.length > 0 ? targetServers[0] : null);
     if (matching) {
       handleSelectServer(matching);
     } else {
@@ -978,7 +997,7 @@ export function Watch() {
     setFailedServerIds(nextFailed);
 
     const nextServer = findNextFailoverServer(
-      currentSubservers,
+      allAvailableServers,
       currentId,
       nextFailed,
       (prefs.audio as 'sub' | 'dub' | 'hindi') || 'sub',
@@ -990,7 +1009,7 @@ export function Watch() {
     } else {
       notify('All servers failed for this episode — please try Retry or pick another server.');
     }
-  }, [activeServerId, activeServer, currentSubservers, prefs.audio, notify]);
+  }, [activeServerId, activeServer, allAvailableServers, prefs.audio, notify]);
 
   const handleSelectServer = (server: PlayServer) => {
     setActiveServerId(server.id);
@@ -1246,20 +1265,22 @@ export function Watch() {
                   type="button"
                   className={`watch__cb-audio-pill${prefs.audio !== 'dub' ? ' is-active' : ''}`}
                   onClick={() => switchAudioMode('sub')}
+                  disabled={!canPlaySub}
                   aria-pressed={prefs.audio !== 'dub'}
+                  title={!canPlaySub ? `SUB is not available on ${activeProvider}` : 'Switch to Subbed audio'}
                 >
                   <span>SUB</span>
                 </button>
-                {hasDubForProvider && (
-                  <button
-                    type="button"
-                    className={`watch__cb-audio-pill${prefs.audio === 'dub' ? ' is-active' : ''}`}
-                    onClick={() => switchAudioMode('dub')}
-                    aria-pressed={prefs.audio === 'dub'}
-                  >
-                    <span>DUB</span>
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className={`watch__cb-audio-pill${prefs.audio === 'dub' ? ' is-active' : ''}`}
+                  onClick={() => switchAudioMode('dub')}
+                  disabled={!canPlayDub}
+                  aria-pressed={prefs.audio === 'dub'}
+                  title={!canPlayDub ? `DUB is not available on ${activeProvider}` : 'Switch to Dubbed audio'}
+                >
+                  <span>DUB</span>
+                </button>
               </div>
 
               {/* Single Server Dropdown Menu (Anchored directly under button, no screen dimming!) */}

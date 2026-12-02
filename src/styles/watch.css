@@ -2248,8 +2248,14 @@
   transition: all 0.15s ease;
 }
 
-.watch__cb-audio-pill:hover:not(.is-active) {
+.watch__cb-audio-pill:hover:not(.is-active):not(:disabled) {
   color: #f8fafc;
+}
+
+.watch__cb-audio-pill:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: auto;
 }
 
 .watch__cb-audio-pill.is-active {

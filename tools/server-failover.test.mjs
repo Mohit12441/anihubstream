@@ -46,3 +46,21 @@ test('Skips servers marked unavailable', () => {
   const next = findNextFailoverServer(list, 'hindiflix:hindi-dub', new Set(['hindiflix:hindi-dub']), 'sub');
   assert.equal(next?.id, 'hianime:HD-2');
 });
+
+test('AniKoto DUB failure hops across providers and falls back to SUB when no DUB exists', () => {
+  const mixed = [
+    { id: 'anikoto:HD-1-dub', name: 'AniKoto · HD-1 (DUB)', provider: 'anikoto', status: 'ready', audio: 'dub', type: 'hls' },
+    { id: 'hianime:HD-2-dub', name: 'HiAnime · HD-2 (DUB)', provider: 'hianime', status: 'ready', audio: 'dub', type: 'hls' },
+    { id: 'anikoto:HD-1', name: 'AniKoto · HD-1', provider: 'anikoto', status: 'ready', audio: 'sub', type: 'hls' },
+    { id: 'hianime:HD-2', name: 'HiAnime · HD-2', provider: 'hianime', status: 'ready', audio: 'sub', type: 'hls' },
+  ];
+
+  const failed = new Set(['anikoto:HD-1-dub']);
+  const firstHop = findNextFailoverServer(mixed, 'anikoto:HD-1-dub', failed, 'dub');
+  assert.equal(firstHop?.id, 'hianime:HD-2-dub', 'should try other DUB provider before dropping to SUB');
+
+  failed.add('hianime:HD-2-dub');
+  const subFallback = findNextFailoverServer(mixed, 'hianime:HD-2-dub', failed, 'dub');
+  assert.ok(subFallback, 'should fall back to SUB when all DUB servers fail');
+  assert.equal(subFallback?.audio, 'sub');
+});
