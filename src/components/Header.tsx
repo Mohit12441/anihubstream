@@ -43,6 +43,7 @@ export function Header() {
   const [q, setQ] = useState('');
   const panelRef = useRef<HTMLDivElement>(null);
   const searchWrapRef = useRef<HTMLDivElement>(null);
+  const mobileSearchRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let ticking = false;
@@ -81,10 +82,13 @@ export function Header() {
   const [loading, setLoading] = useState(false);
   const abortControllerRef = useRef<AbortController | null>(null);
 
-  // Close suggestions on outside click
+  // Close suggestions on outside click (check both desktop and mobile search containers)
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
-      if (searchWrapRef.current && !searchWrapRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      const inDesktop = searchWrapRef.current?.contains(target);
+      const inMobile = mobileSearchRef.current?.contains(target);
+      if (!inDesktop && !inMobile) {
         clearSuggestions();
       }
     };
@@ -370,22 +374,24 @@ export function Header() {
         className={`mobile-nav${open ? ' is-open' : ''}`}
         aria-hidden={!open}
       >
-        <form className="mobile-nav__search" onSubmit={submit} role="search">
-          <Search size={16} aria-hidden="true" />
-          <input
-            type="search"
-            placeholder="Search anime, movies, or genres..."
-            value={q}
-            onChange={handleInputChange}
-            aria-label="Search anime"
-            tabIndex={open ? 0 : -1}
-          />
-        </form>
-        {open && q.trim().length > 0 && (
-          <div className="mobile-nav__suggestions">
-            {renderSuggestions()}
-          </div>
-        )}
+        <div ref={mobileSearchRef}>
+          <form className="mobile-nav__search" onSubmit={submit} role="search">
+            <Search size={16} aria-hidden="true" />
+            <input
+              type="search"
+              placeholder="Search anime, movies, or genres..."
+              value={q}
+              onChange={handleInputChange}
+              aria-label="Search anime"
+              tabIndex={open ? 0 : -1}
+            />
+          </form>
+          {open && q.trim().length > 0 && (
+            <div className="mobile-nav__suggestions">
+              {renderSuggestions()}
+            </div>
+          )}
+        </div>
         <ul>
           {[...NAV, { label: 'Discover', to: '/discover' }].map((item) => (
             <li key={item.label}>

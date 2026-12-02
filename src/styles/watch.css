@@ -2576,6 +2576,10 @@
   border-color: rgba(34, 197, 94, 0.5);
 }
 
+.watch__control-bar:has(.watch__server-dropdown) {
+  z-index: 960;
+}
+
 /* ==========================================================================
    Anchored Server Dropdown Menu (No screen dimming, compact & fast)
    ========================================================================== */
@@ -2799,7 +2803,12 @@
     font-size: 14px;
   }
   .watch__server-dropdown {
-    width: 290px;
+    left: auto;
+    right: 0;
+    width: min(340px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    max-height: min(62vh, 380px);
+    overflow-y: auto;
   }
 }
 
