@@ -1031,11 +1031,17 @@ export function Watch() {
     const targetKey = provId.toLowerCase();
     const normalizedKey = targetKey.includes('torrent') || targetKey.includes('p2p') ? 'p2p' : targetKey;
     const targetBundle = providerRegistry[normalizedKey];
-    const isDub = prefs.audio === 'dub';
-    const bundleServers = targetBundle ? (isDub && targetBundle.servers.dub.length > 0 ? targetBundle.servers.dub : targetBundle.servers.sub) : [];
-    const defaultSrv = bundleServers[0] || null;
-    const defaultSrvId = defaultSrv?.id || serverIdFromProvider(targetKey, prefs.audio);
 
+    // Default to SUB whenever any provider/server is clicked; fall back to DUB only if the provider has no available SUB servers
+    const subServers = targetBundle?.servers.sub || [];
+    const dubServers = targetBundle?.servers.dub || [];
+    const readySub = subServers.find((s) => s.status !== 'unavailable') || subServers[0] || null;
+    const readyDub = dubServers.find((s) => s.status !== 'unavailable') || dubServers[0] || null;
+    const defaultSrv = readySub || readyDub;
+    const nextAudio: 'sub' | 'dub' = readySub ? 'sub' : (readyDub ? 'dub' : 'sub');
+    const defaultSrvId = defaultSrv?.id || serverIdFromProvider(targetKey, nextAudio);
+
+    patch({ audio: nextAudio });
     setIsStreamResolved(false);
     setCurrentStream(null);
     setActiveServerId(defaultSrvId);
@@ -1047,13 +1053,13 @@ export function Watch() {
       ? defaultSrvId.split(':')[1].replace(/-dub$/i, '').replace(/-sub$/i, '')
       : defaultSrvId;
     newParams.set('server', serverNameOnly);
-    if (prefs.audio === 'dub') {
+    if (nextAudio === 'dub') {
       newParams.set('audio', 'dub');
     } else {
       newParams.delete('audio');
     }
     navigate(`/watch/${encodeURIComponent(anime?.id || id || '')}/${epNum}?${newParams.toString()}`, { replace: true });
-    notify(`Switched provider to ${provId === 'hdrezka' ? 'HDRezka' : provId.toUpperCase()}`);
+    notify(`Switched provider to ${provId === 'hdrezka' ? 'HDRezka' : provId.toUpperCase()} (${nextAudio.toUpperCase()})`);
   };
 
   const crumbs = [
