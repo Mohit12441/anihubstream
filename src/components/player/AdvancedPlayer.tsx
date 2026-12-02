@@ -271,16 +271,21 @@ export function AdvancedPlayer(props: Props) {
 
   useEffect(() => {
     if (!onStreamErrorRef.current) return;
-    const isStalledLoading = live.status === 'resolving' || (liveReady && live.buffering && engine.time < 0.5);
-    if (!isStalledLoading) return;
-    const key = `${animeId}:${episode.n}:${selectedServerId}`;
+    const isInitialStall = live.status === 'resolving' || (liveReady && live.buffering && engine.time < 0.5);
+    const isMidPlaybackStall = liveReady && live.buffering && engine.playing && engine.time >= 0.5;
+    if (!isInitialStall && !isMidPlaybackStall) return;
+    const key = `${animeId}:${episode.n}:${selectedServerId}:${isMidPlaybackStall ? 'mid' : 'init'}`;
+    const timeoutMs = isMidPlaybackStall ? 12_000 : 10_000;
+    const reason = isMidPlaybackStall
+      ? 'Mid-playback stream stalled while buffering.'
+      : 'Stream timed out while loading.';
     const timer = window.setTimeout(() => {
       if (lastFailoverKeyRef.current === key) return;
       lastFailoverKeyRef.current = key;
-      onStreamErrorRef.current?.('Stream timed out while loading.');
-    }, 10_000);
+      onStreamErrorRef.current?.(reason);
+    }, timeoutMs);
     return () => window.clearTimeout(timer);
-  }, [live.status, liveReady, live.buffering, engine.time, animeId, episode.n, selectedServerId]);
+  }, [live.status, liveReady, live.buffering, engine.playing, engine.time, animeId, episode.n, selectedServerId]);
 
   /* ---------- watch party ---------- */
   const [partyClient, setPartyClient] = useState<WatchPartyClient | null>(null);

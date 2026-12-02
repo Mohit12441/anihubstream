@@ -318,11 +318,15 @@ export function Watch() {
   const lastFallbackNotified = useRef<string>('');
   const [failedServerIds, setFailedServerIds] = useState<Set<string>>(() => new Set());
   const failedServerIdsRef = useRef<Set<string>>(new Set());
+  const liveTimeRef = useRef<number>(0);
+  const [failoverResumeAt, setFailoverResumeAt] = useState<number>(0);
 
   useEffect(() => {
     const empty = new Set<string>();
     failedServerIdsRef.current = empty;
     setFailedServerIds(empty);
+    liveTimeRef.current = 0;
+    setFailoverResumeAt(0);
   }, [anime?.id, epNum]);
 
   // Floating Mini-Player on Scroll (Scroll PiP - fli.cx inspired)
@@ -953,6 +957,9 @@ export function Watch() {
       'sub',
     );
     if (nextServer) {
+      if (liveTimeRef.current > 2) {
+        setFailoverResumeAt(liveTimeRef.current);
+      }
       const failedLabel = activeServer?.name || currentId || 'Current server';
       notify(`${failedLabel} unavailable (${reason.slice(0, 60)}) — switching to ${nextServer.name}…`);
       handleSelectServer(nextServer);
@@ -1142,16 +1149,20 @@ export function Watch() {
                 patchSubs={patchSubs}
                 restoreSubs={restoreSubs}
                 restoreAppearance={restoreAppearance}
-                resumeAt={resumeAt}
+                resumeAt={failoverResumeAt > 0 ? failoverResumeAt : resumeAt}
                 onProgress={(t) => {
+                  liveTimeRef.current = t;
                   record(key, t, runtime);
                   recordPosition(anime, idx, episode?.title || `Episode ${idx}`, t, runtime);
-                  // Prefetch next episode when reaching 80% progress
-                  if (runtime > 0 && t / runtime >= 0.8 && anime && idx < anime.episodes.length) {
+                  // Prefetch next episode on the same working provider at 75% progress
+                  if (runtime > 0 && t / runtime >= 0.75 && anime && idx < anime.episodes.length) {
                     const nextEp = idx + 1;
                     if (prefetchedNext.current !== nextEp) {
                       prefetchedNext.current = nextEp;
-                      void prefetchEpisode(anime.id, nextEp, prefs.audio ?? 'sub');
+                      const nextServerName = activeServerId.includes(':')
+                        ? activeServerId.split(':')[1].replace(/-dub$/i, '').replace(/-sub$/i, '')
+                        : undefined;
+                      void prefetchEpisode(anime.id, nextEp, prefs.audio ?? 'sub', activeProviderKey, nextServerName);
                     }
                   }
                 }}

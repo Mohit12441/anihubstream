@@ -248,9 +248,12 @@ export async function prefetchEpisode(
 
   try {
     const cleanId = encodeURIComponent(animeId);
-    void fetch(`/api/play?id=${cleanId}&ep=${ep}&audio=${audio}&provider=anikoto`, {
-      priority: 'low' as RequestPriority,
-    }).catch(() => {});
+    void fetch(
+      `/api/play?id=${cleanId}&ep=${ep}&audio=${encodeURIComponent(audio)}&provider=${encodeURIComponent(provider)}`,
+      {
+        priority: 'low' as RequestPriority,
+      },
+    ).catch(() => {});
   } catch {}
 
   void bridgeResolve(animeId, ep, audio, provider, server);
