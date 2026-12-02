@@ -66,6 +66,7 @@ interface Props {
   onSelectServer?: (server: PlayServer) => void;
   initialServer?: PlayServer | null;
   initialPartyRoom?: string | null;
+  onStreamError?: (reason: string) => void;
 }
 
 /** The prefixed members Safari exposes are not in the DOM typings. */
@@ -188,6 +189,20 @@ export function AdvancedPlayer(props: Props) {
     onStreamInfo?.(live.info);
   }, [liveReady, live.info, onStreamResolved, onStreamInfo]);
 
+  /* Auto-failover refs & error listener */
+  const lastFailoverKeyRef = useRef<string>('');
+  const onStreamErrorRef = useRef(props.onStreamError);
+  onStreamErrorRef.current = props.onStreamError;
+
+  useEffect(() => {
+    if (!onStreamErrorRef.current) return;
+    if (live.status !== 'error' && live.status !== 'unavailable') return;
+    const key = `${animeId}:${episode.n}:${selectedServerId}`;
+    if (lastFailoverKeyRef.current === key) return;
+    lastFailoverKeyRef.current = key;
+    onStreamErrorRef.current(live.error || 'Stream unavailable on this server.');
+  }, [live.status, live.error, animeId, episode.n, selectedServerId]);
+
   /* Dynamically query AniSkip v2 timestamps for the anime MAL ID and episode */
   const [aniSkipMarkers, setAniSkipMarkers] = useState<Marker[]>([]);
   useEffect(() => {
@@ -253,6 +268,19 @@ export function AdvancedPlayer(props: Props) {
   /* the live playhead, readable from event handlers that fire between renders */
   const engineRef = useRef<PlayerEngine>(engine);
   engineRef.current = engine;
+
+  useEffect(() => {
+    if (!onStreamErrorRef.current) return;
+    const isStalledLoading = live.status === 'resolving' || (liveReady && live.buffering && engine.time < 0.5);
+    if (!isStalledLoading) return;
+    const key = `${animeId}:${episode.n}:${selectedServerId}`;
+    const timer = window.setTimeout(() => {
+      if (lastFailoverKeyRef.current === key) return;
+      lastFailoverKeyRef.current = key;
+      onStreamErrorRef.current?.('Stream timed out while loading.');
+    }, 10_000);
+    return () => window.clearTimeout(timer);
+  }, [live.status, liveReady, live.buffering, engine.time, animeId, episode.n, selectedServerId]);
 
   /* ---------- watch party ---------- */
   const [partyClient, setPartyClient] = useState<WatchPartyClient | null>(null);

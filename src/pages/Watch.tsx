@@ -23,6 +23,7 @@ import { AdvancedPlayer } from '../components/player/AdvancedPlayer';
 import { DownloadModal } from '../components/player/DownloadModal';
 import { ShareModal } from '../components/ShareModal';
 import { cleanServerName } from '../components/player/ServerPopover';
+import { findNextFailoverServer } from '../lib/serverFailover';
 import type { PlayServer } from '../components/player/PlayerInput';
 import { providerFromId, serverIdFromProvider } from '../data/servers';
 import { AnimeCard } from '../components/AnimeCard';
@@ -315,6 +316,14 @@ export function Watch() {
   const [epDrawerOpen, setEpDrawerOpen] = useState(false);
   const [currentStream, setCurrentStream] = useState<BridgeSource | null>(null);
   const lastFallbackNotified = useRef<string>('');
+  const [failedServerIds, setFailedServerIds] = useState<Set<string>>(() => new Set());
+  const failedServerIdsRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    const empty = new Set<string>();
+    failedServerIdsRef.current = empty;
+    setFailedServerIds(empty);
+  }, [anime?.id, epNum]);
 
   // Floating Mini-Player on Scroll (Scroll PiP - fli.cx inspired)
   const playerAnchorRef = useRef<HTMLDivElement>(null);
@@ -961,6 +970,28 @@ export function Watch() {
   const goPrev = () => idx > 1 && selectEpisode(idx - 1);
 
 
+  const handleStreamError = useCallback((reason: string) => {
+    const currentId = activeServerId;
+    const nextFailed = new Set(failedServerIdsRef.current);
+    if (currentId) nextFailed.add(currentId);
+    failedServerIdsRef.current = nextFailed;
+    setFailedServerIds(nextFailed);
+
+    const nextServer = findNextFailoverServer(
+      currentSubservers,
+      currentId,
+      nextFailed,
+      (prefs.audio as 'sub' | 'dub' | 'hindi') || 'sub',
+    );
+    if (nextServer) {
+      const failedLabel = activeServer?.name || currentId || 'Current server';
+      notify(`${failedLabel} unavailable (${reason.slice(0, 60)}) — switching to ${nextServer.name}…`);
+      handleSelectServer(nextServer);
+    } else {
+      notify('All servers failed for this episode — please try Retry or pick another server.');
+    }
+  }, [activeServerId, activeServer, currentSubservers, prefs.audio, notify]);
+
   const handleSelectServer = (server: PlayServer) => {
     setActiveServerId(server.id);
     const isDub = server.id.includes('-dub') || server.audio?.toLowerCase() === 'dub' || server.type?.toLowerCase() === 'dub';
@@ -1110,6 +1141,7 @@ export function Watch() {
                 onSelectServer={handleSelectServer}
                 initialServer={activeServer}
                 initialPartyRoom={params.get('party')}
+                onStreamError={handleStreamError}
               />
             </div>
           </div>
@@ -1283,6 +1315,7 @@ export function Watch() {
                         {currentSubservers.map((s) => {
                           const isSelected = s.id === activeServerId;
                           const isUnavailable = s.status === 'unavailable';
+                          const isFailed = failedServerIds.has(s.id);
                           const name = cleanServerName(s);
                           return (
                             <button
@@ -1296,12 +1329,13 @@ export function Watch() {
                               }}
                             >
                               <div className="watch__sd-mirror-left">
-                                <span className={`watch__sd-dot${isSelected ? ' is-active' : isUnavailable ? ' is-amber' : ''}`} />
+                                <span className={`watch__sd-dot${isSelected ? ' is-active' : (isUnavailable || isFailed) ? ' is-amber' : ''}`} />
                                 <span className="watch__sd-mirror-name">{name}</span>
                               </div>
                               <div className="watch__sd-mirror-right">
                                 <span className="watch__sd-quality">{s.quality || '1080p'}</span>
                                 {isSelected && <span className="watch__sd-badge">Active</span>}
+                                {!isSelected && isFailed && <span className="watch__sd-quality">Failed</span>}
                               </div>
                             </button>
                           );
