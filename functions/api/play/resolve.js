@@ -745,9 +745,9 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
             throw new HttpError(404, 'episode_not_yet_available', 'Episode not yet available on streaming servers. It may still be processing or awaiting upload after broadcast.');
           }
           throw new HttpError(
-            404,
-            'stream_unavailable',
-            audio === 'dub' ? 'Dub stream not available on this server' : 'Stream unavailable on this server',
+            504,
+            'upstream_timeout',
+            audio === 'dub' ? 'Dub stream not available on this server' : 'Stream bridge resolution timed out or unavailable',
           );
         }
 
