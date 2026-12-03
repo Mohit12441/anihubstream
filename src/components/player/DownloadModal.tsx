@@ -362,13 +362,42 @@ export function DownloadModal({
     notify('Starting download…');
   };
 
-  const handleDownloadPipe = (item: DownloadItem) => {
+  const handleDownloadPipe = async (item: DownloadItem) => {
+    const safeTitle = (anime.title || 'anime').replace(/[^a-zA-Z0-9_-]/g, '_');
+    const suggestedName = `${safeTitle}_EP${episode.n}_${item.quality}.ts`;
+
+    // For HLS multi-segment streams, Cloudflare Workers enforces a 50-subrequest limit on single-request piping.
+    // Stream directly to disk via File System Access API (when supported) with 16-way parallel segment fetching,
+    // or fall back to in-browser Turbo Stitch.
+    if (item.type === 'stream-download') {
+      const win = window as Window & {
+        showSaveFilePicker?: (opts: {
+          suggestedName?: string;
+          types?: Array<{ description: string; accept: Record<string, string[]> }>;
+        }) => Promise<FileSystemFileHandle>;
+      };
+      if (typeof win.showSaveFilePicker === 'function') {
+        try {
+          const handle = await win.showSaveFilePicker({
+            suggestedName,
+            types: [{ description: 'MPEG-TS Video', accept: { 'video/mp2t': ['.ts'] } }],
+          });
+          const writable = await handle.createWritable();
+          void handleDownloadStream(item, writable, 16);
+          return;
+        } catch (err) {
+          if ((err as Error)?.name === 'AbortError') return;
+        }
+      }
+      void handleDownloadStream(item, null, 16);
+      return;
+    }
+
     if (item.pipeUrl) {
       notify(`Starting high-speed stream download for ${item.quality}…`);
       const a = document.createElement('a');
       a.href = item.pipeUrl;
-      const safeTitle = (anime.title || 'anime').replace(/[^a-zA-Z0-9_-]/g, '_');
-      a.download = `${safeTitle}_EP${episode.n}_${item.quality}.ts`;
+      a.download = suggestedName;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -377,7 +406,11 @@ export function DownloadModal({
     void handleDownloadStream(item);
   };
 
-  const handleDownloadStream = async (item: DownloadItem) => {
+  const handleDownloadStream = async (
+    item: DownloadItem,
+    writableStream: FileSystemWritableFileStream | null = null,
+    concurrency = 10,
+  ) => {
     try {
       setDownloadingItem(item.name);
       setDownloadProgress({
@@ -395,13 +428,22 @@ export function DownloadModal({
       const safeTitle = (anime.title || 'anime').replace(/[^a-zA-Z0-9_-]/g, '_');
       const filename = `${safeTitle}_EP${episode.n}_${item.quality}.mp4`;
 
-      const defaultReferer = selectedProvider === 'hdrezka' ? 'https://rezka.ag/' : selectedProvider === 'hianime' ? 'https://zokoanime.video/' : 'https://megaplay.buzz/';
+      const defaultReferer =
+        selectedProvider === 'kaa'
+          ? 'https://krussdomi.com/'
+          : selectedProvider === 'hdrezka'
+            ? 'https://rezka.ag/'
+            : selectedProvider === 'hianime'
+              ? 'https://zokoanime.video/'
+              : 'https://megaplay.buzz/';
       await downloadHlsStream({
         streamUrl: item.url,
         referer: item.referer || defaultReferer,
         filename,
         quality: item.quality,
+        concurrency,
         signal: controller.signal,
+        writableStream,
         onProgress: (p) => setDownloadProgress(p),
       });
 

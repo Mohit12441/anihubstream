@@ -139,6 +139,7 @@ export async function downloadHlsStream({
   concurrency = 10,
   signal,
   onProgress,
+  writableStream,
 }: {
   streamUrl: string;
   referer?: string;
@@ -147,6 +148,7 @@ export async function downloadHlsStream({
   concurrency?: number;
   signal?: AbortSignal;
   onProgress?: (p: DownloadProgress) => void;
+  writableStream?: FileSystemWritableFileStream | null;
 }): Promise<Blob> {
   const proxiedMasterUrl = resolveProxyUrl(streamUrl, referer);
 
@@ -206,9 +208,23 @@ export async function downloadHlsStream({
   }
 
   const total = segmentUrls.length;
-  const chunks: ArrayBuffer[] = new Array(total);
+  const chunks: Array<ArrayBuffer | undefined> = new Array(total);
   let loaded = 0;
   let totalBytes = 0;
+  let nextFlushIdx = 0;
+  let flushChain: Promise<void> = Promise.resolve();
+
+  const flushSequentialToDisk = () => {
+    if (!writableStream) return;
+    flushChain = flushChain.then(async () => {
+      while (nextFlushIdx < total && chunks[nextFlushIdx] !== undefined) {
+        const buf = chunks[nextFlushIdx]!;
+        chunks[nextFlushIdx] = undefined;
+        nextFlushIdx++;
+        await writableStream.write(buf);
+      }
+    });
+  };
 
   // 4. Concurrent chunk download worker pool
   const workerPoolSize = Math.max(1, Math.min(concurrency, total, 16));
@@ -242,6 +258,7 @@ export async function downloadHlsStream({
         chunks[idx] = buf;
         loaded++;
         totalBytes += buf.byteLength;
+        flushSequentialToDisk();
         if (onProgress) {
           onProgress({
             loadedSegments: loaded,
@@ -255,17 +272,34 @@ export async function downloadHlsStream({
     }
   }
 
-  const workers = Array.from({ length: workerPoolSize }, () => worker());
-  await Promise.all(workers);
+  try {
+    const workers = Array.from({ length: workerPoolSize }, () => worker());
+    await Promise.all(workers);
+    await flushChain;
+  } catch (err) {
+    if (writableStream) {
+      try { await writableStream.abort(); } catch {}
+    }
+    throw err;
+  }
 
   if (signal?.aborted) {
+    if (writableStream) {
+      try { await writableStream.abort(); } catch {}
+    }
     throw new Error('Download cancelled by user.');
   }
 
+  if (writableStream) {
+    await writableStream.close();
+    return new Blob([], { type: 'video/mp2t' });
+  }
+
   // 5. Container Sniffing & Blob Assembly
-  const format = chunks.length > 0 ? sniffContainerFormat(chunks[0]) : 'unknown';
+  const validChunks = chunks.filter((c): c is ArrayBuffer => Boolean(c));
+  const format = validChunks.length > 0 ? sniffContainerFormat(validChunks[0]) : 'unknown';
   const mimeType = format === 'mp2t' ? 'video/mp2t' : 'video/mp4';
-  const blob = new Blob(chunks, { type: mimeType });
+  const blob = new Blob(validChunks, { type: mimeType });
 
   // If container is MPEG-TS and filename ended with .mp4, rename to .ts
   // so system video players (VLC, Windows Media Player, QuickTime, mobile)
