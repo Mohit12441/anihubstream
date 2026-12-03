@@ -58,7 +58,10 @@ export function attachSource(
     maxMaxBufferLength: 90,
     backBufferLength: 60,
   });
-  hls.loadSource(plan.src);
+  const initialSrc =
+    plan.mode === 'direct-hls' && plan.referer && plan.rewriteUrl ? plan.rewriteUrl : plan.src;
+  if (plan.mode === 'direct-hls' && initialSrc === plan.rewriteUrl) retried = true;
+  hls.loadSource(initialSrc);
   hls.attachMedia(video);
   hls.on(Hls.Events.ERROR, (_e, data) => {
     if (!data.fatal) return;

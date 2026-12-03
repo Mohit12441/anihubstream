@@ -9,6 +9,7 @@ import { hdrezkaMeta, rezkaFetch, parseStreams, searchRezka } from '../../_lib/h
 import { resolveHindiFlixStream } from '../../_lib/hindiflix.js';
 import { resolveAnimeSaltDirect } from '../_animesalt.js';
 import { searchEpisodeTorrents, matchEpisodeFileIndex } from '../_torrent_search.js';
+import { resolveDirect } from '../_direct.js';
 
 const BRIDGE_TIMEOUT_MS = 8_000;
 const REZKA_TID_CACHE = new Map();
@@ -144,6 +145,31 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
 
         if (meta.status === 'Upcoming' || meta.status === 'NOT_YET_RELEASED') {
           throw new HttpError(404, 'not_found', 'Anime not yet released');
+        }
+
+        if (provider === 'direct') {
+          const direct = await resolveDirect({ slug: animeId, ep, audio, env });
+          return ok(
+            {
+              server: {
+                id: 'direct:hls',
+                name: `Direct · ${(direct.provider || 'edge').toUpperCase()} (${direct.height || 1080}p)`,
+                provider: direct.provider || 'direct',
+                status: 'ready',
+                streamUrl: direct.url,
+                referer: direct.referer ?? null,
+                mode: 'direct-hls',
+                tier: 0,
+                type: direct.type || 'hls',
+                quality: `${direct.height || 1080}p`,
+                audio,
+                audioTracks: buildAudioTracks(audio),
+                subtitles: [],
+                downloads: [],
+              },
+            },
+            { cache: 'no-store' },
+          );
         }
 
         if (provider === 'mikan') {

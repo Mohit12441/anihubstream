@@ -477,6 +477,7 @@ export function useLiveStream(o: Options) {
             };
             detach();
             detach = attachSource(v, directPlan, () => playTier(tier + 1));
+            customDetach = detach;
             return;
           }
           setStatus('error');

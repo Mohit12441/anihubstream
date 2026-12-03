@@ -389,7 +389,7 @@ export function Watch() {
     params.get('provider') ||
     (isFromSchedule
       ? ''
-      : (id?.startsWith('hianime:') ? 'hianime' : id?.startsWith('anikoto:') ? 'anikoto' : id?.startsWith('aniwatch:') ? 'aniwatch' : id?.startsWith('anipm:') ? 'anipm' : id?.startsWith('hdrezka:') ? 'hdrezka' : id?.startsWith('animesalt:') ? 'animesalt' : 'anikoto'))
+      : (id?.startsWith('hianime:') ? 'hianime' : id?.startsWith('anikoto:') ? 'anikoto' : id?.startsWith('aniwatch:') ? 'aniwatch' : id?.startsWith('anipm:') ? 'anipm' : id?.startsWith('hdrezka:') ? 'hdrezka' : id?.startsWith('animesalt:') ? 'animesalt' : ''))
   ).toLowerCase();
   const [activeServerId, setActiveServerId] = useState<string>(() => {
     const rawSrv = params.get('server');

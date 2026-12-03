@@ -304,6 +304,9 @@ export async function bridgeResolve(
             : s.type === 'mp4' ? 'progressive'
             : 'hls',
           type: s.type || 'hls',
+          mode: s.mode,
+          tier: s.tier,
+          referer: s.referer,
           title: animeId,
           episode: { number: ep, title: `Episode ${ep}` },
           quality: s.quality || '1080p',
