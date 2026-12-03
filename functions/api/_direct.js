@@ -1,25 +1,68 @@
 // @ts-check
+import { md5Hex } from './_pikpak.js';
+import { deriveSlugCandidates, findAnimeByCandidates, resolveMalId } from './_lib.js';
+import { resolveMegaplayDirect } from './_megaplay.js';
 
 const AA_KEY = 'Xot36ihtOcbBVy4c';
 const AA_API = 'https://api.allanime.day/api';
 const AA_REF = 'https://allanime.day/';
+const AA_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36';
 const HEVC_CODEC_RE = /hvc1|hev1|hvc|dvhe|dvh1/i;
+const HEVC_URL_RE = /hevc|x265|h265/i;
 const TIMEOUT_MS = 8_000;
 
 const enc = new TextEncoder();
-const getAesKey = () =>
-  crypto.subtle.importKey('raw', enc.encode(AA_KEY), 'AES-CBC', false, ['encrypt', 'decrypt']);
-const getAesIv = () => ({ name: 'AES-CBC', iv: enc.encode(AA_KEY) });
+const SALTED = enc.encode('Salted__');
 
-export async function aesDecrypt(b64) {
-  const raw = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-  const out = await crypto.subtle.decrypt(getAesIv(), await getAesKey(), raw);
-  return new TextDecoder().decode(out);
+const md5Bytes = (u8) => {
+  let bin = '';
+  for (let i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]);
+  return Uint8Array.from(md5Hex(bin).match(/../g).map((h) => parseInt(h, 16)));
+};
+
+export function evpBytesToKey(pass, salt, keyLen = 16, ivLen = 16) {
+  const p = enc.encode(pass);
+  let prev = new Uint8Array(0);
+  let d = new Uint8Array(0);
+  while (d.length < keyLen + ivLen) {
+    const buf = new Uint8Array(prev.length + p.length + salt.length);
+    buf.set(prev);
+    buf.set(p, prev.length);
+    buf.set(salt, prev.length + p.length);
+    prev = md5Bytes(buf);
+    const next = new Uint8Array(d.length + prev.length);
+    next.set(d);
+    next.set(prev, d.length);
+    d = next;
+  }
+  return { key: d.slice(0, keyLen), iv: d.slice(keyLen, keyLen + ivLen) };
 }
 
-export async function aesEncrypt(str) {
-  const out = await crypto.subtle.encrypt(getAesIv(), await getAesKey(), enc.encode(str));
-  return btoa(String.fromCharCode(...new Uint8Array(out)));
+export async function aaEncrypt(plaintext, fixedSalt = null) {
+  const salt = fixedSalt || crypto.getRandomValues(new Uint8Array(8));
+  const { key, iv } = evpBytesToKey(AA_KEY, salt);
+  const k = await crypto.subtle.importKey('raw', key, 'AES-CBC', false, ['encrypt']);
+  const ct = new Uint8Array(
+    await crypto.subtle.encrypt({ name: 'AES-CBC', iv }, k, enc.encode(plaintext)),
+  );
+  const out = new Uint8Array(16 + ct.length);
+  out.set(SALTED);
+  out.set(salt, 8);
+  out.set(ct, 16);
+  let bin = '';
+  for (let i = 0; i < out.length; i++) bin += String.fromCharCode(out[i]);
+  return btoa(bin);
+}
+
+export async function aaDecrypt(b64) {
+  const raw = Uint8Array.from(atob(b64.trim()), (c) => c.charCodeAt(0));
+  if (String.fromCharCode(...raw.slice(0, 8)) !== 'Salted__') {
+    throw new Error('allanime: missing Salted__ header');
+  }
+  const { key, iv } = evpBytesToKey(AA_KEY, raw.slice(8, 16));
+  const k = await crypto.subtle.importKey('raw', key, 'AES-CBC', false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-CBC', iv }, k, raw.slice(16));
+  return new TextDecoder().decode(pt);
 }
 
 export function hexToStr(h) {
@@ -53,14 +96,16 @@ export async function validateMedia(url, referer = null, fetcher = fetch) {
 
   const res = await fetcher(url, {
     headers,
+    redirect: 'follow',
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!res.ok) {
     throw new Error(`media fetch HTTP ${res.status}`);
   }
 
+  const finalUrl = res.url || url;
   const ct = (res.headers.get('content-type') || '').toLowerCase();
-  const isPlaylistHint = /\.m3u8?(?:\?|$)/i.test(url) || ct.includes('mpegurl');
+  const isPlaylistHint = /\.m3u8?(?:\?|$)/i.test(finalUrl) || ct.includes('mpegurl');
 
   const buf = new Uint8Array(await res.arrayBuffer());
   const headText = new TextDecoder().decode(buf.slice(0, 16)).trimStart();
@@ -94,7 +139,7 @@ export async function validateMedia(url, referer = null, fetcher = fetch) {
       if (HEVC_CODEC_RE.test(codecs)) continue;
 
       variants.push({
-        url: new URL(uri, url).toString(),
+        url: new URL(uri, finalUrl).toString(),
         height,
       });
     }
@@ -111,12 +156,15 @@ export async function validateMedia(url, referer = null, fetcher = fetch) {
     if (HEVC_CODEC_RE.test(text)) {
       throw new Error('media playlist contains HEVC codec marker');
     }
-    return { url, height: 1080 };
+    return { url: finalUrl, height: 1080 };
   }
 
   // Direct media validation
   if (!ct.startsWith('video/')) {
     throw new Error(`unexpected direct media content-type: ${ct || 'none'}`);
+  }
+  if (HEVC_URL_RE.test(finalUrl)) {
+    throw new Error('direct media URL indicates HEVC');
   }
   const slice = buf.slice(0, 262_144);
   if (!containsAscii(slice, 'ftyp')) {
@@ -125,18 +173,19 @@ export async function validateMedia(url, referer = null, fetcher = fetch) {
   if (containsAscii(slice, 'hev1') || containsAscii(slice, 'hvc1')) {
     throw new Error('direct media contains HEVC codec box (hev1/hvc1)');
   }
-  return { url, height: 1080 };
+  return { url: finalUrl, height: 1080 };
 }
 
 async function allanimeGraphql(query, variables) {
   const payload = { query, variables };
-  const aaReq = await aesEncrypt(JSON.stringify(payload));
+  const aaReq = await aaEncrypt(JSON.stringify(payload));
   const res = await fetch(`${AA_API}?aaReq=${encodeURIComponent(aaReq)}`, {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
       Referer: AA_REF,
       Origin: 'https://allanime.day',
+      'User-Agent': AA_UA,
     },
     body: JSON.stringify(payload),
     signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -150,17 +199,24 @@ async function allanimeGraphql(query, variables) {
     throw new Error(`allanime gql: ${parsed.errors[0]?.message || 'error'}`);
   }
   if (typeof parsed?.data === 'string') {
-    return JSON.parse(await aesDecrypt(parsed.data));
+    return JSON.parse(await aaDecrypt(parsed.data));
   }
   return parsed?.data || parsed;
 }
 
 async function adapterAllAnime({ slug, ep, audio }) {
+  const qTitle = slug.replace(/-/g, ' ');
   const searchQuery = `query ($search: SearchInput) { shows(search: $search) { edges { _id name englishName } } }`;
   const searchData = await allanimeGraphql(searchQuery, {
-    search: { allowAdult: false, allowUnknown: true, query: slug.replace(/-/g, ' ') },
+    search: { allowAdult: false, allowUnknown: true, query: qTitle },
   });
-  const showId = searchData?.shows?.edges?.[0]?._id;
+  const edges = searchData?.shows?.edges || [];
+  const exact = edges.find(
+    (e) =>
+      String(e?.englishName || '').toLowerCase() === qTitle.toLowerCase() ||
+      String(e?.name || '').toLowerCase() === qTitle.toLowerCase(),
+  );
+  const showId = (exact || edges[0])?._id;
   if (!showId) {
     throw new Error(`allanime: no show found for "${slug}"`);
   }
@@ -182,18 +238,26 @@ async function adapterAllAnime({ slug, ep, audio }) {
   const decodedPath = hexToStr(luf.sourceUrl.replace(/^--/, '')).replace('/clock', '/clock.json');
   const clockUrl = decodedPath.startsWith('http') ? decodedPath : `https://allanime.day${decodedPath}`;
   const clockRes = await fetch(clockUrl, {
-    headers: { Referer: AA_REF },
+    headers: { Referer: AA_REF, 'User-Agent': AA_UA },
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!clockRes.ok) {
     throw new Error(`allanime clock HTTP ${clockRes.status}`);
   }
 
-  let clockBody = await clockRes.json();
-  if (typeof clockBody === 'string') {
-    clockBody = JSON.parse(await aesDecrypt(clockBody));
-  } else if (typeof clockBody?.data === 'string') {
-    clockBody = JSON.parse(await aesDecrypt(clockBody.data));
+  let body = await clockRes.text();
+  let clockBody = null;
+  try {
+    const j = JSON.parse(body);
+    if (typeof j === 'string') {
+      clockBody = JSON.parse(await aaDecrypt(j));
+    } else if (typeof j?.data === 'string') {
+      clockBody = JSON.parse(await aaDecrypt(j.data));
+    } else {
+      clockBody = j;
+    }
+  } catch {
+    clockBody = JSON.parse(await aaDecrypt(body));
   }
 
   const links = (clockBody?.links || [])
@@ -207,6 +271,38 @@ async function adapterAllAnime({ slug, ep, audio }) {
 
   const finalUrl = best.src.startsWith('/') ? `https://repackager.wixmp.com${best.src}` : best.src;
   return { url: finalUrl, referer: AA_REF };
+}
+
+async function adapterAnikoto({ slug, ep, audio, env }) {
+  let malId = /^\d+$/.test(String(slug)) ? Number(slug) : 0;
+  if (!malId && env?.ANIHUB) {
+    try {
+      const row = await findAnimeByCandidates(env.ANIHUB, deriveSlugCandidates(slug));
+      if (row) {
+        malId = row.mal_id || resolveMalId(row.source_ids, row.skip_key_id, row.skip_key_space) || 0;
+      }
+    } catch {}
+  }
+  if (!malId) {
+    try {
+      const jRes = await fetch(
+        `https://api.jikan.moe/v4/anime?q=${encodeURIComponent(String(slug).replace(/-/g, ' '))}&limit=1`,
+        { signal: AbortSignal.timeout(4_000) },
+      );
+      if (jRes.ok) {
+        const jData = await jRes.json();
+        malId = Number(jData?.data?.[0]?.mal_id || 0);
+      }
+    } catch {}
+  }
+  if (!malId) {
+    throw new Error(`anikoto: could not resolve mal_id for "${slug}"`);
+  }
+  const res = await resolveMegaplayDirect({ malId, ep, audio, server: 'HD-1', provider: 'anikoto' });
+  if (!res?.streamUrl) {
+    throw new Error('anikoto: no hls');
+  }
+  return { url: res.streamUrl, referer: 'https://megaplay.buzz/' };
 }
 
 async function adapterAniwatch({ slug, ep, audio, env }) {
@@ -243,8 +339,10 @@ async function adapterAnimepahe() {
   throw new Error('animepahe: not implemented');
 }
 
+// GATED: needs cookie jar (AllAnime episode GraphQL returns NEED_CAPTCHA without session cookie)
 const ADAPTERS = [
-  { name: 'allanime', fn: adapterAllAnime },
+  { name: 'allanime', fn: async () => { throw new Error('GATED: needs cookie jar'); } },
+  { name: 'anikoto', fn: adapterAnikoto },
   { name: 'aniwatch', fn: adapterAniwatch },
   { name: 'animepahe', fn: adapterAnimepahe },
 ];

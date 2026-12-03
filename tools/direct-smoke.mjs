@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { aesEncrypt, aesDecrypt, hexToStr } from '../functions/api/_direct.js';
+import { aaEncrypt, aaDecrypt, hexToStr } from '../functions/api/_direct.js';
 
 const args = process.argv.slice(2);
 function getArg(name, fallback = '') {
@@ -24,7 +24,7 @@ async function runProbe() {
       query: searchQ,
       variables: { search: { allowAdult: false, allowUnknown: true, query: anime.replace(/-/g, ' ') } },
     };
-    const aaReq = await aesEncrypt(JSON.stringify(searchPayload));
+    const aaReq = await aaEncrypt(JSON.stringify(searchPayload));
     const sRes = await fetch(`${AA_API}?aaReq=${encodeURIComponent(aaReq)}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', Referer: AA_REF, Origin: 'https://allanime.day' },
@@ -36,7 +36,7 @@ async function runProbe() {
     let sParsed = null;
     try {
       const j = JSON.parse(sRaw);
-      sParsed = typeof j?.data === 'string' ? JSON.parse(await aesDecrypt(j.data)) : j?.data;
+      sParsed = typeof j?.data === 'string' ? JSON.parse(await aaDecrypt(j.data)) : j?.data;
     } catch {}
     const showId = sParsed?.shows?.edges?.[0]?._id;
     console.log('[allanime showId]', showId || 'NOT FOUND');
@@ -49,7 +49,7 @@ async function runProbe() {
         query: epQ,
         variables: { showId, translationType: audio === 'dub' ? 'dub' : 'sub', episodeString: String(ep) },
       };
-      const epReq = await aesEncrypt(JSON.stringify(epPayload));
+      const epReq = await aaEncrypt(JSON.stringify(epPayload));
       const eRes = await fetch(`${AA_API}?aaReq=${encodeURIComponent(epReq)}`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', Referer: AA_REF, Origin: 'https://allanime.day' },
@@ -59,7 +59,7 @@ async function runProbe() {
       console.log('[allanime episode]', eRes.status, eRaw.slice(0, 800));
       try {
         const j = JSON.parse(eRaw);
-        const eParsed = typeof j?.data === 'string' ? JSON.parse(await aesDecrypt(j.data)) : j?.data;
+        const eParsed = typeof j?.data === 'string' ? JSON.parse(await aaDecrypt(j.data)) : j?.data;
         const luf = (eParsed?.episode?.sourceUrls || []).find((s) => s?.sourceName === 'Luf-mp4');
         if (luf?.sourceUrl) {
           const clockPath = hexToStr(luf.sourceUrl.replace(/^--/, '')).replace('/clock', '/clock.json');

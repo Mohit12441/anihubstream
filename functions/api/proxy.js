@@ -38,6 +38,7 @@ const ALLOWED_STREAMING_DOMAINS = [
   'drama1.cfd',
   'zokoanime.video',
   'anikoto.cz',
+  'anikoto.xyz',
   'aniwatch.co.at',
   'aniwatchtv.to',
   '1anime.site',
@@ -448,6 +449,7 @@ export const onRequest = async (context) => {
     const upstreamRes = await fetch(targetUrl, {
       method: request.method,
       headers: upstreamHeaders,
+      redirect: 'follow',
       signal: AbortSignal.timeout(PROXY_TIMEOUT_MS),
     });
 

@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import {
   validateMedia,
   hexToStr,
-  aesEncrypt,
-  aesDecrypt,
+  aaEncrypt,
+  aaDecrypt,
 } from '../functions/api/_direct.js';
 
 function makeMockFetch(map) {
@@ -94,9 +94,35 @@ test('hexToStr decodes a known vector', () => {
   assert.equal(hexToStr('68747470733a2f2f616c6c616e696d652e646179'), 'https://allanime.day');
 });
 
-test('aesDecrypt round-trips aesEncrypt output', async () => {
+test('aaDecrypt round-trips aaEncrypt output with fixed salt', async () => {
+  const fixedSalt = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]);
   const sample = JSON.stringify({ hello: 'allanime', ep: 8 });
-  const encrypted = await aesEncrypt(sample);
-  const decrypted = await aesDecrypt(encrypted);
+  const encrypted = await aaEncrypt(sample, fixedSalt);
+  const decrypted = await aaDecrypt(encrypted);
   assert.equal(decrypted, sample);
+});
+
+test('aaEncrypt prepends Salted__ + 8-byte salt in first 16 decoded bytes', async () => {
+  const fixedSalt = new Uint8Array([0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88]);
+  const encrypted = await aaEncrypt('test-vector', fixedSalt);
+  const raw = Uint8Array.from(atob(encrypted), (c) => c.charCodeAt(0));
+  assert.equal(String.fromCharCode(...raw.slice(0, 8)), 'Salted__');
+  assert.deepEqual(Array.from(raw.slice(8, 16)), Array.from(fixedSalt));
+});
+
+test('validateMedia rejects direct MP4 when URL indicates HEVC', async () => {
+  await assert.rejects(
+    () =>
+      validateMedia(
+        'https://cdn.example.com/episode-hevc-x265.mp4',
+        null,
+        makeMockFetch({
+          'https://cdn.example.com/episode-hevc-x265.mp4': {
+            body: '0000ftypisom',
+            headers: { 'content-type': 'video/mp4' },
+          },
+        }),
+      ),
+    /HEVC/i,
+  );
 });

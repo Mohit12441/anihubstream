@@ -57,12 +57,16 @@ export const onRequestGet = async ({ request, env }) => {
       try {
         const cached = await env.STREAM_KV.get(kvKey, 'json');
         if (cached?.url) {
-          const headRes = await fetch(cached.url, {
-            method: 'HEAD',
-            headers: cached.referer ? { Referer: cached.referer } : {},
+          const r = await fetch(cached.url, {
+            method: 'GET',
+            headers: {
+              ...(cached.referer ? { Referer: cached.referer } : {}),
+              Range: 'bytes=0-0',
+            },
+            redirect: 'follow',
             signal: AbortSignal.timeout(4_000),
           });
-          if (headRes.ok) {
+          if (r.ok || r.status === 206) {
             entry = cached;
           }
         }
