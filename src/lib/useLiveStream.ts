@@ -495,36 +495,6 @@ export function useLiveStream(o: Options) {
           Boolean(info.container?.toLowerCase().includes('mpegts'));
         const isExternal = pikpakMode === 'external' || info.type === 'external-only';
 
-        const { isHlsBridgeConfigured, planFromUrl } = await import('./playback');
-        if (cancelled) return;
-        if (isHlsBridgeConfigured()) {
-          const { attachSource } = await import('./attachSource');
-          if (cancelled) return;
-          const rawUrl = (info as any).directUrl || sourceUrl || url;
-          const referer = (info as any).referer || 'https://mypikpak.com/';
-          let retried = false;
-          let detach = () => {};
-
-          const mountPlan = async (forceTranscode: boolean) => {
-            const plan = await planFromUrl(rawUrl, referer, forceTranscode);
-            if (cancelled) return;
-            detach();
-            detach = attachSource(v, plan, () => {
-              if (retried || plan.type === 'hls') {
-                setStatus('error');
-                return;
-              }
-              retried = true;
-              setStatus('resolving');
-              mountPlan(true).catch(() => setStatus('error'));
-            });
-            customDetach = detach;
-          };
-
-          await mountPlan(isExternal);
-          return;
-        }
-
         if (isMpegTs) {
           const { attachSource } = await import('./attachSource');
           if (cancelled) return;
