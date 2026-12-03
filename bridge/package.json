@@ -7,6 +7,6 @@
   },
   "dependencies": {
     "express": "^4.19.2",
-    "webtorrent": "^2.4.1"
+    "webtorrent": "^3.0.21"
   }
 }

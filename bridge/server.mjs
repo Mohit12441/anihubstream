@@ -33,6 +33,7 @@ app.use((req, res, next) => {
 });
 
 const client = new WebTorrent();
+client.on('error', (err) => console.error('WebTorrent client error:', err?.message || err));
 const sessions = new Map();
 
 /* ---------- session lifecycle ---------- */
@@ -95,22 +96,22 @@ function startHls(s) {
   if (s.started) return;
   s.started = true;
 
+  const inputUrl = s.magnet
+    ? `http://127.0.0.1:${PORT}/torrent-raw/${encodeURIComponent(s.id)}/${encodeURIComponent(String(s.fileIdx ?? 0))}`
+    : '';
+
   const args = buildFfmpegArgs({
     url: s.url,
     referer: s.referer,
     dir: s.dir,
     magnet: Boolean(s.magnet),
+    inputUrl,
   });
 
-  s.proc = spawn('ffmpeg', args, { stdio: ['pipe', 'ignore', 'pipe'] });
+  s.proc = spawn('ffmpeg', args, { stdio: ['ignore', 'ignore', 'pipe'] });
   s.proc.stderr.on('data', (d) => { s.lastErr = d.toString().slice(-500); });
   s.proc.on('close', () => { s.done = true; });
   s.proc.on('error', (e) => { s.lastErr = String(e); s.done = true; });
-
-  if (s.magnet && s.readStream) {
-    s.readStream.on('error', () => {});
-    s.readStream.pipe(s.proc.stdin);
-  }
 }
 
 async function waitForSegments(s, min = 2, timeout = 45_000) {
@@ -146,7 +147,7 @@ app.post('/info', async (req, res) => {
 
 app.post('/add', async (req, res) => {
   const { magnet, torrentUrl } = req.body || {};
-  const source = magnet?.startsWith('magnet:?')
+  let source = magnet?.startsWith('magnet:?')
     ? magnet
     : torrentUrl && /^https?:\/\//i.test(torrentUrl)
       ? torrentUrl
@@ -155,6 +156,18 @@ app.post('/add', async (req, res) => {
 
   const s = newSession({ magnet: source });
   try {
+    if (torrentUrl && /^https?:\/\//i.test(torrentUrl)) {
+      try {
+        const tRes = await fetch(torrentUrl, {
+          headers: { 'User-Agent': UA },
+          signal: AbortSignal.timeout(8000),
+        });
+        if (tRes.ok) {
+          source = Buffer.from(await tRes.arrayBuffer());
+        }
+      } catch {}
+    }
+
     s.torrent = client.add(source, { path: s.dir, destroyStore: true });
     await new Promise((resolve, reject) => {
       s.torrent.once('ready', resolve);
@@ -176,6 +189,36 @@ app.post('/add', async (req, res) => {
   }
 });
 
+app.get('/torrent-raw/:id/:f', (req, res) => {
+  const s = sessions.get(req.params.id);
+  const file = s?.torrent?.files?.[Number(req.params.f)];
+  if (!file) return res.status(404).end();
+  touch(s);
+
+  const total = file.length;
+  const range = req.headers.range;
+  if (range) {
+    const m = range.match(/bytes=(\d+)-(\d*)/);
+    const start = m ? Number(m[1]) : 0;
+    const end = m && m[2] ? Math.min(Number(m[2]), total - 1) : total - 1;
+    res.status(206);
+    res.set('Accept-Ranges', 'bytes');
+    res.set('Content-Range', `bytes ${start}-${end}/${total}`);
+    res.set('Content-Length', String(end - start + 1));
+    const stream = file.createReadStream({ start, end });
+    stream.on('error', () => res.end());
+    req.on('close', () => stream.destroy());
+    return stream.pipe(res);
+  }
+
+  res.set('Accept-Ranges', 'bytes');
+  res.set('Content-Length', String(total));
+  const stream = file.createReadStream();
+  stream.on('error', () => res.end());
+  req.on('close', () => stream.destroy());
+  return stream.pipe(res);
+});
+
 app.get('/hls/:id/index.m3u8', async (req, res) => {
   const s = sessions.get(req.params.id);
   if (!s) return res.status(404).end();
@@ -187,7 +230,7 @@ app.get('/hls/:id/index.m3u8', async (req, res) => {
       const file = s.torrent.files[idx];
       if (!file) return res.status(400).end();
       s.torrent.files.forEach((f) => { if (f !== file) f.deselect(); });
-      s.readStream = file.createReadStream();
+      s.fileIdx = idx;
       startHls(s);
     } else if (!s.started) {
       startHls(s);

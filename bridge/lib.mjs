@@ -33,10 +33,12 @@ export function demuxerHint(name = '') {
   return [];
 }
 
-export function buildFfmpegArgs({ url = '', referer = '', dir, magnet = false }) {
-  const inputArgs = magnet
-    ? ['-i', 'pipe:0']
-    : [...hdrArgs(referer), ...demuxerHint(url), '-i', url];
+export function buildFfmpegArgs({ url = '', referer = '', dir, magnet = false, inputUrl = '' }) {
+  const inputArgs = inputUrl
+    ? ['-i', inputUrl]
+    : magnet
+      ? ['-i', 'pipe:0']
+      : [...hdrArgs(referer), ...demuxerHint(url), '-i', url];
 
   return [
     '-hide_banner', '-loglevel', 'error',
