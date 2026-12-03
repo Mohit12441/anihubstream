@@ -70,6 +70,8 @@ interface Props {
   audioStatus: 'idle' | 'loading' | 'ready' | 'error';
   audioError: string | null;
   onAudio: (id: AudioId) => void;
+  canPlaySub?: boolean;
+  canPlayDub?: boolean;
   switchableAudio?: boolean;
   hlsAudioTracks?: { id: number; name: string; lang?: string; default?: boolean }[];
   currentHlsAudioTrack?: number;
@@ -96,7 +98,9 @@ export function PlayerSettings({
   audioList: _audioList,
   audioStatus: _audioStatus,
   audioError: _audioError,
-  onAudio: _onAudio,
+  onAudio,
+  canPlaySub = true,
+  canPlayDub = true,
   switchableAudio: _switchableAudio,
   hlsAudioTracks,
   currentHlsAudioTrack,
@@ -296,41 +300,69 @@ export function PlayerSettings({
 
       {tab === 'audio' &&
         (() => {
-          if (hlsAudioTracks && hlsAudioTracks.length > 0) {
-            return (
-              <PopGroup title="Audio Tracks">
-                {hlsAudioTracks.map((t, idx) => {
-                  const defaultLabel = playingAudio === 'dub' ? 'English (Dub)' : 'Japanese (Original)';
-                  const trackLabel = t.name && !t.name.startsWith('Audio Track') ? t.name : (idx === 0 ? defaultLabel : (t.name || `Audio Track ${idx + 1}`));
-                  const isCurrent = currentHlsAudioTrack === t.id || (currentHlsAudioTrack === -1 && idx === 0);
-                  return (
-                    <PopRow
-                      key={t.id}
-                      radio
-                      label={trackLabel}
-                      note={isCurrent ? 'playing now' : undefined}
-                      active={isCurrent}
-                      onClick={() => onSwitchHlsAudioTrack?.(t.id)}
-                    />
-                  );
-                })}
-              </PopGroup>
-            );
-          }
-          const activeTrackLabel = activeAudioLabel || (playingAudio === 'dub' ? 'English (Dubbed)' : (playingAudio === 'hindi' ? 'Hindi Multi-Audio' : 'Japanese (Original)'));
+          const hasMultiHlsTracks = Boolean(hlsAudioTracks && hlsAudioTracks.length > 1);
+          const isSpecialLabel = Boolean(
+            activeAudioLabel &&
+              !/japanese|english|original|sub|dub/i.test(activeAudioLabel),
+          );
           return (
-            <PopGroup title="Active Stream Audio">
-              <PopRow
-                radio
-                label={activeTrackLabel}
-                note="active track"
-                active={true}
-                onClick={() => {}}
-              />
-              <p className="pop__hint">
-                This stream carries 1 audio track from the selected server.
-              </p>
-            </PopGroup>
+            <>
+              {hasMultiHlsTracks && hlsAudioTracks && (
+                <PopGroup title="Stream Audio Tracks">
+                  {hlsAudioTracks.map((t, idx) => {
+                    const defaultLabel = playingAudio === 'dub' ? 'English (Dub)' : 'Japanese (Original)';
+                    const trackLabel =
+                      t.name && !t.name.startsWith('Audio Track')
+                        ? t.name
+                        : idx === 0
+                          ? defaultLabel
+                          : t.name || `Audio Track ${idx + 1}`;
+                    const isCurrent =
+                      currentHlsAudioTrack === t.id || (currentHlsAudioTrack === -1 && idx === 0);
+                    return (
+                      <PopRow
+                        key={t.id}
+                        radio
+                        label={trackLabel}
+                        note={isCurrent ? 'playing now' : undefined}
+                        active={isCurrent}
+                        onClick={() => onSwitchHlsAudioTrack?.(t.id)}
+                      />
+                    );
+                  })}
+                </PopGroup>
+              )}
+
+              <PopGroup title={hasMultiHlsTracks ? 'Server Audio Mode' : 'Audio Language'}>
+                <PopRow
+                  radio
+                  label="Japanese (Original · SUB)"
+                  note={playingAudio === 'sub' ? 'active' : !canPlaySub ? 'unavailable on this provider' : undefined}
+                  active={playingAudio === 'sub'}
+                  onClick={() => {
+                    if (canPlaySub && playingAudio !== 'sub') onAudio('sub');
+                  }}
+                />
+                <PopRow
+                  radio
+                  label="English (Dubbed · DUB)"
+                  note={playingAudio === 'dub' ? 'active' : !canPlayDub ? 'unavailable on this provider' : undefined}
+                  active={playingAudio === 'dub'}
+                  onClick={() => {
+                    if (canPlayDub && playingAudio !== 'dub') onAudio('dub');
+                  }}
+                />
+                {isSpecialLabel && (
+                  <PopRow
+                    radio
+                    label={activeAudioLabel!}
+                    note="active track"
+                    active={true}
+                    onClick={() => {}}
+                  />
+                )}
+              </PopGroup>
+            </>
           );
         })()}
 

@@ -67,6 +67,9 @@ interface Props {
   initialServer?: PlayServer | null;
   initialPartyRoom?: string | null;
   onStreamError?: (reason: string) => void;
+  canPlaySub?: boolean;
+  canPlayDub?: boolean;
+  onSwitchAudioMode?: (audio: 'sub' | 'dub') => void;
 }
 
 /** The prefixed members Safari exposes are not in the DOM typings. */
@@ -446,7 +449,11 @@ export function AdvancedPlayer(props: Props) {
       const at = engineRef.current.time;
       switchSeekRef.current = at > 1 ? at : null;
       switchSeekFor.current = episodeTag;
-      patch({ audio: next });
+      if (props.onSwitchAudioMode && (next === 'sub' || next === 'dub')) {
+        props.onSwitchAudioMode(next);
+      } else {
+        patch({ audio: next });
+      }
       const label =
         next === 'dub'
           ? 'dubbed English'
@@ -455,7 +462,7 @@ export function AdvancedPlayer(props: Props) {
             : 'original Japanese';
       notify(`Switching to ${label} audio…`);
     },
-    [patch, episodeTag, notify],
+    [patch, episodeTag, notify, props.onSwitchAudioMode],
   );
 
   const fallbackAnnounced = useRef<string | null>(null);
@@ -1280,6 +1287,8 @@ export function AdvancedPlayer(props: Props) {
               audioStatus="ready"
               audioError={null}
               onAudio={setAudio}
+              canPlaySub={props.canPlaySub}
+              canPlayDub={props.canPlayDub}
               switchableAudio={live.switchableAudio}
               hlsAudioTracks={live.audioTracks}
               currentHlsAudioTrack={live.currentAudioTrack}

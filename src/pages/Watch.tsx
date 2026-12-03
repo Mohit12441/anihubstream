@@ -1183,6 +1183,9 @@ export function Watch() {
                 initialServer={activeServer}
                 initialPartyRoom={params.get('party')}
                 onStreamError={handleStreamError}
+                canPlaySub={canPlaySub}
+                canPlayDub={canPlayDub}
+                onSwitchAudioMode={switchAudioMode}
               />
             </div>
           </div>
