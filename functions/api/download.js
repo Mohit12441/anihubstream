@@ -238,52 +238,87 @@ export async function streamEpisodePipe(masterUrl, referer, requestedQuality, an
     });
   }
 
-  const { readable, writable } = new TransformStream();
-  const writer = writable.getWriter();
+  let originHeader = '';
+  try {
+    if (referer) originHeader = new URL(referer).origin;
+  } catch {}
+  const segHeaders = {
+    'User-Agent': USER_AGENT,
+    ...(referer ? { Referer: referer } : {}),
+    ...(originHeader ? { Origin: originHeader } : {}),
+  };
 
-  (async () => {
-    try {
-      for (let i = 0; i < segmentUrls.length; i++) {
-        if (request.signal?.aborted) break;
+  let segIndex = 0;
+  let currentReader = null;
 
-        const segUrl = segmentUrls[i];
-        let retries = 2;
-        let segRes = null;
-
-        while (retries >= 0) {
-          try {
-            segRes = await fetch(segUrl, {
-              headers: { 'User-Agent': USER_AGENT, Referer: referer },
-              signal: AbortSignal.timeout(12_000),
-            });
-            if (segRes.ok) break;
-          } catch (_) {
-            retries--;
-            if (retries < 0) break;
-            await new Promise((r) => setTimeout(r, 250));
-          }
-        }
-
-        if (!segRes || !segRes.ok || !segRes.body) continue;
-
-        const reader = segRes.body.getReader();
+  const readable = new ReadableStream({
+    async pull(controller) {
+      try {
         while (true) {
           if (request.signal?.aborted) {
-            try { await reader.cancel(); } catch (_) {}
-            break;
+            if (currentReader) {
+              try { await currentReader.cancel(); } catch (_) {}
+              currentReader = null;
+            }
+            try { controller.close(); } catch (_) {}
+            return;
           }
-          const { done, value } = await reader.read();
-          if (done) break;
-          if (value) await writer.write(value);
+
+          if (!currentReader) {
+            if (segIndex >= segmentUrls.length) {
+              try { controller.close(); } catch (_) {}
+              return;
+            }
+
+            const segUrl = segmentUrls[segIndex++];
+            let retries = 2;
+            let segRes = null;
+
+            while (retries >= 0) {
+              try {
+                segRes = await fetch(segUrl, {
+                  headers: segHeaders,
+                  signal: AbortSignal.timeout(12_000),
+                });
+                if (segRes.ok) break;
+              } catch (_) {}
+              retries--;
+              if (retries >= 0) {
+                await new Promise((r) => setTimeout(r, 250));
+              }
+            }
+
+            if (!segRes || !segRes.ok || !segRes.body) {
+              continue;
+            }
+            currentReader = segRes.body.getReader();
+          }
+
+          const { done, value } = await currentReader.read();
+          if (done) {
+            currentReader = null;
+            continue;
+          }
+          if (value && value.byteLength > 0) {
+            controller.enqueue(value);
+            return;
+          }
         }
+      } catch (err) {
+        if (currentReader) {
+          try { await currentReader.cancel(); } catch (_) {}
+          currentReader = null;
+        }
+        try { controller.error(err); } catch (_) {}
       }
-    } catch (_) {
-    } finally {
-      try {
-        await writer.close();
-      } catch (_) {}
-    }
-  })();
+    },
+    async cancel() {
+      if (currentReader) {
+        try { await currentReader.cancel(); } catch (_) {}
+        currentReader = null;
+      }
+    },
+  });
 
   return new Response(readable, {
     status: 200,
