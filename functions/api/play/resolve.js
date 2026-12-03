@@ -8,6 +8,7 @@ import { resolveAniWatchDirect } from '../_aniwatch.js';
 import { hdrezkaMeta, rezkaFetch, parseStreams, searchRezka } from '../../_lib/hdrezka.js';
 import { resolveHindiFlixStream } from '../../_lib/hindiflix.js';
 import { resolveAnimeSaltDirect } from '../_animesalt.js';
+import { resolveKaaEpisode } from '../_kaa.js';
 import { searchEpisodeTorrents, matchEpisodeFileIndex } from '../_torrent_search.js';
 
 const BRIDGE_TIMEOUT_MS = 8_000;
@@ -412,6 +413,79 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
               }
             });
           }
+        }
+
+        if (provider === 'kaa') {
+          try {
+            let kaaSlug = null;
+            if (env?.ANIHUB && animeId) {
+              const kaaRow = await env.ANIHUB.prepare(
+                "SELECT provider_slug FROM anime_provider_mapping WHERE anime_id = ?1 AND provider_id = 'kaa' LIMIT 1",
+              ).bind(animeId).first().catch(() => null);
+              if (kaaRow?.provider_slug) kaaSlug = kaaRow.provider_slug;
+            }
+            const isDub = audio === 'dub' || String(serverParam || '').toLowerCase().includes('dub');
+            const kaaRes = await resolveKaaEpisode({
+              slug: kaaSlug,
+              title: resolvedTitle || animeId,
+              nativeTitle: resolvedNativeTitle || meta?.native || '',
+              year: meta?.year || null,
+              type: meta?.kind || null,
+              ep: ep || 1,
+              audio: isDub ? 'dub' : 'sub',
+              server: serverParam || '',
+              signal: request.signal,
+            });
+            if (kaaRes?.streamUrl) {
+              if (!kaaSlug && kaaRes.resolvedSlug && env?.ANIHUB && animeId) {
+                env.ANIHUB.prepare(
+                  "INSERT OR IGNORE INTO anime_provider_mapping (anime_id, provider_id, provider_slug, confidence, updated_at) VALUES (?1, 'kaa', ?2, 0.9, unixepoch())",
+                ).bind(animeId, kaaRes.resolvedSlug).run().catch(() => {});
+              }
+              const proxyBase = `${url.origin}/api/proxy`;
+              const proxiedUrl = `${proxyBase}?url=${encodeURIComponent(kaaRes.streamUrl)}&referer=${encodeURIComponent(kaaRes.referer)}&p=kaa`;
+              const formattedSubs = (kaaRes.subtitles || []).map((s) => ({
+                url: `${proxyBase}?url=${encodeURIComponent(s.url)}&referer=${encodeURIComponent(kaaRes.referer)}&type=sub&p=kaa`,
+                lang: s.lang || 'en',
+                label: s.label || 'English',
+                default: Boolean(s.default),
+              }));
+              const srvSlug = (kaaRes.serverName || 'vidstreaming').toLowerCase();
+              return ok({
+                server: {
+                  id: isDub ? `kaa:${srvSlug}-dub` : `kaa:${srvSlug}`,
+                  name: `KAA · ${kaaRes.serverName || 'VidStreaming'}${isDub ? ' (DUB)' : ''}`,
+                  provider: 'kaa',
+                  status: 'ready',
+                  streamUrl: proxiedUrl,
+                  type: 'hls',
+                  quality: kaaRes.quality || '1080p',
+                  audio: isDub ? 'dub' : 'sub',
+                  audioTracks: isDub
+                    ? [{ id: 'audio-en', language: 'en', label: 'English Dub', default: true }]
+                    : [{ id: 'audio-ja', language: 'ja', label: 'Japanese (Original)', default: true }],
+                  subtitles: formattedSubs,
+                },
+                thumbnails: kaaRes.thumbnails
+                  ? `${proxyBase}?url=${encodeURIComponent(kaaRes.thumbnails)}&referer=${encodeURIComponent(kaaRes.referer)}&type=vtt&p=kaa`
+                  : null,
+              }, { cache: 'public, max-age=300, s-maxage=600' });
+            }
+          } catch {}
+          return ok({
+            server: {
+              id: audio === 'dub' ? 'kaa:vidstreaming-dub' : 'kaa:vidstreaming',
+              provider: 'kaa',
+              name: `KAA · VidStreaming${audio === 'dub' ? ' (DUB)' : ''}`,
+              status: 'unavailable',
+              unavailableReason: 'Stream not found on KAA for this episode.',
+              streamUrl: null,
+              audio: audio === 'dub' ? 'dub' : 'sub',
+              audioTracks: [],
+              subtitles: [],
+              quality: '1080p',
+            }
+          });
         }
 
         if (provider === 'animesalt') {

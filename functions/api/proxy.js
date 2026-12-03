@@ -89,6 +89,13 @@ const ALLOWED_STREAMING_DOMAINS = [
   'repackager.wixmp.com',
   'allanime.day',
   'api.allanime.day',
+  'kaa.lt',
+  'www.kaa.lt',
+  'krussdomi.com',
+  'hls.krussdomi.com',
+  'bl.krussdomi.com',
+  'subbl.krussdomi.com',
+  'subst.krussdomi.com',
   'example.com', // for test mock fixtures
 ];
 
@@ -132,7 +139,7 @@ export function isHostAllowed(hostname, targetUrl = '', customReferer = '', prov
   // 3. Verified stream CDN pattern:
   // Upstream extractors (like Megaplay, AniKoto, HiAnime) dynamically rotate domain names for CDN video chunks.
   // Any public non-private domain requested with a trusted streaming Referer and anime media asset path/extension is authorized.
-  const trustedReferers = ['megaplay.buzz', 'megavid.buzz', 'megavid.se', 'anikoto.cz', 'abyssplayer.com', 'aniwatchtv.to', 'aniwatch.co.at', 'hianime.to', 'hianimex.com.in', 'zokoanime.video', 'dramahot.top', 'animehot.cc', 'beta.cno.to', 'cno.to', 'ani.pm', 'settlar.io', 'vidnest.fun', 'rezka.ag', 'player.nekomux.com', 'animesalttv.to', 'ravok.buzz', 'mypikpak.com', 'allanime.day'];
+  const trustedReferers = ['megaplay.buzz', 'megavid.buzz', 'megavid.se', 'anikoto.cz', 'abyssplayer.com', 'aniwatchtv.to', 'aniwatch.co.at', 'hianime.to', 'hianimex.com.in', 'zokoanime.video', 'dramahot.top', 'animehot.cc', 'beta.cno.to', 'cno.to', 'ani.pm', 'settlar.io', 'vidnest.fun', 'rezka.ag', 'player.nekomux.com', 'animesalttv.to', 'ravok.buzz', 'mypikpak.com', 'allanime.day', 'kaa.lt', 'krussdomi.com'];
   let refererHost = '';
   if (customReferer) {
     try {
@@ -155,7 +162,7 @@ export function isHostAllowed(hostname, targetUrl = '', customReferer = '', prov
       targetUrl.includes('seg-') ||
       targetUrl.includes('chunk_') ||
       targetUrl.includes('chunk-') ||
-      /\.(?:m3u8|m3u|ts|m4s|mp4|webm|vtt|srt|key|gif|webp)(?:\?|$)/i.test(targetUrl);
+      /\.(?:m3u8|m3u|ts|m4s|mp4|webm|vtt|srt|key|gif|webp|jpg|jpeg|png|aac)(?:\?|$)/i.test(targetUrl);
     if (isStreamAsset) {
       return true;
     }

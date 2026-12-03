@@ -83,6 +83,9 @@ export const DEFAULT_PLAY_SERVERS: PlayServer[] = [
   { id: 'hdrezka:anilibria-dub', name: 'HDRezka · AniLibria (RU Dub)', provider: 'hdrezka', quality: '1080p', audio: 'dub', status: 'ready', streamUrl: '', type: 'mp4' },
   { id: 'hdrezka:tvshows-dub', name: 'HDRezka · TVShows (RU Dub)', provider: 'hdrezka', quality: '1080p', audio: 'dub', status: 'ready', streamUrl: '', type: 'mp4' },
   { id: 'animesalt:nekomux', name: 'AnimeSalt · Multi-Audio', provider: 'animesalt', quality: '1080p', audio: 'dub', status: 'ready', streamUrl: '', type: 'hls' },
+  { id: 'kaa:vidstreaming', name: 'KAA · VidStreaming', provider: 'kaa', quality: '1080p', audio: 'sub', status: 'ready', streamUrl: '', type: 'hls' },
+  { id: 'kaa:catstream', name: 'KAA · CatStream', provider: 'kaa', quality: '1080p', audio: 'sub', status: 'ready', streamUrl: '', type: 'hls' },
+  { id: 'kaa:vidstreaming-dub', name: 'KAA · VidStreaming (DUB)', provider: 'kaa', quality: '1080p', audio: 'dub', status: 'ready', streamUrl: '', type: 'hls' },
   { id: 'torrent:P2P-1', name: 'P2P Swarm · WebTorrent', provider: 'torrent', quality: '1080p', audio: 'sub', status: 'ready', streamUrl: '', type: 'hls' },
 ];
 
@@ -112,6 +115,7 @@ export function buildProviderRegistry(servers: PlayServer[]): ProviderRegistry {
         key === 'anipm' ? 'AniPM' :
         key === 'hdrezka' ? 'HDRezka' :
         key === 'animesalt' ? 'AnimeSalt' :
+        key === 'kaa' ? 'KAA' :
         key === 'p2p' ? 'P2P Swarm' :
         key.charAt(0).toUpperCase() + key.slice(1);
       registry[key] = {
@@ -389,7 +393,7 @@ export function Watch() {
     params.get('provider') ||
     (isFromSchedule
       ? ''
-      : (id?.startsWith('hianime:') ? 'hianime' : id?.startsWith('anikoto:') ? 'anikoto' : id?.startsWith('aniwatch:') ? 'aniwatch' : id?.startsWith('anipm:') ? 'anipm' : id?.startsWith('hdrezka:') ? 'hdrezka' : id?.startsWith('animesalt:') ? 'animesalt' : ''))
+      : (id?.startsWith('hianime:') ? 'hianime' : id?.startsWith('anikoto:') ? 'anikoto' : id?.startsWith('aniwatch:') ? 'aniwatch' : id?.startsWith('anipm:') ? 'anipm' : id?.startsWith('hdrezka:') ? 'hdrezka' : id?.startsWith('animesalt:') ? 'animesalt' : id?.startsWith('kaa:') ? 'kaa' : ''))
   ).toLowerCase();
   const [activeServerId, setActiveServerId] = useState<string>(() => {
     const rawSrv = params.get('server');
@@ -421,6 +425,7 @@ export function Watch() {
       { id: 'anipm', name: 'AniPM', available: true },
       { id: 'hindiflix', name: 'HindiFlix', available: true },
       { id: 'animesalt', name: 'AnimeSalt', available: true },
+      { id: 'kaa', name: 'KAA', available: true },
       { id: 'torrent', name: 'P2P Swarm', available: true },
     ];
   }, [availableProvidersList]);
@@ -442,6 +447,7 @@ export function Watch() {
     if (raw === 'hianime') return 'HiAnime';
     if (raw === 'aniwatch') return 'AniWatch';
     if (raw === 'hdrezka') return 'HDRezka';
+    if (raw === 'kaa') return 'KAA';
     if (raw === 'p2p') return 'P2P';
     return raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : 'AniKoto';
   }, [activeProviderBundle, activeProviderKey]);
