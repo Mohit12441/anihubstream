@@ -8,7 +8,7 @@ import { resolveAniWatchDirect } from '../_aniwatch.js';
 import { hdrezkaMeta, rezkaFetch, parseStreams, searchRezka } from '../../_lib/hdrezka.js';
 import { resolveHindiFlixStream } from '../../_lib/hindiflix.js';
 import { resolveAnimeSaltDirect } from '../_animesalt.js';
-import { searchEpisodeTorrents } from '../_torrent_search.js';
+import { searchEpisodeTorrents, matchEpisodeFileIndex } from '../_torrent_search.js';
 
 const BRIDGE_TIMEOUT_MS = 8_000;
 const REZKA_TID_CACHE = new Map();
@@ -128,12 +128,16 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
         if (!resolvedMalId && meta.skip_key_space === 'mal' && meta.skip_key_id) {
           resolvedMalId = meta.skip_key_id;
         }
+        let resolvedMikanId = url.searchParams.get('mikanId') || '';
+        let resolvedNativeTitle = url.searchParams.get('nativeTitle') || '';
         if (meta.source_ids) {
           try {
             const s = JSON.parse(meta.source_ids);
             if (!resolvedMalId && s.mal) resolvedMalId = Number(s.mal);
             if (!resolvedAnilistId && s.anilist) resolvedAnilistId = Number(s.anilist);
             if (!resolvedKitsuId && s.kitsu) resolvedKitsuId = Number(s.kitsu);
+            if (!resolvedMikanId && s.mikan) resolvedMikanId = String(s.mikan);
+            if (!resolvedNativeTitle && (s.native || s.nativeTitle)) resolvedNativeTitle = String(s.native || s.nativeTitle);
           } catch {}
         }
         const providerSlug = meta.provider_slug || '';
@@ -144,36 +148,71 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
 
         if (provider === 'mikan') {
           const hlsBridgeBase = (env.HLS_BRIDGE_URL || 'https://anihub-hls-bridge.fly.dev').replace(/\/+$/, '');
-          const releases = await searchEpisodeTorrents({ title: resolvedTitle, episode: ep, preferH264: true });
-          const top = releases[0];
-          if (!top) {
+          const releases = await searchEpisodeTorrents({
+            title: resolvedTitle,
+            nativeTitle: resolvedNativeTitle,
+            mikanId: resolvedMikanId,
+            episode: ep,
+            preferH264: true,
+          });
+          if (!releases.length) {
             throw new HttpError(404, 'not_found', `No Mikan/Nyaa torrent found for ${resolvedTitle} ep ${ep}`);
           }
-          const addRes = await fetch(`${hlsBridgeBase}/add`, {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ magnet: top.magnet, torrentUrl: top.torrentUrl }),
-            signal: AbortSignal.timeout(25_000),
-          });
-          const added = await addRes.json().catch(() => null);
-          if (!addRes.ok || !added?.id || !added?.files?.length) {
-            throw new HttpError(502, 'bridge_error', added?.error || 'HLS bridge could not load torrent metadata');
+
+          let chosenRelease = null;
+          let added = null;
+          let lastBridgeErr = 'HLS bridge could not load torrent metadata';
+          for (const rel of releases.slice(0, 3)) {
+            try {
+              const addRes = await fetch(`${hlsBridgeBase}/add`, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ magnet: rel.magnet, torrentUrl: rel.torrentUrl, episode: ep }),
+                signal: AbortSignal.timeout(25_000),
+              });
+              const body = await addRes.json().catch(() => null);
+              if (addRes.ok && body?.id && body?.files?.length) {
+                chosenRelease = rel;
+                added = body;
+                break;
+              }
+              if (body?.error) lastBridgeErr = body.error;
+            } catch (e) {
+              lastBridgeErr = e?.message || lastBridgeErr;
+            }
           }
-          const fileIdx = added.files[0].i ?? 0;
+          if (!added || !chosenRelease) {
+            throw new HttpError(502, 'bridge_error', lastBridgeErr);
+          }
+
+          const fileIdx = Number.isFinite(Number(added.selectedFileIndex))
+            ? Number(added.selectedFileIndex)
+            : matchEpisodeFileIndex(added.files, ep);
+          const bridgeSubs = Array.isArray(added.subtitles)
+            ? added.subtitles.map((sub, idx) => ({
+                id: sub.id || `sub-${idx}`,
+                language: sub.language || 'en',
+                label: sub.label || sub.language?.toUpperCase() || 'English',
+                name: sub.label || sub.language?.toUpperCase() || 'English',
+                url: sub.url?.startsWith('http') ? sub.url : `${hlsBridgeBase}${sub.url}`,
+                default: idx === 0,
+              }))
+            : [];
+
           return ok(
             {
               server: {
                 id: 'mikan:hls',
-                name: `Mikan / Nyaa · ${top.group || top.source.toUpperCase()} (${top.quality || '1080p'})`,
+                name: `Mikan / Nyaa · ${chosenRelease.group || chosenRelease.source.toUpperCase()} (${chosenRelease.quality || '1080p'})`,
                 provider: 'mikan',
                 status: 'ready',
                 streamUrl: `${hlsBridgeBase}/hls/${encodeURIComponent(added.id)}/index.m3u8?f=${encodeURIComponent(String(fileIdx))}`,
                 type: 'hls',
-                quality: top.quality || '1080p',
+                quality: chosenRelease.quality || '1080p',
                 audio: 'sub',
                 audioTracks: buildAudioTracks('sub'),
-                subtitles: [],
-                downloads: top.torrentUrl ? [{ name: 'Torrent File', quality: top.quality || '1080p', url: top.torrentUrl }] : [],
+                subtitles: bridgeSubs,
+                downloads: chosenRelease.torrentUrl ? [{ name: 'Torrent File', quality: chosenRelease.quality || '1080p', url: chosenRelease.torrentUrl }] : [],
               },
             },
             { cache: 'no-store' },

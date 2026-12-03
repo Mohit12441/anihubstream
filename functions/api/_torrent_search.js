@@ -149,14 +149,32 @@ export function parseMikanRss(xml) {
   return items;
 }
 
+const ENGLISH_SUB_GROUPS = /\b(?:subsplease|erai-raws|toonshub|ember|asw|judas|varyg|dkb|akihitosubs|subs)\b|\[(?:eng|en|multi[- ]?sub)\]/i;
+
+/**
+ * Picks the best matching video file index from a multi-file (batch) torrent.
+ * @param {Array<{ i?: number, name: string, size?: number }>} files
+ * @param {number | null | undefined} ep
+ */
+export function matchEpisodeFileIndex(files, ep) {
+  if (!Array.isArray(files) || files.length === 0) return 0;
+  const target = Number(ep);
+  if (Number.isFinite(target) && target > 0) {
+    const matched = files.find((f) => extractEpisodeMetadata(f?.name || '').episode === target);
+    if (matched) return matched.i ?? 0;
+  }
+  return files[0].i ?? 0;
+}
+
 /**
  * Filters and ranks torrent releases for a target episode.
  * @param {ReturnType<typeof parseNyaaRss>} items
- * @param {{ episode?: number | null, preferH264?: boolean, preferredQuality?: string }} [options]
+ * @param {{ episode?: number | null, preferH264?: boolean, preferredQuality?: string, preferEnglishSub?: boolean }} [options]
  */
 export function rankReleasesForEpisode(items, options = {}) {
   const targetEp = options.episode ?? null;
   const preferH264 = options.preferH264 !== false;
+  const preferEnglishSub = options.preferEnglishSub !== false;
   const preferredQuality = (options.preferredQuality || '1080p').toLowerCase();
 
   const filtered = targetEp
@@ -170,8 +188,14 @@ export function rankReleasesForEpisode(items, options = {}) {
       if (!a.isHevc) scoreA += 1000;
       if (!b.isHevc) scoreB += 1000;
     }
+    if (preferEnglishSub) {
+      if (ENGLISH_SUB_GROUPS.test(a.title || '')) scoreA += 600;
+      if (ENGLISH_SUB_GROUPS.test(b.title || '')) scoreB += 600;
+    }
     if (a.quality === preferredQuality) scoreA += 300;
+    else if (a.quality === '720p') scoreA += 150;
     if (b.quality === preferredQuality) scoreB += 300;
+    else if (b.quality === '720p') scoreB += 150;
     scoreA += Math.min(a.seeders || 0, 500);
     scoreB += Math.min(b.seeders || 0, 500);
     return scoreB - scoreA;

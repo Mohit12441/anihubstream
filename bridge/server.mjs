@@ -77,7 +77,7 @@ function probe(input, referer, extra = []) {
   return new Promise((resolve, reject) => {
     const p = spawn('ffprobe', [
       '-v', 'error', '-hide_banner', ...extra, ...hdrArgs(referer),
-      '-show_entries', 'stream=codec_type,codec_name,profile,pix_fmt,width,height,channels',
+      '-show_entries', 'stream=index,codec_type,codec_name,profile,pix_fmt,width,height,channels:stream_tags=language,title',
       '-of', 'json', input,
     ]);
     let out = '', err = '';
@@ -88,6 +88,24 @@ function probe(input, referer, extra = []) {
       try { resolve(JSON.parse(out).streams || []); } catch (e) { reject(e); }
     });
   });
+}
+
+function matchEpisodeInFiles(files, episode) {
+  const ep = Number(episode);
+  if (!Number.isFinite(ep) || ep <= 0) return files[0]?.i ?? 0;
+  const patterns = [
+    /\bS\d{1,2}E(\d{1,4})\b/i,
+    /\s-\s(\d{1,4})(?:v\d+)?(?:\s|\[|\(|$)/,
+    /\bEP?\s*(\d{1,4})\b/i,
+    /\[(\d{1,4})(?:v\d+)?\]/,
+  ];
+  for (const f of files) {
+    for (const re of patterns) {
+      const m = f.name.match(re);
+      if (m && Number.parseInt(m[1], 10) === ep) return f.i;
+    }
+  }
+  return files[0]?.i ?? 0;
 }
 
 /* ---------- transcoder ---------- */
@@ -106,6 +124,7 @@ function startHls(s) {
     dir: s.dir,
     magnet: Boolean(s.magnet),
     inputUrl,
+    remuxMode: s.remuxMode || 'transcode',
   });
 
   s.proc = spawn('ffmpeg', args, { stdio: ['ignore', 'ignore', 'pipe'] });
@@ -146,7 +165,7 @@ app.post('/info', async (req, res) => {
 });
 
 app.post('/add', async (req, res) => {
-  const { magnet, torrentUrl } = req.body || {};
+  const { magnet, torrentUrl, episode } = req.body || {};
   let source = magnet?.startsWith('magnet:?')
     ? magnet
     : torrentUrl && /^https?:\/\//i.test(torrentUrl)
@@ -154,7 +173,27 @@ app.post('/add', async (req, res) => {
       : '';
   if (!source) return res.status(400).json({ error: 'magnet or torrentUrl required' });
 
-  const s = newSession({ magnet: source });
+  const hashMatch = String(magnet || torrentUrl || '').match(/btih:([a-f0-9]{40})|([a-f0-9]{40})/i);
+  const reqHash = (hashMatch?.[1] || hashMatch?.[2] || '').toLowerCase();
+  if (reqHash) {
+    for (const existing of sessions.values()) {
+      if (existing.infoHash === reqHash && existing.files?.length) {
+        touch(existing);
+        const selIdx = matchEpisodeInFiles(existing.files, episode);
+        return res.json({
+          id: existing.id,
+          name: existing.torrent?.name || '',
+          files: existing.files,
+          selectedFileIndex: selIdx,
+          subtitles: existing.subtitles || [],
+          remuxMode: existing.remuxMode || 'transcode',
+          reused: true,
+        });
+      }
+    }
+  }
+
+  const s = newSession({ magnet: source, infoHash: reqHash, subsCache: new Map() });
   try {
     if (torrentUrl && /^https?:\/\//i.test(torrentUrl)) {
       try {
@@ -181,16 +220,51 @@ app.post('/add', async (req, res) => {
       .sort((a, b) => b.size - a.size);
 
     if (!files.length) { kill(s); return res.status(422).json({ error: 'no video file in torrent' }); }
+    s.files = files;
+    s.infoHash = s.infoHash || (s.torrent.infoHash || '').toLowerCase();
+
+    const topIdx = matchEpisodeInFiles(files, episode);
+    const topFile = s.torrent.files[topIdx];
+    s.torrent.files.forEach((f) => { if (f !== topFile) f.deselect(); });
+    s.fileIdx = topIdx;
+
+    // Quick probe for smart remux (copy vs transcode) + embedded subtitle tracks
+    const rawUrl = `http://127.0.0.1:${PORT}/torrent-raw/${encodeURIComponent(s.id)}/${encodeURIComponent(String(topIdx))}`;
+    try {
+      const streams = await Promise.race([
+        probe(rawUrl, ''),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('probe timeout')), 6000)),
+      ]);
+      const decision = decide(streams);
+      s.remuxMode = decision.remuxMode || 'transcode';
+      const subStreams = streams.filter((st) => st.codec_type === 'subtitle');
+      s.subtitles = subStreams.map((st, idx) => {
+        const lang = st.tags?.language || 'eng';
+        const title = st.tags?.title || lang.toUpperCase();
+        return {
+          id: `sub-${idx}`,
+          language: lang,
+          label: title,
+          url: `/hls/${encodeURIComponent(s.id)}/sub/${idx}.vtt`,
+        };
+      });
+    } catch {
+      s.remuxMode = 'transcode';
+      s.subtitles = [];
+    }
 
     if (req.body?.autoStart !== false) {
-      const topIdx = files[0].i;
-      const topFile = s.torrent.files[topIdx];
-      s.torrent.files.forEach((f) => { if (f !== topFile) f.deselect(); });
-      s.fileIdx = topIdx;
       startHls(s);
     }
 
-    res.json({ id: s.id, name: s.torrent.name, files });
+    res.json({
+      id: s.id,
+      name: s.torrent.name,
+      files,
+      selectedFileIndex: topIdx,
+      subtitles: s.subtitles || [],
+      remuxMode: s.remuxMode,
+    });
   } catch (e) {
     kill(s);
     res.status(502).json({ error: String(e.message || e) });
@@ -250,6 +324,38 @@ app.get('/hls/:id/index.m3u8', async (req, res) => {
     res.send(await fsp.readFile(path.join(s.dir, 'index.m3u8')));
   } catch (e) {
     res.status(504).json({ error: String(e.message || e) });
+  }
+});
+
+app.get('/hls/:id/sub/:subIdx.vtt', async (req, res) => {
+  const s = sessions.get(req.params.id);
+  if (!s) return res.status(404).end();
+  touch(s);
+  const subIdx = Math.max(0, Number.parseInt(req.params.subIdx, 10) || 0);
+  if (s.subsCache?.has(subIdx)) {
+    res.type('text/vtt');
+    return res.send(s.subsCache.get(subIdx));
+  }
+  const rawUrl = `http://127.0.0.1:${PORT}/torrent-raw/${encodeURIComponent(s.id)}/${encodeURIComponent(String(s.fileIdx ?? 0))}`;
+  try {
+    const vtt = await new Promise((resolve, reject) => {
+      const p = spawn('ffmpeg', [
+        '-hide_banner', '-loglevel', 'error',
+        '-i', rawUrl,
+        '-map', `0:s:${subIdx}`,
+        '-f', 'webvtt', 'pipe:1',
+      ]);
+      let out = '', err = '';
+      p.stdout.on('data', (d) => (out += d));
+      p.stderr.on('data', (d) => (err += d));
+      p.on('close', (c) => (c === 0 && out ? resolve(out) : reject(new Error(err || 'no subtitle'))));
+      setTimeout(() => { try { p.kill('SIGKILL'); } catch {} reject(new Error('sub timeout')); }, 20_000);
+    });
+    s.subsCache?.set(subIdx, vtt);
+    res.type('text/vtt');
+    res.send(vtt);
+  } catch {
+    res.status(404).end();
   }
 });
 
