@@ -204,8 +204,8 @@ export function News() {
       }
       const q = searchQuery.toLowerCase().trim();
       const matchesSearch = !q ||
-        a.title.toLowerCase().includes(q) ||
-        a.excerpt.toLowerCase().includes(q) ||
+        (a.title || '').toLowerCase().includes(q) ||
+        (a.excerpt || '').toLowerCase().includes(q) ||
         (a.tags && a.tags.some((t: string) => t.toLowerCase().includes(q))) ||
         (a.relatedAnimeSlugs && a.relatedAnimeSlugs.some((s: string) => s.toLowerCase().includes(q)));
       return matchesSearch;

@@ -64,6 +64,12 @@ const PROVIDER_METAS: Record<string, { name: string; color: string; badge: strin
     badge: 'Ultra Direct MP4',
     description: 'High-speed direct Voidboost CDN 1080p Ultra MP4 download.',
   },
+  pikpak: {
+    name: 'PikPak',
+    color: '#06b6d4',
+    badge: 'Direct Range MKV / TS',
+    description: 'Anonymous PikPak share direct byte-range download (Original MKV for desktop/VLC, 720P TS for mobile).',
+  },
   hindiflix: {
     name: 'HindiFlix',
     color: '#f97316',
@@ -81,6 +87,12 @@ const PROVIDER_METAS: Record<string, { name: string; color: string; badge: strin
     color: '#06b6d4',
     badge: 'Multi-Audio (Mega / Direct)',
     description: 'High-speed Mega and direct MP4 downloads in 1080p, 720p, and 480p with Indian regional multi-audio.',
+  },
+  mikan: {
+    name: 'Mikan / Nyaa',
+    color: '#eab308',
+    badge: 'Torrent & Magnet RSS',
+    description: 'Live Mikanani.me & Nyaa.si episode releases (.torrent, Magnet, and HLS Bridge).',
   },
 };
 
@@ -123,6 +135,7 @@ export function DownloadModal({
     'hindiflix',
     'animehindidub',
     'animesalt',
+    'mikan',
   ]);
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedCommand, setCopiedCommand] = useState(false);
@@ -163,6 +176,49 @@ export function DownloadModal({
     setLoading(true);
     setProviderError(null);
 
+    if (selectedProvider === 'mikan') {
+      const qs = new URLSearchParams({
+        title: anime.title,
+        ep: String(episode.n),
+      });
+      const nativeTitle = (anime as any).titleNative || (anime as any).nativeTitle || '';
+      if (nativeTitle) qs.set('nativeTitle', nativeTitle);
+
+      fetch(`/api/torrents?${qs.toString()}`)
+        .then((r) => r.json())
+        .then((res: any) => {
+          if (!live) return;
+          const releases = res?.data?.releases || res?.releases || [];
+          const items: DownloadItem[] = releases.map((rel: any) => ({
+            name: rel.title,
+            label: rel.source === 'mikan' ? 'Mikan' : 'Nyaa',
+            quality: rel.quality || '1080p',
+            url: rel.torrentUrl || rel.magnet,
+            proxiedUrl: rel.magnet,
+            provider: 'mikan',
+            audio: selectedAudio,
+            type: 'portal',
+            format: rel.isHevc ? 'HEVC' : 'H.264',
+            fileSize: rel.size || undefined,
+          }));
+          setDownloads(items);
+          setStreamUrl(items[0]?.proxiedUrl || null);
+          setCommand(null);
+          setProviderError(items.length === 0 ? `No Mikan/Nyaa releases found for "${anime.title}" Ep ${episode.n}.` : null);
+        })
+        .catch(() => {
+          if (!live) return;
+          setDownloads([]);
+          setProviderError(`Failed to fetch Mikan/Nyaa releases for "${anime.title}" Ep ${episode.n}.`);
+        })
+        .finally(() => {
+          if (live) setLoading(false);
+        });
+      return () => {
+        live = false;
+      };
+    }
+
     getDownloads({
       id: anime.id,
       provider: selectedProvider,
@@ -197,7 +253,7 @@ export function DownloadModal({
           setStreamUrl(data.data.streamUrl || (items[0]?.url ?? null));
           setCommand(data.data.command || null);
           if (Array.isArray(data.data.availableProviders) && data.data.availableProviders.length > 0) {
-            const merged = Array.from(new Set([...data.data.availableProviders, 'hindiflix', 'animehindidub', 'animesalt']));
+            const merged = Array.from(new Set([...data.data.availableProviders, 'hindiflix', 'animehindidub', 'animesalt', 'mikan']));
             setAvailableProviders(merged);
           }
           if (items.length === 0 || data.data.available === false) {

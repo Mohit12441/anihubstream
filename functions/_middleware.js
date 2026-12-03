@@ -1,6 +1,15 @@
 import { onRequestGet as sitemapHandler } from './sitemap.xml.js';
 import { onRequestGet as feedHandler } from './feed.xml.js';
 
+export function applySecurityHeaders(headers, path = '') {
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  if (!path.startsWith('/embed')) {
+    headers.set('X-Frame-Options', 'SAMEORIGIN');
+  }
+  return headers;
+}
+
 export async function onRequest(context) {
   const { request, next, env } = context;
   const url = new URL(request.url);
@@ -215,6 +224,7 @@ export async function onRequest(context) {
       const apiRes = await next();
       const apiHeaders = new Headers(apiRes.headers);
       apiHeaders.set('X-Robots-Tag', 'noindex, nofollow');
+      applySecurityHeaders(apiHeaders, path);
       return new Response(apiRes.body, {
         status: apiRes.status,
         statusText: apiRes.statusText,

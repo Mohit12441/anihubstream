@@ -19,6 +19,7 @@ import { searchRezka, hdrezkaMeta } from '../_lib/hdrezka.js';
 import { resolveHindiFlixStream } from '../_lib/hindiflix.js';
 import { resolveAnimeHindiDubDownloads } from './_animehindidub.js';
 import { resolveAnimeSaltDownloads } from './_animesalt.js';
+import { resolvePikPakShare } from './_pikpak.js';
 
 const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
 const CACHE_TTL_MS = 20 * 60 * 1000; // 20 minutes
@@ -562,6 +563,39 @@ export const onRequestGet = async ({ request, env }) => {
       }
       downloadPage = `https://aniwatch.one/watch/${match?.aniwatch_slug || cleanSlug}/episode/${ep}`;
 
+    } else if (provider === 'pikpak') {
+      const pikpakInput = (url.searchParams.get('pikpak') || url.searchParams.get('share') || '').trim();
+      if (pikpakInput) {
+        const pkRes = await resolvePikPakShare(pikpakInput).catch(() => null);
+        if (pkRes?.variants?.length) {
+          const primary = pkRes.primary || pkRes.variants[0];
+          masterUrlToPipe = primary.url;
+          pipeReferer = pkRes.referer;
+          streamUrl = `${url.origin}/api/proxy?url=${encodeURIComponent(primary.url)}&referer=${encodeURIComponent(pkRes.referer)}&p=pikpak`;
+          downloadPage = `https://mypikpak.com/s/${encodeURIComponent(pkRes.shareId)}`;
+          downloads = pkRes.variants.map((v) => {
+            const proxied = `${url.origin}/api/proxy?url=${encodeURIComponent(v.url)}&referer=${encodeURIComponent(pkRes.referer)}&p=pikpak`;
+            const extLabel = v.container.includes('mpegts') ? 'TS' : 'MKV';
+            return {
+              name: `PikPak · ${v.mediaName} (${v.height ? `${v.height}p ` : ''}${extLabel})`,
+              label: v.mediaName,
+              quality: v.height ? `${v.height}p` : v.mediaName,
+              url: v.url,
+              proxiedUrl: proxied,
+              pipeUrl: proxied,
+              provider: 'pikpak',
+              audio,
+              type: 'direct',
+              format: extLabel,
+              referer: pkRes.referer,
+              browserPlayable: v.browserPlayable,
+              videoCodec: v.videoCodec,
+              container: v.container,
+            };
+          });
+        }
+      }
+
     } else if (provider === 'anikoto') {
       if (malId) {
         downloads = await extractAnikotoDownloads(malId, ep, audio);
@@ -947,7 +981,7 @@ export const onRequestGet = async ({ request, env }) => {
     return runDownload();
   }
   return withEdgeCache(request, env, 300, runDownload, {
-    allowedParams: ['id', 'title', 'ep', 'season', 'audio', 'provider', 'quality'],
+    allowedParams: ['id', 'title', 'ep', 'season', 'audio', 'provider', 'quality', 'pikpak', 'share'],
   });
 };
 

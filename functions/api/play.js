@@ -6,6 +6,7 @@ import { resolveHiAnimeV2Direct } from './hianime/_hianime_v2.js';
 import { resolveAniPmBetaDirect } from './_anipm.js';
 import { resolveAniWatchDirect } from './_aniwatch.js';
 import { resolveAnimeSaltDirect } from './_animesalt.js';
+import { resolvePikPakShare } from './_pikpak.js';
 import { rezkaFetch, parseStreams, hdrezkaMeta, searchRezka } from '../_lib/hdrezka.js';
 
 const BRIDGE_TIMEOUT_MS = 2_000;
@@ -876,6 +877,61 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
     };
 
     const defaultServers = buildDefaultServers(resolveUrl, { resolvedAnilistId, animeRow, resolvedTitle, hasRezkaBridge });
+
+    // FAST ROUTE FOR PIKPAK: Anonymous share resolver -> proxied byte-range progressive stream
+    let pikpakInput = (url.searchParams.get('pikpak') || url.searchParams.get('share') || '').trim();
+    if (!pikpakInput && requested === 'pikpak' && env.STREAM_KV && id) {
+      try {
+        pikpakInput = (await env.STREAM_KV.get(`pikpak:ep:${id}:${ep}`, 'text')) || '';
+      } catch {}
+    }
+    if (requested === 'pikpak' && pikpakInput) {
+      const pkCacheKey = `pikpak:share:${pikpakInput}`;
+      let pkRes = null;
+      if (env.STREAM_KV) {
+        try {
+          pkRes = await env.STREAM_KV.get(pkCacheKey, 'json');
+        } catch {}
+      }
+      if (!pkRes) {
+        pkRes = await resolvePikPakShare(pikpakInput).catch(() => null);
+        if (pkRes && env.STREAM_KV) {
+          env.STREAM_KV.put(pkCacheKey, JSON.stringify(pkRes), { expirationTtl: 12 * 3600 }).catch(() => {});
+        }
+      }
+      if (pkRes?.primary?.url) {
+        const primary = pkRes.primary;
+        const proxiedUrl = `${url.origin}/api/proxy?url=${encodeURIComponent(primary.url)}&referer=${encodeURIComponent(pkRes.referer)}&p=pikpak`;
+        const aniskipData = await resolveSkipTimes(env.ANIHUB, resolvedMalId, ep, durationSeconds || primary.duration, rawEpisodeMarkers, id).catch(() => null);
+        const primaryServer = {
+          id: 'pikpak:original',
+          name: `PikPak · ${primary.mediaName}${primary.height ? ` (${primary.height}p)` : ''}`,
+          provider: 'pikpak',
+          status: 'ready',
+          streamUrl: proxiedUrl,
+          directUrl: primary.url,
+          referer: pkRes.referer,
+          type: primary.browserPlayable ? 'progressive' : 'external-only',
+          quality: primary.height ? `${primary.height}p` : '1080p',
+          audio,
+          browserPlayable: primary.browserPlayable,
+          videoCodec: primary.videoCodec,
+          audioCodec: primary.audioCodec,
+          container: primary.container,
+          variants: pkRes.variants,
+        };
+        return ok({
+          anime: { id, title: resolvedTitle, malId: resolvedMalId || null, anilistId: resolvedAnilistId || null },
+          episode: ep,
+          audio,
+          provider: 'pikpak',
+          currentServer: primaryServer,
+          servers: [primaryServer, ...defaultServers],
+          availableProviders: getAvailableProvidersList(),
+          skipTimes: aniskipData,
+        }, { cache: 'public, max-age=180, s-maxage=300' });
+      }
+    }
 
     // FAST ROUTE FOR ANIPM: Never call stream bridge, resolve directly in Edge Worker!
     if (requested === 'anipm' || serverParam?.toLowerCase() === 'beta' || serverParam?.toLowerCase() === 'beta-dub') {

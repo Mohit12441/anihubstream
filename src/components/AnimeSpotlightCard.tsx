@@ -149,9 +149,11 @@ export function AnimeSpotlightCard({ anime, variant = 'inline-banner', subtitle,
           </p>
 
           <div className="anime-spotlight-banner__actions">
-            <Link to={`/watch/${encodeURIComponent(anime.slug)}/1`} className="btn btn--sm btn--primary" style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontWeight: 700 }} title={`Watch ${anime.title} Episode 1`}>
-              <Play size={13} fill="currentColor" /> Watch Ep 1
-            </Link>
+            {!/upcoming|unreleased|not yet/i.test(String(anime.status || '')) ? (
+              <Link to={`/watch/${encodeURIComponent(anime.slug)}/1`} className="btn btn--sm btn--primary" style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontWeight: 700 }} title={`Watch ${anime.title} Episode 1`}>
+                <Play size={13} fill="currentColor" /> Watch Ep 1
+              </Link>
+            ) : null}
             <Link to={anime.streamUrl} className="btn btn--sm btn--ghost" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 600 }} title={`View ${anime.title} details & all episodes`}>
               Overview &amp; Episodes
             </Link>

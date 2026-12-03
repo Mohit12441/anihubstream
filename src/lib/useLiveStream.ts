@@ -376,9 +376,11 @@ export function useLiveStream(o: Options) {
         : (info.type === 'native-extract' && !forceEmbed)
           ? true
           : (info.kind === 'hls' || info.type === 'hls' || finalUrl.includes('.m3u8') || finalUrl.includes('.m3u') || finalUrl.includes('/api/aw/proxy?u='));
-      const isFinalProgressive = !isFinalHls && (
+      const isFinalProgressive = !isFinalHls && info.type !== 'external-only' && (
         info.kind === 'progressive' ||
+        info.type === 'progressive' ||
         info.container === 'matroska' ||
+        Boolean(info.container?.includes('matroska')) ||
         info.container === 'mp4' ||
         finalUrl.includes('.mp4') ||
         finalUrl.includes('.mkv')
@@ -414,6 +416,37 @@ export function useLiveStream(o: Options) {
         const streamer = new P2PTorrentStreamer(o.animeId, o.episode, '1080p');
         await streamer.attach(v, isProgressive ? url : undefined);
         return;
+      }
+
+      if (info.provider === 'pikpak') {
+        const { isHlsBridgeConfigured, planFromUrl } = await import('./playback');
+        if (cancelled) return;
+        if (isHlsBridgeConfigured()) {
+          const { attachSource } = await import('./attachSource');
+          if (cancelled) return;
+          const rawUrl = (info as any).directUrl || sourceUrl || url;
+          const referer = (info as any).referer || 'https://mypikpak.com/';
+          let retried = false;
+          let detach = () => {};
+
+          const mountPlan = async (forceTranscode: boolean) => {
+            const plan = await planFromUrl(rawUrl, referer, forceTranscode);
+            if (cancelled) return;
+            detach();
+            detach = attachSource(v, plan, () => {
+              if (retried || plan.type === 'hls') {
+                setStatus('error');
+                return;
+              }
+              retried = true;
+              setStatus('resolving');
+              mountPlan(true).catch(() => setStatus('error'));
+            });
+          };
+
+          await mountPlan(info.type === 'external-only');
+          return;
+        }
       }
 
       if (isProgressive && !(info.type === 'native-extract' && !forceEmbed)) {
