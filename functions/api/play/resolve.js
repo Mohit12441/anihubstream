@@ -20,11 +20,9 @@ const REZKA_TID_CACHE = new Map();
  * GET /api/play/resolve?anime_id=<id>&ep=<ep>&audio=<audio>&provider=<prov>&server=<server>
  */
 export const onRequestGet = async ({ request, env, waitUntil }) => {
-  return withEdgeCache(
-    request,
-    env,
-    1200,
-    async () => {
+  const reqUrl = new URL(request.url);
+  const bypassEdgeCache = reqUrl.searchParams.get('provider') === 'mikan';
+  const runResolve = async () => {
       try {
         const url = new URL(request.url);
         const animeIdParam = url.searchParams.get('anime_id') || url.searchParams.get('id') || '';
@@ -932,7 +930,12 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
         }
         return errorResponse(err);
       }
-    },
-    { allowedParams: ['anime_id', 'id', 'title', 'malid', 'ep', 'season', 'provider', 'server', 'audio'], waitUntil }
-  );
+  };
+  if (bypassEdgeCache) {
+    return runResolve();
+  }
+  return withEdgeCache(request, env, 1200, runResolve, {
+    allowedParams: ['anime_id', 'id', 'title', 'malid', 'ep', 'season', 'provider', 'server', 'audio'],
+    waitUntil,
+  });
 };
