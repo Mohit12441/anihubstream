@@ -85,6 +85,9 @@ const ALLOWED_STREAMING_DOMAINS = [
   'as-cdn27.top',
   'as-cdn31.top',
   'mypikpak.com',
+  'repackager.wixmp.com',
+  'allanime.day',
+  'api.allanime.day',
   'example.com', // for test mock fixtures
 ];
 
@@ -128,7 +131,7 @@ export function isHostAllowed(hostname, targetUrl = '', customReferer = '', prov
   // 3. Verified stream CDN pattern:
   // Upstream extractors (like Megaplay, AniKoto, HiAnime) dynamically rotate domain names for CDN video chunks.
   // Any public non-private domain requested with a trusted streaming Referer and anime media asset path/extension is authorized.
-  const trustedReferers = ['megaplay.buzz', 'megavid.buzz', 'megavid.se', 'anikoto.cz', 'abyssplayer.com', 'aniwatchtv.to', 'aniwatch.co.at', 'hianime.to', 'hianimex.com.in', 'zokoanime.video', 'dramahot.top', 'animehot.cc', 'beta.cno.to', 'cno.to', 'ani.pm', 'settlar.io', 'vidnest.fun', 'rezka.ag', 'player.nekomux.com', 'animesalttv.to', 'ravok.buzz', 'mypikpak.com'];
+  const trustedReferers = ['megaplay.buzz', 'megavid.buzz', 'megavid.se', 'anikoto.cz', 'abyssplayer.com', 'aniwatchtv.to', 'aniwatch.co.at', 'hianime.to', 'hianimex.com.in', 'zokoanime.video', 'dramahot.top', 'animehot.cc', 'beta.cno.to', 'cno.to', 'ani.pm', 'settlar.io', 'vidnest.fun', 'rezka.ag', 'player.nekomux.com', 'animesalttv.to', 'ravok.buzz', 'mypikpak.com', 'allanime.day'];
   let refererHost = '';
   if (customReferer) {
     try {
@@ -352,7 +355,14 @@ export const onRequest = async (context) => {
     }
 
     // 1. Strict Domain & SSRF Guard
-    if (!isHostAllowed(parsedTarget.hostname, targetUrl, customReferer, provParam)) {
+    let aniwatchHost = '';
+    if (env?.ANIWATCH_API) {
+      try {
+        aniwatchHost = new URL(env.ANIWATCH_API).hostname.toLowerCase();
+      } catch {}
+    }
+    const isAniwatchHost = Boolean(aniwatchHost && parsedTarget.hostname.toLowerCase() === aniwatchHost);
+    if (!isAniwatchHost && !isHostAllowed(parsedTarget.hostname, targetUrl, customReferer, provParam)) {
       console.warn(`[PROXY 403] Host not allowed: "${parsedTarget.hostname}" | Target URL: ${targetUrl}`);
       throw new HttpError(403, 'forbidden', `Destination domain "${parsedTarget.hostname}" is not authorized`);
     }

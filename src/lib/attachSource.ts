@@ -7,8 +7,13 @@ export function attachSource(
   onFatal: () => void,
 ): () => void {
   const nativeHls = video.canPlayType('application/vnd.apple.mpegurl') !== '';
+  const isDirectMode = plan.mode === 'direct-hls';
+  const isPlaylistUrl =
+    plan.type === 'hls' ||
+    plan.src.includes('.m3u8') ||
+    plan.src.includes('rewrite=1');
 
-  if (plan.type === 'progressive' || (plan.type === 'hls' && nativeHls)) {
+  if (plan.type === 'progressive' || (isDirectMode && !isPlaylistUrl) || (isPlaylistUrl && nativeHls)) {
     video.src = plan.src;
     video.load();
     return () => {
@@ -26,6 +31,7 @@ export function attachSource(
     };
   }
 
+  let retried = false;
   const hls = new Hls({
     maxBufferLength: 30,
     maxMaxBufferLength: 90,
@@ -33,8 +39,21 @@ export function attachSource(
   });
   hls.loadSource(plan.src);
   hls.attachMedia(video);
-  hls.on(Hls.Events.ERROR, (_e, d) => {
-    if (d.fatal) onFatal();
+  hls.on(Hls.Events.ERROR, (_e, data) => {
+    if (!data.fatal) return;
+    if (
+      isDirectMode &&
+      data.type === Hls.ErrorTypes.NETWORK_ERROR &&
+      !retried
+    ) {
+      retried = true;
+      const rewriteSrc =
+        plan.rewriteUrl ||
+        (plan.src.includes('?') ? `${plan.src}&rewrite=1` : `${plan.src}?rewrite=1`);
+      hls.loadSource(rewriteSrc);
+      return;
+    }
+    onFatal();
   });
   return () => {
     hls.destroy();

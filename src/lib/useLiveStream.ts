@@ -418,6 +418,36 @@ export function useLiveStream(o: Options) {
         return;
       }
 
+      if ((info as any).mode === 'direct-hls' || info.provider === 'direct' || (info as any).tier === 0) {
+        const { attachSource } = await import('./attachSource');
+        if (cancelled) return;
+        let tier = 0;
+        let detach = () => {};
+
+        const playTier = (nextTier: number) => {
+          tier = nextTier;
+          if (tier >= 3) {
+            setStatus('error');
+            return;
+          }
+          if (tier === 0) {
+            const directPlan = {
+              mode: 'direct-hls' as const,
+              src: sourceUrl || url,
+              referer: (info as any).referer ?? null,
+              rewriteUrl: `/api/direct?anime_id=${encodeURIComponent(o.animeId)}&ep=${encodeURIComponent(String(o.episode))}&audio=${encodeURIComponent(o.audio || 'sub')}&rewrite=1`,
+            };
+            detach();
+            detach = attachSource(v, directPlan, () => playTier(tier + 1));
+            return;
+          }
+          setStatus('error');
+        };
+
+        playTier(0);
+        return;
+      }
+
       if (info.provider === 'pikpak') {
         const { isHlsBridgeConfigured, planFromUrl } = await import('./playback');
         if (cancelled) return;
