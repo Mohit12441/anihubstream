@@ -564,6 +564,7 @@ export function Watch() {
     let cancelled = false;
 
     const targetAnilist = (anime as any).sourceIds?.anilist || (anime as any).anilistId || (/^\d+$/.test(anime.id) ? anime.id : undefined);
+    const pikpakParam = params.get('pikpak') || undefined;
 
     getPlay({
       id: anime.id,
@@ -574,6 +575,7 @@ export function Watch() {
       malId: anime.malId || undefined,
       anilist: targetAnilist,
       from: isFromSchedule ? 'schedule' : undefined,
+      pikpak: pikpakParam,
     })
       .then((data) => {
         if (cancelled) return;

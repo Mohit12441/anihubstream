@@ -178,6 +178,10 @@ const ALL_PROVIDER_IDS = [
   'hdrezka',
   'hindiflix',
   'animesalt',
+  'pikpak',
+  'direct',
+  'mikan',
+  'torrent',
 ];
 
 export function providerFromId(serverId: string): string {
@@ -218,6 +222,7 @@ export function serverIdFromProvider(provider?: string, audio?: string): string 
   if (norm === 'hdrezka') return isDub ? 'hdrezka:studioband-dub' : 'hdrezka:1080p';
   if (norm === 'hindiflix') return 'hindiflix:hindi-dub';
   if (norm === 'animesalt') return 'animesalt:nekomux';
+  if (norm === 'pikpak') return 'pikpak:original';
   return isDub ? `${norm}:HD-1-dub` : `${norm}:HD-1`;
 }
 

@@ -50,9 +50,14 @@ export interface PlayServer {
   status: 'ready' | 'loading' | 'error' | 'unavailable';
   unavailableReason?: string;
   streamUrl: string;
-  type: 'hls' | 'mp4' | 'embed' | 'native-extract';
+  type: 'hls' | 'mp4' | 'embed' | 'native-extract' | 'progressive' | 'mpegts';
   quality?: string;
   audio?: string;
+  container?: string;
+  directUrl?: string;
+  referer?: string | null;
+  mode?: string;
+  tier?: number;
   hardcodedSubs?: boolean;
   resolvedTitle?: string;
   audioTracks?: AudioTrack[];
@@ -66,7 +71,7 @@ export interface PlayServer {
 
 export interface PlayerInput {
   src: string;
-  type: 'hls' | 'mp4' | 'embed' | 'native-extract';
+  type: 'hls' | 'mp4' | 'embed' | 'native-extract' | 'progressive' | 'mpegts';
   title?: string;
   episodeNumber?: number;
   startTime: number;

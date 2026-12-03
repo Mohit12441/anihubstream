@@ -31,6 +31,10 @@ export interface BridgeSource {
   kind?: 'hls' | 'progressive' | 'embed';
   type?: string;
   container?: string;
+  directUrl?: string;
+  referer?: string | null;
+  mode?: string;
+  tier?: number;
   title: string;
   episode: { number: number; title: string };
   quality: number | string;

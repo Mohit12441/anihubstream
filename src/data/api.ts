@@ -145,6 +145,7 @@ export interface PlayQuery {
   server?: string;
   anilist?: number | string;
   from?: string;
+  pikpak?: string;
 }
 
 export interface PlayResponse {

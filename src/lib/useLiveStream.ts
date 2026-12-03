@@ -203,7 +203,7 @@ export function useLiveStream(o: Options) {
           }
         }
 
-        if (o.provider !== 'anipm' && o.provider !== 'aniwatch' && o.provider !== 'hdrezka' && o.provider !== 'hindiflix' && o.provider !== 'animesalt') {
+        if (o.provider !== 'anipm' && o.provider !== 'aniwatch' && o.provider !== 'hdrezka' && o.provider !== 'hindiflix' && o.provider !== 'animesalt' && o.provider !== 'pikpak') {
           const up = await bridgeHealth(fresh);
           if (cancel) return;
           if (!up) {
@@ -213,6 +213,43 @@ export function useLiveStream(o: Options) {
         }
         autoTries.current = 0;
         errorTries.current = 0;
+        if (o.provider === 'pikpak' && typeof window !== 'undefined') {
+          const shareUrl = new URLSearchParams(window.location.search).get('pikpak');
+          if (shareUrl) {
+            try {
+              const lr = await fetch(`/api/pikpak/link?share=${encodeURIComponent(shareUrl)}`);
+              if (cancel) return;
+              if (lr.ok) {
+                const ld = (await lr.json()) as any;
+                const variants = Array.isArray(ld?.variants) ? ld.variants : [];
+                const pick =
+                  variants.find((v: any) => v.mode === 'native') ||
+                  variants.find((v: any) => v.mode === 'mpegts') ||
+                  variants[0];
+                if (pick?.proxied) {
+                  setInfo({
+                    session: 'pikpak:original',
+                    provider: 'pikpak',
+                    kind: pick.mode === 'native' ? 'progressive' : 'hls',
+                    type: pick.mode === 'native' ? 'progressive' : pick.mode,
+                    container: pick.container,
+                    mode: pick.mode,
+                    title: ld.title || o.animeId,
+                    episode: { number: o.episode, title: `Episode ${o.episode}` },
+                    quality: pick.height ? `${pick.height}p` : '1080p',
+                    variants: variants.map((v: any) => v.kind),
+                    audio: o.audio || 'sub',
+                    skip: null,
+                    proof: { container: pick.container || 'mkv', checkedBytes: 1024 },
+                    master: pick.proxied,
+                    subtitles: [],
+                  });
+                  return;
+                }
+              }
+            } catch {}
+          }
+        }
         let res = await bridgeResolve(o.animeId, o.episode, o.audio, o.provider ?? 'auto', o.server);
         if (cancel) return;
         if (isResolveFailure(res)) {
