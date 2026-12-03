@@ -453,12 +453,40 @@ export const onRequest = async (context) => {
       upstreamHeaders.Range = rangeHeader;
     }
 
-    const upstreamRes = await fetch(targetUrl, {
+    const cacheKeyUrl = new URL(reqUrl.toString());
+    const cacheReq = new Request(cacheKeyUrl.toString(), { method: 'GET' });
+    if (isPlaylist && request.method === 'GET' && !reqUrl.searchParams.has('nocache')) {
+      try {
+        const cache = caches.default;
+        const cachedPlaylist = await cache.match(cacheReq);
+        if (cachedPlaylist) {
+          const hitHeaders = new Headers(cachedPlaylist.headers);
+          hitHeaders.set('X-Edge-Cache', 'HIT');
+          hitHeaders.set('Access-Control-Allow-Origin', '*');
+          return new Response(cachedPlaylist.body, {
+            status: cachedPlaylist.status,
+            headers: hitHeaders,
+          });
+        }
+      } catch {}
+    }
+
+    let upstreamRes = await fetch(targetUrl, {
       method: request.method,
       headers: upstreamHeaders,
       redirect: 'follow',
       signal: AbortSignal.timeout(PROXY_TIMEOUT_MS),
     });
+
+    if (upstreamRes.status === 429 && request.method === 'GET') {
+      await new Promise((r) => setTimeout(r, 900));
+      upstreamRes = await fetch(targetUrl, {
+        method: request.method,
+        headers: upstreamHeaders,
+        redirect: 'follow',
+        signal: AbortSignal.timeout(PROXY_TIMEOUT_MS),
+      });
+    }
 
     if (!upstreamRes.ok) {
       console.warn(`[PROXY UPSTREAM ${upstreamRes.status}] URL: ${targetUrl} | Referer: ${referer}`);
@@ -487,8 +515,17 @@ export const onRequest = async (context) => {
 
     // 3. Manifest Handling: rewrite relative & absolute segment URIs without stripping ad cues (or raw pass-through)
     if (isUpstreamPlaylist) {
+      if (!upstreamRes.ok) {
+        responseHeaders.set('Content-Type', upstreamRes.headers.get('content-type') || 'text/plain; charset=utf-8');
+        responseHeaders.set('Cache-Control', 'no-store');
+        return new Response(request.method === 'HEAD' ? null : await upstreamRes.text(), {
+          status: upstreamRes.status,
+          headers: responseHeaders,
+        });
+      }
+
       responseHeaders.set('Content-Type', 'application/vnd.apple.mpegurl; charset=utf-8');
-      responseHeaders.set('Cache-Control', 'public, max-age=60, s-maxage=180, stale-while-revalidate=60');
+      responseHeaders.set('Cache-Control', 'public, max-age=180, s-maxage=600, stale-while-revalidate=60');
 
       if (request.method === 'HEAD') {
         return new Response(null, { status: upstreamRes.status, headers: responseHeaders });
@@ -507,10 +544,18 @@ export const onRequest = async (context) => {
       const provider = provParam || (targetUrl.includes('cno.to') ? 'beta' : (targetUrl.includes('settlar.io') ? 'settlar' : ''));
       const rewritten = rewriteM3u8(text, targetUrl, referer, proxyBase, { filterAds, provider });
 
-      return new Response(rewritten, {
+      const playlistRes = new Response(rewritten, {
         status: upstreamRes.status,
         headers: responseHeaders,
       });
+
+      if (request.method === 'GET' && waitUntil) {
+        try {
+          waitUntil(caches.default.put(cacheReq, playlistRes.clone()));
+        } catch {}
+      }
+
+      return playlistRes;
     }
 
     // 4. Subtitle Handling

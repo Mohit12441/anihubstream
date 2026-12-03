@@ -128,6 +128,21 @@ export function sniffContainerFormat(buffer: ArrayBuffer): 'mp2t' | 'mp4' | 'unk
   return 'unknown';
 }
 
+async function fetchWithBackoff(url: string, signal?: AbortSignal, maxRetries = 3): Promise<Response> {
+  let lastRes: Response | null = null;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const res = await fetch(url, { signal });
+    if (res.ok) return res;
+    lastRes = res;
+    if (res.status !== 429 && res.status < 500) return res;
+    if (attempt < maxRetries) {
+      const waitMs = 900 * (attempt + 1);
+      await new Promise((r) => setTimeout(r, waitMs));
+    }
+  }
+  return lastRes!;
+}
+
 /**
  * Downloads and assembles an HLS stream into a downloadable video file.
  */
@@ -153,7 +168,7 @@ export async function downloadHlsStream({
   const proxiedMasterUrl = resolveProxyUrl(streamUrl, referer);
 
   // 1. Fetch master playlist or direct media
-  const masterRes = await fetch(proxiedMasterUrl, { signal });
+  const masterRes = await fetchWithBackoff(proxiedMasterUrl, signal, 3);
   if (!masterRes.ok) {
     throw new Error(`Failed to load stream master playlist (${masterRes.status})`);
   }
@@ -193,7 +208,7 @@ export async function downloadHlsStream({
     if (chosen) {
       targetPlaylistUrl = chosen.url;
       const proxiedRendition = resolveProxyUrl(chosen.url, referer);
-      const renditionRes = await fetch(proxiedRendition, { signal });
+      const renditionRes = await fetchWithBackoff(proxiedRendition, signal, 3);
       if (!renditionRes.ok) {
         throw new Error(`Failed to load quality rendition playlist (${renditionRes.status})`);
       }

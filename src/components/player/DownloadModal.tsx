@@ -383,13 +383,13 @@ export function DownloadModal({
             types: [{ description: 'MPEG-TS Video', accept: { 'video/mp2t': ['.ts'] } }],
           });
           const writable = await handle.createWritable();
-          void handleDownloadStream(item, writable, 16);
+          void handleDownloadStream(item, writable, selectedProvider === 'kaa' ? 6 : 16);
           return;
         } catch (err) {
           if ((err as Error)?.name === 'AbortError') return;
         }
       }
-      void handleDownloadStream(item, null, 16);
+      void handleDownloadStream(item, null, selectedProvider === 'kaa' ? 6 : 16);
       return;
     }
 
