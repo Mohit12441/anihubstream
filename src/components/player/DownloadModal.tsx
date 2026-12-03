@@ -4,6 +4,7 @@ import type { Anime, Episode } from '../../data/model';
 import type { BridgeSource } from '../../lib/streamBridge';
 import { downloadHlsStream, type DownloadProgress } from '../../lib/hlsDownloader';
 import { getDownloads } from '../../data/api';
+import { planFromMagnet, magnetHlsUrl, isHlsBridgeConfigured } from '../../lib/playback';
 
 interface Props {
   isOpen: boolean;
@@ -623,7 +624,50 @@ export function DownloadModal({
                     </div>
 
                     <div className="dl-modal__item-action">
-                      {item.type === 'portal' ? (
+                      {item.provider === 'mikan' ? (
+                        <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
+                          {item.url && (
+                            <button
+                              type="button"
+                              className="btn btn--primary btn--sm"
+                              onClick={() => window.open(item.url, '_blank', 'noopener,noreferrer')}
+                            >
+                              <Download size={13} aria-hidden="true" />
+                              <span>.torrent</span>
+                            </button>
+                          )}
+                          {item.proxiedUrl && (
+                            <button
+                              type="button"
+                              className="btn btn--ghost btn--sm"
+                              onClick={() => handleCopy(item.proxiedUrl!)}
+                            >
+                              <Copy size={13} aria-hidden="true" />
+                              <span>Magnet</span>
+                            </button>
+                          )}
+                          {isHlsBridgeConfigured() && item.proxiedUrl && (
+                            <button
+                              type="button"
+                              className="btn btn--ghost btn--sm"
+                              onClick={async () => {
+                                try {
+                                  notify('Starting HLS Bridge stream…');
+                                  const res = await planFromMagnet(item.proxiedUrl!, item.url);
+                                  const hlsUrl = magnetHlsUrl(res.id, res.files[0]?.i ?? 0);
+                                  await navigator.clipboard?.writeText(hlsUrl).catch(() => {});
+                                  notify('HLS Bridge URL ready & copied!');
+                                } catch (e: any) {
+                                  notify(e?.message || 'HLS Bridge failed for this torrent');
+                                }
+                              }}
+                            >
+                              <Sparkles size={13} aria-hidden="true" />
+                              <span>HLS Bridge</span>
+                            </button>
+                          )}
+                        </div>
+                      ) : item.type === 'portal' ? (
                         <button
                           type="button"
                           className="btn btn--ghost btn--sm"

@@ -638,6 +638,19 @@ function buildDefaultServers(resolveUrl, { resolvedAnilistId, animeRow, resolved
 
   servers.push(
     makeServer({
+      id: 'mikan:hls',
+      name: 'Mikan / Nyaa · HLS Bridge (1080p)',
+      provider: 'mikan',
+      streamUrl: resolveUrl({ audio: 'sub', provider: 'mikan', server: 'hls' }),
+      type: 'hls',
+      quality: '1080p',
+      audio: 'sub',
+      status: 'ready',
+    })
+  );
+
+  servers.push(
+    makeServer({
       id: 'torrent:P2P-1',
       name: 'P2P Swarm · WebTorrent',
       provider: 'torrent',
@@ -837,6 +850,7 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
       { id: 'hdrezka', name: 'HDRezka', available: hasRezkaBridge, unavailableReason: hasRezkaBridge ? null : 'Proxy Required', ...(providerHealth.hdrezka || { status: hasRezkaBridge ? 'healthy' : 'offline', latencyMs: 85 }) },
       { id: 'hindiflix', name: 'HindiFlix', available: true, unavailableReason: null, status: 'healthy', latencyMs: 65, hasDub: true },
       { id: 'animesalt', name: 'AnimeSalt', available: true, unavailableReason: null, status: 'healthy', latencyMs: 55, hasDub: true },
+      { id: 'mikan', name: 'Mikan / Nyaa', available: true, unavailableReason: null, status: 'healthy', latencyMs: 120 },
       { id: 'torrent', name: 'P2P Swarm', available: true, ...(providerHealth.torrent || {}) },
     ];
 
