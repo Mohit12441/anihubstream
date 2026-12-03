@@ -14,8 +14,9 @@ name: AniHub Automatic Sync
 
 on:
   schedule:
-    # Runs every 4 hours on an off-peak minute (:17) to avoid GitHub Actions :00 cron drops/delays
-    - cron: '17 */4 * * *'
+    # Explicit off-peak UTC hour schedules (avoids GitHub Actions */N and :00 cron drops)
+    - cron: '11 2,10,18 * * *'
+    - cron: '43 6,14,22 * * *'
   repository_dispatch:
     types: [pulse, daily, daily-sync, providers, providers-sync, catalog-sync, all]
   workflow_dispatch:
@@ -93,10 +94,11 @@ jobs:
             MAX_ITEMS_PER_RUN=15 MODE=delta CLOUD_CREATES_ROWS=1 LEGACY_WRITER_ACTIVE=1 node cloud-sync/sync-anilist.mjs --pending-only || true
           fi
 
-          # 3. Synchronize Multi-Provider Mappings (AniKoto, HiAnime, AniWatch, HindiFlix, HDRezka)
+          # 3. Synchronize Multi-Provider Mappings (AniKoto, HiAnime, AniWatch, HindiFlix, HDRezka, KAA)
           if [ "$TARGET" != "pulse" ]; then
             echo "⚡ [STEP 3] Synchronizing Multi-Provider Mappings & Video Sources..."
             node cloud-sync/sync-providers.mjs || true
+            node tools/sync-kaa.mjs --remote || true
           fi
 
           # 4. Generate Newly Aired Episodes & Auto-Push to Bing Webmaster + IndexNow
