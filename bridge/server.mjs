@@ -182,6 +182,14 @@ app.post('/add', async (req, res) => {
 
     if (!files.length) { kill(s); return res.status(422).json({ error: 'no video file in torrent' }); }
 
+    if (req.body?.autoStart !== false) {
+      const topIdx = files[0].i;
+      const topFile = s.torrent.files[topIdx];
+      s.torrent.files.forEach((f) => { if (f !== topFile) f.deselect(); });
+      s.fileIdx = topIdx;
+      startHls(s);
+    }
+
     res.json({ id: s.id, name: s.torrent.name, files });
   } catch (e) {
     kill(s);
@@ -236,7 +244,7 @@ app.get('/hls/:id/index.m3u8', async (req, res) => {
       startHls(s);
     }
 
-    await waitForSegments(s, 2);
+    await waitForSegments(s, 1, 90_000);
     res.set('Cache-Control', 'no-store');
     res.type('application/vnd.apple.mpegurl');
     res.send(await fsp.readFile(path.join(s.dir, 'index.m3u8')));
