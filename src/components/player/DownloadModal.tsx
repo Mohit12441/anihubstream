@@ -88,6 +88,12 @@ const PROVIDER_METAS: Record<string, { name: string; color: string; badge: strin
     badge: 'Multi-Audio (Mega / Direct)',
     description: 'High-speed Mega and direct MP4 downloads in 1080p, 720p, and 480p with Indian regional multi-audio.',
   },
+  kaa: {
+    name: 'KAA',
+    color: '#f43f5e',
+    badge: '4K / 1080p HLS + Subs',
+    description: 'KickAssAnime high-bitrate HLS stream downloader (up to 4K/1080p) plus multi-language VTT subtitles.',
+  },
   mikan: {
     name: 'Mikan / Nyaa',
     color: '#eab308',
@@ -116,6 +122,7 @@ export function DownloadModal({
     if (clean.includes('hindiflix')) return 'hindiflix';
     if (clean.includes('animehindidub')) return 'animehindidub';
     if (clean.includes('animesalt')) return 'animesalt';
+    if (clean.includes('kaa')) return 'kaa';
     return 'anikoto';
   }, [activeProvider, currentStream]);
 
@@ -135,6 +142,7 @@ export function DownloadModal({
     'hindiflix',
     'animehindidub',
     'animesalt',
+    'kaa',
     'mikan',
   ]);
   const [copiedLink, setCopiedLink] = useState(false);

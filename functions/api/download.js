@@ -19,6 +19,7 @@ import { searchRezka, hdrezkaMeta } from '../_lib/hdrezka.js';
 import { resolveHindiFlixStream } from '../_lib/hindiflix.js';
 import { resolveAnimeHindiDubDownloads } from './_animehindidub.js';
 import { resolveAnimeSaltDownloads } from './_animesalt.js';
+import { resolveKaaEpisode } from './_kaa.js';
 import { resolvePikPakShare } from './_pikpak.js';
 
 const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
@@ -327,6 +328,7 @@ export const onRequestGet = async ({ request, env }) => {
       else if (rawId.startsWith('anipm:')) provider = 'anipm';
       else if (rawId.startsWith('hdrezka:')) provider = 'hdrezka';
       else if (rawId.startsWith('hindiflix:')) provider = 'hindiflix';
+      else if (rawId.startsWith('kaa:')) provider = 'kaa';
       else provider = 'anikoto';
     }
 
@@ -361,6 +363,7 @@ export const onRequestGet = async ({ request, env }) => {
       'hindiflix',
       'animehindidub',
       'animesalt',
+      'kaa',
     ]);
     let match = null;
 
@@ -823,6 +826,99 @@ export const onRequestGet = async ({ request, env }) => {
         downloadPage = `https://animesalttv.to/?s=${encodeURIComponent(animeTitle)}`;
       }
 
+    } else if (provider === 'kaa') {
+      try {
+        let kaaSlug = null;
+        if (env.ANIHUB && resolvedId) {
+          const kaaRow = await env.ANIHUB.prepare(
+            "SELECT provider_slug FROM anime_provider_mapping WHERE anime_id = ?1 AND provider_id = 'kaa' LIMIT 1",
+          ).bind(resolvedId).first().catch(() => null);
+          if (kaaRow?.provider_slug) kaaSlug = kaaRow.provider_slug;
+        }
+        const kaaRes = await resolveKaaEpisode({
+          slug: kaaSlug,
+          title: animeTitle,
+          nativeTitle: match?.native || '',
+          year: match?.year || null,
+          type: match?.kind || null,
+          ep,
+          audio: audio === 'dub' ? 'dub' : 'sub',
+          signal: request.signal,
+        });
+        if (kaaRes?.streamUrl) {
+          masterUrlToPipe = kaaRes.streamUrl;
+          pipeReferer = kaaRes.referer || 'https://krussdomi.com/';
+          streamUrl = `${url.origin}/api/proxy?url=${encodeURIComponent(kaaRes.streamUrl)}&referer=${encodeURIComponent(pipeReferer)}&p=kaa`;
+          downloadPage = `https://www.kaa.lt/anime/${kaaRes.resolvedSlug}`;
+
+          let addedVariants = false;
+          try {
+            const masterRes = await fetch(kaaRes.streamUrl, {
+              headers: { 'User-Agent': USER_AGENT, Referer: pipeReferer },
+              signal: AbortSignal.timeout(8000),
+            });
+            if (masterRes.ok) {
+              const masterText = await masterRes.text();
+              if (masterText.includes('#EXT-X-STREAM-INF')) {
+                const variants = parseMasterVariants(masterText, kaaRes.streamUrl);
+                for (const v of variants) {
+                  const qLabel = v.quality || '1080p';
+                  const proxiedVariant = `${url.origin}/api/proxy?url=${encodeURIComponent(v.url)}&referer=${encodeURIComponent(pipeReferer)}&p=kaa`;
+                  downloads.push({
+                    name: `KAA · ${kaaRes.serverName || 'VidStreaming'} ${qLabel} (${audio.toUpperCase()})`,
+                    label: qLabel,
+                    quality: qLabel,
+                    url: v.url,
+                    proxiedUrl: proxiedVariant,
+                    pipeUrl: `${url.origin}/api/download?mode=pipe&id=${encodeURIComponent(cleanSlug)}&ep=${ep}&provider=kaa&audio=${audio}&quality=${encodeURIComponent(qLabel)}`,
+                    provider: 'kaa',
+                    audio,
+                    type: 'stream-download',
+                    format: 'MP4 / TS',
+                    referer: pipeReferer,
+                  });
+                  addedVariants = true;
+                }
+              }
+            }
+          } catch {}
+
+          if (!addedVariants) {
+            downloads.push({
+              name: `KAA · ${kaaRes.serverName || 'VidStreaming'} (${audio.toUpperCase()})`,
+              label: kaaRes.quality || '1080p',
+              quality: kaaRes.quality || '1080p',
+              url: kaaRes.streamUrl,
+              proxiedUrl: streamUrl,
+              pipeUrl: `${url.origin}/api/download?mode=pipe&id=${encodeURIComponent(cleanSlug)}&ep=${ep}&provider=kaa&audio=${audio}&quality=${encodeURIComponent(kaaRes.quality || '1080p')}`,
+              provider: 'kaa',
+              audio,
+              type: 'stream-download',
+              format: 'MP4 / TS',
+              referer: pipeReferer,
+            });
+          }
+
+          for (const sub of kaaRes.subtitles || []) {
+            const proxiedSub = `${url.origin}/api/proxy?url=${encodeURIComponent(sub.url)}&referer=${encodeURIComponent(pipeReferer)}&type=sub&p=kaa`;
+            downloads.push({
+              name: `KAA · Subtitle (${sub.label || sub.lang || 'English'})`,
+              label: `${sub.label || sub.lang || 'English'} Sub`,
+              quality: 'VTT',
+              url: proxiedSub,
+              proxiedUrl: proxiedSub,
+              provider: 'kaa',
+              audio,
+              type: 'direct',
+              format: 'VTT',
+            });
+          }
+        }
+      } catch {}
+      if (!downloadPage) {
+        downloadPage = `https://www.kaa.lt/search?q=${encodeURIComponent(animeTitle)}`;
+      }
+
     } else {
       downloadPage = `https://megaplay.buzz/stream/mal/${malId || cleanSlug}/${ep}/${audio}`;
     }
@@ -830,7 +926,7 @@ export const onRequestGet = async ({ request, env }) => {
     // --- Resilient Multi-Provider Fallback Cascade ---
     // If the requested provider produced 0 downloads, check AniPM or MegaPlay so the user gets valid download options
     // (Explicit AnimeHindiDub and AnimeSalt requests remain strictly scoped to their respective catalogs)
-    if (downloads.length === 0 && provider !== 'animehindidub' && provider !== 'animesalt') {
+    if (downloads.length === 0 && provider !== 'animehindidub' && provider !== 'animesalt' && provider !== 'kaa') {
       // Fallback attempt A: AniPM Beta
       try {
         const betaFallback = await resolveAniPmBetaDirect({
@@ -892,7 +988,7 @@ export const onRequestGet = async ({ request, env }) => {
     }
 
     const bridgeBase = env.STREAM_BRIDGE_URL || '';
-    if (downloads.length === 0 && bridgeBase && provider !== 'animehindidub' && provider !== 'animesalt') {
+    if (downloads.length === 0 && bridgeBase && provider !== 'animehindidub' && provider !== 'animesalt' && provider !== 'kaa') {
       try {
         const bRes = await fetch(`${bridgeBase}/downloads?title=${encodeURIComponent(animeTitle)}&ep=${ep}`);
         if (bRes.ok) {
