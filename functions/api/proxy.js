@@ -522,12 +522,25 @@ export const onRequest = async (context) => {
       });
     }
 
-    // 5. Video Segments: immutable edge caching
+    // 5. Video Segments / Progressive Media: immutable edge caching
+    const upstreamCt = (upstreamRes.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
     let contentType = 'video/mp2t';
     if (parsedTarget.pathname.endsWith('.m4s') || parsedTarget.pathname.endsWith('.mp4')) {
       contentType = 'video/mp4';
     } else if (parsedTarget.pathname.endsWith('.webm')) {
       contentType = 'video/webm';
+    } else if (parsedTarget.pathname.endsWith('.mkv')) {
+      contentType = 'video/x-matroska';
+    } else if (
+      (provParam === 'pikpak' || parsedTarget.hostname.includes('mypikpak.com')) &&
+      upstreamCt.startsWith('video/')
+    ) {
+      contentType = upstreamCt;
+    } else if (
+      (provParam === 'pikpak' || parsedTarget.hostname.includes('mypikpak.com')) &&
+      targetUrl.includes('category=original')
+    ) {
+      contentType = 'video/x-matroska';
     } else {
       // Megaplay and various providers disguise MPEG-TS segments as .jpg, .html, .js, .css, .txt
       // Deliver valid MPEG-TS MIME type to prevent browser CORB blocking and Hls.js fragLoadError

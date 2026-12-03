@@ -340,6 +340,7 @@ export function useLiveStream(o: Options) {
     v.addEventListener('seeked', onClearBuffer);
 
     let hls: Hls | null = null;
+    let customDetach: (() => void) | null = null;
     let forceEmbed = false;
     void (async () => {
       // Native-extract must run before bridgeUrl touches the embed URL.
@@ -449,6 +450,13 @@ export function useLiveStream(o: Options) {
       }
 
       if (info.provider === 'pikpak') {
+        const pikpakMode = (info as any).mode as string | undefined;
+        const isMpegTs =
+          pikpakMode === 'mpegts' ||
+          info.type === 'mpegts' ||
+          Boolean(info.container?.toLowerCase().includes('mpegts'));
+        const isExternal = pikpakMode === 'external' || info.type === 'external-only';
+
         const { isHlsBridgeConfigured, planFromUrl } = await import('./playback');
         if (cancelled) return;
         if (isHlsBridgeConfigured()) {
@@ -472,9 +480,31 @@ export function useLiveStream(o: Options) {
               setStatus('resolving');
               mountPlan(true).catch(() => setStatus('error'));
             });
+            customDetach = detach;
           };
 
-          await mountPlan(info.type === 'external-only');
+          await mountPlan(isExternal);
+          return;
+        }
+
+        if (isMpegTs) {
+          const { attachSource } = await import('./attachSource');
+          if (cancelled) return;
+          customDetach = attachSource(
+            v,
+            { mode: 'mpegts', src: sourceUrl || url },
+            () => {
+              if (cancelled) return;
+              setStatus('error');
+              setError('MPEG-TS playback failed in browser. Use Open in player below.');
+            },
+          );
+          return;
+        }
+
+        if (isExternal) {
+          setStatus('error');
+          setError('Codec requires an external player (VLC / MPV). Use Open in player below.');
           return;
         }
       }
@@ -684,6 +714,8 @@ export function useLiveStream(o: Options) {
       v.removeEventListener('timeupdate', onTimeUpdate);
       v.removeEventListener('canplay', onCanPlay);
       v.removeEventListener('seeked', onClearBuffer);
+      customDetach?.();
+      customDetach = null;
       hls?.destroy();
       if (hlsRef.current === hls) hlsRef.current = null;
       p2pRef.current?.destroy();

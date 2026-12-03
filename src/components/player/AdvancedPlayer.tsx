@@ -1022,10 +1022,35 @@ export function AdvancedPlayer(props: Props) {
                   ? 'This episode recently aired. Streaming servers are encoding and uploading the video — please check back shortly or switch mirrors.'
                   : `${live.error ?? 'The stream could not be loaded.'}`)}
             </p>
-            <div style={{ display: 'flex', gap: '8px', marginTop: '8px', justifyContent: 'center' }}>
+            <div style={{ display: 'flex', gap: '8px', marginTop: '8px', justifyContent: 'center', flexWrap: 'wrap' }}>
               <button type="button" className="btn btn--sm btn--primary" onClick={live.retry}>
                 <RefreshCw size={14} aria-hidden="true" /> Retry
               </button>
+              {live.info?.master && (
+                <>
+                  <a
+                    className="btn btn--sm btn--primary"
+                    href={`/api/open?u=${encodeURIComponent(
+                      live.info.master.startsWith('/') && typeof window !== 'undefined'
+                        ? `${window.location.origin}${live.info.master}`
+                        : live.info.master
+                    )}&name=${encodeURIComponent(`${anime.id}-ep${episode.n}`)}&scheme=vlc`}
+                  >
+                    Open in player
+                  </a>
+                  <a
+                    className="btn btn--sm btn--ghost"
+                    href={`/api/open?u=${encodeURIComponent(
+                      live.info.master.startsWith('/') && typeof window !== 'undefined'
+                        ? `${window.location.origin}${live.info.master}`
+                        : live.info.master
+                    )}&name=${encodeURIComponent(`${anime.id}-ep${episode.n}`)}`}
+                    download={`${anime.id}-ep${episode.n}.m3u`}
+                  >
+                    .m3u
+                  </a>
+                </>
+              )}
               {props.servers && props.servers.length > 1 && (
                 <button
                   type="button"
