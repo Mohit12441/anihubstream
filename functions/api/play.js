@@ -7,7 +7,6 @@ import { resolveAniPmBetaDirect } from './_anipm.js';
 import { resolveAniWatchDirect } from './_aniwatch.js';
 import { resolveAnimeSaltDirect } from './_animesalt.js';
 import { resolvePikPakShare } from './_pikpak.js';
-import { onRequestGet as directGet } from './direct.js';
 import { rezkaFetch, parseStreams, hdrezkaMeta, searchRezka } from '../_lib/hdrezka.js';
 
 const BRIDGE_TIMEOUT_MS = 2_000;
@@ -383,17 +382,6 @@ function buildDefaultServers(resolveUrl, { resolvedAnilistId, animeRow, resolved
     ...(rt ? { resolvedTitle: rt } : {}),
   });
 
-  const directPrimary = makeServer({
-    id: 'direct:hls',
-    name: 'Direct · H.264 Edge',
-    provider: 'direct',
-    streamUrl: `${resolveUrl({ audio: 'sub', provider: 'direct', server: 'hls' })}`,
-    type: 'hls',
-    quality: '1080p',
-    audio: 'sub',
-    status: 'ready',
-  });
-
   const anikotoSubs = ['HD-1', 'Vidstream-2', 'Vidstream-1', 'HD-2'].map((srv) =>
     makeServer({
       id: `anikoto:${srv}`,
@@ -460,7 +448,6 @@ function buildDefaultServers(resolveUrl, { resolvedAnilistId, animeRow, resolved
   );
 
   const servers = [
-    directPrimary,
     ...anikotoSubs,
     ...anikotoDubs,
     ...hianimeSubs,
@@ -843,7 +830,6 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
     let requested = rawRequested;
 
     const getAvailableProvidersList = () => [
-      { id: 'direct', name: 'Direct Edge', available: true, status: 'healthy', latencyMs: 40 },
       { id: 'anikoto', name: 'AniKoto', available: Boolean(availableSlugs.anikoto), ...(providerHealth.anikoto || {}) },
       { id: 'hianime', name: 'HiAnime', available: Boolean(availableSlugs.hianime), ...(providerHealth.hianime || {}) },
       { id: 'aniwatch', name: 'AniWatch', available: Boolean(availableSlugs.aniwatch), ...(providerHealth.aniwatch || {}) },
@@ -891,46 +877,6 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
     };
 
     const defaultServers = buildDefaultServers(resolveUrl, { resolvedAnilistId, animeRow, resolvedTitle, hasRezkaBridge });
-
-    // TIER 0: Direct browser-playable H.264 URL (no bridge / no ffmpeg / no torrent)
-    const force = url.searchParams.get('force') === '1' || url.searchParams.get('force') === 'true';
-    if (!force && (requested === 'direct' || rawRequested === '' || rawRequested === 'auto')) {
-      try {
-        const directReq = new Request(
-          `${url.origin}/api/direct?anime_id=${encodeURIComponent(id)}&ep=${ep}&audio=${encodeURIComponent(audio)}`,
-        );
-        const r = await directGet({ request: directReq, env });
-        if (r.ok) {
-          const d = await r.json();
-          const directServer = {
-            id: 'direct:hls',
-            name: `Direct · ${String(d.provider || 'Edge').toUpperCase()} (${d.height || 1080}p)`,
-            provider: d.provider || 'direct',
-            status: 'ready',
-            streamUrl: d.url,
-            referer: d.referer ?? null,
-            mode: 'direct-hls',
-            tier: 0,
-            type: d.url?.includes('.m3u8') ? 'hls' : 'progressive',
-            quality: `${d.height || 1080}p`,
-            audio,
-          };
-          return ok({
-            anime: { id, title: resolvedTitle, malId: resolvedMalId || null, anilistId: resolvedAnilistId || null },
-            episode: ep,
-            audio,
-            mode: 'direct-hls',
-            src: d.url,
-            referer: d.referer ?? null,
-            tier: 0,
-            provider: d.provider,
-            currentServer: directServer,
-            servers: [directServer, ...defaultServers.filter((s) => s.id !== 'direct:hls')],
-            availableProviders: getAvailableProvidersList(),
-          }, { cache: 'no-store' });
-        }
-      } catch {}
-    }
 
     // FAST ROUTE FOR PIKPAK: Anonymous share resolver -> proxied byte-range progressive stream
     let pikpakInput = (url.searchParams.get('pikpak') || url.searchParams.get('share') || '').trim();
