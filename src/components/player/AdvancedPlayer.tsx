@@ -130,7 +130,8 @@ export function AdvancedPlayer(props: Props) {
     if (!initialServer?.streamUrl || initialServer.streamUrl.includes('/api/play/resolve')) return null;
     const initProv = (initialServer.provider || (initialServer.id.includes(':') ? initialServer.id.split(':')[0] : '')).toLowerCase();
     const curProv = (provider || '').toLowerCase();
-    if (initProv && curProv && initProv !== curProv && curProv !== 'auto') {
+    const sameServerId = initialServer.id.toLowerCase() === selectedServerId.toLowerCase();
+    if (!sameServerId && initProv && curProv && initProv !== curProv && curProv !== 'auto') {
       return null;
     }
     return {

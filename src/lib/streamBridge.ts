@@ -185,11 +185,14 @@ export function streamCacheKey(
   return `stream:${normId}:${ep}:${audio}${provSuffix}${srvSuffix}`;
 }
 
+const isEphemeralBridgeUrl = (u?: string) =>
+  Boolean(u && (u.includes('.fly.dev') || u.includes('anihub-hls-bridge')));
+
 export function getCachedSource(key: string): BridgeSource | null {
   const now = Date.now();
   const mem = memoryCache.get(key);
   if (mem && now - mem.at < RESOLVE_CACHE_TTL_MS) {
-    if (mem.data.kind === 'embed' || mem.data.type === 'embed' || mem.data.master?.includes('morencius')) {
+    if (mem.data.kind === 'embed' || mem.data.type === 'embed' || mem.data.master?.includes('morencius') || isEphemeralBridgeUrl(mem.data.master)) {
       memoryCache.delete(key);
     } else if (isMegaplayTokenValid(mem.data.master)) {
       return { ...mem.data, reused: true };
@@ -201,7 +204,7 @@ export function getCachedSource(key: string): BridgeSource | null {
     const raw = localStorage.getItem(`res_${key}`) || sessionStorage.getItem(`res_${key}`);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed?.data?.kind === 'embed' || parsed?.data?.type === 'embed' || parsed?.data?.master?.includes('morencius')) {
+      if (parsed?.data?.kind === 'embed' || parsed?.data?.type === 'embed' || parsed?.data?.master?.includes('morencius') || isEphemeralBridgeUrl(parsed?.data?.master)) {
         localStorage.removeItem(`res_${key}`);
         sessionStorage.removeItem(`res_${key}`);
       } else if (parsed && typeof parsed.at === 'number' && now - parsed.at < RESOLVE_CACHE_TTL_MS) {
@@ -218,8 +221,8 @@ export function getCachedSource(key: string): BridgeSource | null {
 }
 
 export function setCachedSource(key: string, data: BridgeSource): void {
-  if (data.kind === 'embed' || data.type === 'embed' || data.master?.includes('morencius')) {
-    return; // Never persist embed fallbacks
+  if (data.kind === 'embed' || data.type === 'embed' || data.master?.includes('morencius') || isEphemeralBridgeUrl(data.master)) {
+    return; // Never persist embed fallbacks or ephemeral Fly.io bridge sessions
   }
   const entry = { at: Date.now(), data };
   memoryCache.set(key, entry);
