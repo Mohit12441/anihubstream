@@ -2,6 +2,30 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://anihubstream.com/news/blue-box-final-manga-volume-released-alongside-special-trailer</loc>
+    <lastmod>2026-12-04</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-04T09:21:13.000Z</news:publication_date>
+      <news:title>Blue Box Final Manga Volume Released Alongside Special Trailer</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/steel-ball-run-jojos-bizarre-adventure-4th-stage-trailer-revealed</loc>
+    <lastmod>2026-12-04</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-04T08:46:00.000Z</news:publication_date>
+      <news:title>STEEL BALL RUN JoJo's Bizarre Adventure 4th Stage Trailer Revealed</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://anihubstream.com/news/horimiya-celebrates-15th-anniversary-with-new-illustrations-pop-up</loc>
     <lastmod>2026-12-04</lastmod>
     <news:news>
@@ -839,18 +863,6 @@
       </news:publication>
       <news:publication_date>2026-12-02T10:14:07.000Z</news:publication_date>
       <news:title>'Gensou Suikoden' Unveils Supporting Cast</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/game-sekai-tensei-dankatsu-reveals-additional-cast-staff-main</loc>
-    <lastmod>2026-12-02</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-02T09:35:40.000Z</news:publication_date>
-      <news:title>'Game Sekai Tensei "Dankatsu"' Reveals Additional Cast, Staff, Main</news:title>
     </news:news>
   </url>
 </urlset>
