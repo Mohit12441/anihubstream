@@ -1,11 +1,14 @@
 import { onRequestGet as sitemapHandler } from './sitemap.xml.js';
 import { onRequestGet as feedHandler } from './feed.xml.js';
 
-export function applySecurityHeaders(headers, path = '') {
+export function applySecurityHeaders(headers, path = '', isHttps = false) {
   headers.set('X-Content-Type-Options', 'nosniff');
   headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   if (!path.startsWith('/embed')) {
     headers.set('X-Frame-Options', 'SAMEORIGIN');
+  }
+  if (isHttps) {
+    headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   }
   return headers;
 }
@@ -373,7 +376,10 @@ export async function onRequest(context) {
             canonical = `${origin}/anime/${id}`;
             ogType = 'video.tv_show';
           } else if (epNum && epNum >= 1) {
-            title = `${animeTitle} Ep ${epNum}${epTitleStr} — Watch Free | AniHubStream`;
+            const fullWatchTitle = `${animeTitle} Ep ${epNum}${epTitleStr} — Watch Free | AniHubStream`;
+            title = fullWatchTitle.length <= 65
+              ? fullWatchTitle
+              : `${animeTitle} Ep ${epNum} — Watch Free | AniHubStream`;
             canonical = `${origin}/watch/${id}/${epNum}`;
             ogType = 'video.episode';
           } else {
@@ -543,8 +549,10 @@ export async function onRequest(context) {
             `With built-in AniSkip technology, episode openings and endings are automatically detected to let you skip intros and outros seamlessly on desktop, tablet, and mobile devices.`
           ).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+          const posterUrl = (row.art || row.key_art || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
           preHtml = `<main class="crawler-content" style="padding:2rem;max-width:850px;margin:0 auto;line-height:1.6;color:#e2e8f0;">` +
             `<h1>Watch ${safeTitle}${yearStr}${epHeading} Online Free</h1>` +
+            (posterUrl ? `<img src="${posterUrl}" alt="${safeTitle} Poster" width="300" height="420" loading="eager" style="border-radius:8px;margin:0.75rem 0;object-fit:cover;" />` : '') +
             (safeNative ? `<p class="native-title" lang="ja" style="font-size:1.15rem;color:#94a3b8;margin-top:-0.5rem;">${safeNative}</p>` : '') +
             `<div class="crawler-meta" style="display:flex;gap:0.75rem;margin:1rem 0;font-size:0.9rem;align-items:center;flex-wrap:wrap;">` +
               (ratingBadge || '') +
@@ -575,39 +583,7 @@ export async function onRequest(context) {
       }
     }
   } else if (path === '/') {
-    jsonLd = {
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'WebSite',
-          '@id': `${origin}/#website`,
-          name: 'AniHubStream',
-          url: origin,
-          potentialAction: {
-            '@type': 'SearchAction',
-            target: `${origin}/anime?search={search_term_string}`,
-            'query-input': 'required name=search_term_string',
-          },
-          publisher: {
-            '@id': `${origin}/#organization`,
-          },
-        },
-        {
-          '@type': 'Organization',
-          '@id': `${origin}/#organization`,
-          name: 'AniHubStream',
-          url: origin,
-          logo: `${origin}/emblem.svg`,
-          image: `${origin}/og.png`,
-          description: 'Next-generation anime streaming and exploration platform with multi-server redundancy, weekly airing schedules, and ad-free playback.',
-          sameAs: [
-            'https://github.com/anihubstream',
-            'https://discord.gg/anihubstream',
-            'https://twitter.com/anihubstream',
-          ],
-        },
-      ],
-    };
+    // index.html already ships WebSite + Organization JSON-LD (#website-schema); avoid duplicate injection
   } else if (path === '/anime') {
     title = 'Anime Catalogue — Discover Series & Movies | AniHubStream';
     desc = 'Explore the full AniHubStream anime catalogue. Filter by genre, release year, format (TV, Movie, OVA), and rating.';
@@ -647,10 +623,10 @@ export async function onRequest(context) {
     const pageParam = url.searchParams.get('page');
     if (pageParam && parseInt(pageParam, 10) > 1) {
       canonical = `${origin}/news?page=${parseInt(pageParam, 10)}`;
-      title = `Anime News, Industry Announcements & Broadcast Schedules (Page ${pageParam}) | AniHubStream`;
+      title = `Anime News & Schedules (Page ${pageParam}) | AniHubStream`;
     } else {
       canonical = `${origin}/news`;
-      title = 'Anime News, Industry Announcements & Broadcast Schedules | AniHubStream';
+      title = 'Anime News & Broadcast Schedules | AniHubStream';
     }
     desc = 'Track breaking anime news, studio production updates, release dates, staff and voice cast reveals, and seasonal broadcast schedules on AniHubStream.';
     jsonLd = {
@@ -1412,6 +1388,7 @@ ${topAnimeHtml}
 
   const finalResponse = await rewriter.transform(response);
   const finalHeaders = new Headers(finalResponse.headers);
+  applySecurityHeaders(finalHeaders, path, url.protocol === 'https:');
 
   if (shouldNoIndex) {
     finalHeaders.set('X-Robots-Tag', 'noindex, follow');
