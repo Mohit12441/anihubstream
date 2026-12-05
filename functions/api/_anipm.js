@@ -27,10 +27,17 @@ const ANIPM_ANILIST_MAP = new Map();
 const ANIPM_META_CACHE = new Map();
 const ANIPM_CACHE_TTL = 30 * 60 * 1000;
 
-const DESKTOP_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const DESKTOP_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36';
+const ALWAYS_EMBED = new Set(['p2']);
 
-async function resolveTargetAnilistId({ anilistId, title = '', slug = '' }) {
-  let targetAnilist = anilistId ? Number(anilistId) : 0;
+const parseApSource = (url) => {
+  const m = /\/embed\/ani\/(\d+)\/(\d+)\/(sub|dub)\b/.exec(url || '');
+  return m ? { anilistId: +m[1], ep: +m[2], audio: m[3] } : null;
+};
+
+async function resolveTargetAnilistId({ anilistId, title = '', slug = '', baseUrl = '' }) {
+  const parsedAp = parseApSource(baseUrl);
+  let targetAnilist = parsedAp?.anilistId || (anilistId ? Number(anilistId) : 0);
   if (!targetAnilist && /^\d+$/.test(String(slug))) {
     targetAnilist = Number(slug);
   }
@@ -300,7 +307,8 @@ export async function resolveAniPmEmbedFallback({
   slug = '',
   baseUrl = '',
 }) {
-  const targetAnilist = await resolveTargetAnilistId({ anilistId, title, slug });
+  const parsedAp = parseApSource(baseUrl);
+  const targetAnilist = await resolveTargetAnilistId({ anilistId, title, slug, baseUrl });
   if (!targetAnilist && !baseUrl) {
     return {
       status: 'unavailable',
@@ -308,7 +316,7 @@ export async function resolveAniPmEmbedFallback({
     };
   }
 
-  const epNum = Number.parseInt(String(ep || 1).replace(/\D+/g, ''), 10) || 1;
+  const epNum = parsedAp?.ep || Number.parseInt(String(ep || 1).replace(/\D+/g, ''), 10) || 1;
   const wantDub = String(audio).toLowerCase() === 'dub';
   const candidates = wantDub ? ['dub', 'sub'] : ['sub'];
 
@@ -346,15 +354,19 @@ export async function resolveAniPmEmbedFallback({
  * Queries cno.to episode sources for a TMDB ID, marking HLS sources hidden unless Settlar referer probe succeeds.
  */
 export async function probeCnoSources({ tmdbId, season = 1, ep = 1, audio = 'sub', startSec = 0, probeSettlar = false }) {
-  if (!tmdbId) return { status: 'unavailable', sources: [] };
+  if (!tmdbId) return { status: 'unavailable', sources: [], settlarDirectOk: false, reason: 'missing-tmdb-id' };
   try {
     const res = await fetch(`https://cno.to/api/tv/${tmdbId}/episode/${season}/${ep}`, {
-      headers: { 'User-Agent': DESKTOP_UA },
+      headers: { 'User-Agent': DESKTOP_UA, 'Accept': 'application/json' },
       signal: AbortSignal.timeout(3500),
     });
-    if (!res.ok) return { status: 'unavailable', sources: [] };
+    if (!res.ok) return { status: 'unavailable', sources: [], settlarDirectOk: false, reason: `http-${res.status}` };
     const data = await res.json();
     const rawSources = Array.isArray(data?.sources) ? data.sources : [];
+    if (!rawSources.length) return { status: 'unavailable', sources: [], settlarDirectOk: false, reason: 'empty-sources' };
+
+    const hasDub = rawSources.some((s) => s.channel === 'dub');
+    const wantChannel = String(audio).toLowerCase() === 'dub' && hasDub ? 'dub' : 'sub';
 
     let settlarDirectOk = false;
     if (probeSettlar) {
@@ -389,7 +401,6 @@ export async function probeCnoSources({ tmdbId, season = 1, ep = 1, audio = 'sub
       }
     }
 
-    const wantChannel = String(audio).toLowerCase() === 'dub' ? 'dub' : 'sub';
     const mapped = rawSources.map((src) => {
       if (src.anipm && src.kind === 'embed') {
         const u = new URL(src.url);
@@ -422,7 +433,7 @@ export async function probeCnoSources({ tmdbId, season = 1, ep = 1, audio = 'sub
           ownSubtitles: Boolean(src.ownSubtitles),
           note: src.note || '',
           native: settlarDirectOk,
-          hidden: !settlarDirectOk,
+          hidden: !settlarDirectOk && !ALWAYS_EMBED.has(String(src.id || '').split('-')[0]),
         };
       }
       return {
@@ -432,7 +443,7 @@ export async function probeCnoSources({ tmdbId, season = 1, ep = 1, audio = 'sub
         url: src.url,
         seekParam: src.seek?.param,
         native: false,
-        hidden: true,
+        hidden: !settlarDirectOk && !ALWAYS_EMBED.has(String(src.id || '').split('-')[0]),
       };
     });
 
