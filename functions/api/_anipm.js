@@ -27,14 +27,9 @@ const ANIPM_ANILIST_MAP = new Map();
 const ANIPM_META_CACHE = new Map();
 const ANIPM_CACHE_TTL = 30 * 60 * 1000;
 
-/**
- * Resolves AniPM Beta Master playlist dynamically for any anime.
- * 1. Resolves AniList ID from ID, trailing ID patterns, known slugs, or AniList GraphQL search.
- * 2. Fetches AniPM Beta server metadata (open, non-WAF endpoint) for the exact canonical slug,
- *    availability status, available episodes, and audio/subtitles tracks.
- * 3. Wraps the master.m3u8 URL in the Vercel-routed proxy.
- */
-export async function resolveAniPmBetaDirect({ anilistId, ep = 1, title = '', slug = '' }) {
+const DESKTOP_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
+async function resolveTargetAnilistId({ anilistId, title = '', slug = '' }) {
   let targetAnilist = anilistId ? Number(anilistId) : 0;
   if (!targetAnilist && /^\d+$/.test(String(slug))) {
     targetAnilist = Number(slug);
@@ -43,7 +38,6 @@ export async function resolveAniPmBetaDirect({ anilistId, ep = 1, title = '', sl
     targetAnilist = Number(title);
   }
 
-  // Check in-memory mapping cache
   if (!targetAnilist && (title || slug)) {
     const cacheKey = (title || slug).toLowerCase().trim();
     if (ANIPM_ANILIST_MAP.has(cacheKey)) {
@@ -51,13 +45,11 @@ export async function resolveAniPmBetaDirect({ anilistId, ep = 1, title = '', sl
     }
   }
 
-  // Check trailing AniList ID pattern (e.g., "solo-leveling-151807" or "anime-101922")
   if (!targetAnilist && slug) {
     const endMatch = String(slug).match(/[-_](\d{4,7})$/);
     if (endMatch) targetAnilist = Number(endMatch[1]);
   }
 
-  // Check pre-indexed high frequency titles
   if (!targetAnilist) {
     for (const [id, s] of Object.entries(KNOWN_SLUGS)) {
       if (slug.includes(s) || (title && title.toLowerCase().includes(s.replace(/-/g, ' ')))) {
@@ -67,7 +59,6 @@ export async function resolveAniPmBetaDirect({ anilistId, ep = 1, title = '', sl
     }
   }
 
-  // Fallback: Query AniList GraphQL to resolve ID from title / clean slug
   if (!targetAnilist && (title || slug)) {
     try {
       const cleanName = (title || slug)
@@ -95,6 +86,19 @@ export async function resolveAniPmBetaDirect({ anilistId, ep = 1, title = '', sl
       }
     } catch {}
   }
+
+  return targetAnilist;
+}
+
+/**
+ * Resolves AniPM Beta Master playlist dynamically for any anime.
+ * 1. Resolves AniList ID from ID, trailing ID patterns, known slugs, or AniList GraphQL search.
+ * 2. Fetches AniPM Beta server metadata (open, non-WAF endpoint) for the exact canonical slug,
+ *    availability status, available episodes, and audio/subtitles tracks.
+ * 3. Wraps the master.m3u8 URL in the Vercel-routed proxy.
+ */
+export async function resolveAniPmBetaDirect({ anilistId, ep = 1, title = '', slug = '' }) {
+  const targetAnilist = await resolveTargetAnilistId({ anilistId, title, slug });
 
   // If we still cannot resolve an AniList ID, do NOT default to Black Clover!
   if (!targetAnilist) {
@@ -263,4 +267,177 @@ export async function resolveAniPmBetaDirect({ anilistId, ep = 1, title = '', sl
     audioTracks: [],
     subtitles: fallbackSubs,
   };
+}
+
+function buildAniPmEmbedUrl(baseUrl, anilistId, epNum, channel, startSec = 0) {
+  const u = baseUrl
+    ? new URL(baseUrl)
+    : new URL(`https://ani.pm/embed/ani/${anilistId}/${epNum}/${channel}?autonext=0&episodes=0`);
+  if (baseUrl) {
+    // Rewrite only the episode & audio segments of /embed/ani/<id>/<ep>/<sub|dub>
+    const parts = u.pathname.split('/').filter(Boolean);
+    if (parts[0] === 'embed' && parts[1] === 'ani' && parts.length >= 4) {
+      parts[3] = String(epNum);
+      parts[4] = channel;
+      u.pathname = '/' + parts.join('/');
+    }
+  }
+  if (startSec > 0) {
+    u.searchParams.set('start', String(Math.floor(startSec)));
+  }
+  return u.toString();
+}
+
+/**
+ * Resolves AniPM embed fallback (ani.pm/embed/ani/<id>/<ep>/<sub|dub>) with dub->sub probe fallback.
+ */
+export async function resolveAniPmEmbedFallback({
+  anilistId,
+  ep = 1,
+  audio = 'sub',
+  startSec = 0,
+  title = '',
+  slug = '',
+  baseUrl = '',
+}) {
+  const targetAnilist = await resolveTargetAnilistId({ anilistId, title, slug });
+  if (!targetAnilist && !baseUrl) {
+    return {
+      status: 'unavailable',
+      unavailableReason: 'Could not resolve AniList ID for AniPM embed.',
+    };
+  }
+
+  const epNum = Number.parseInt(String(ep || 1).replace(/\D+/g, ''), 10) || 1;
+  const wantDub = String(audio).toLowerCase() === 'dub';
+  const candidates = wantDub ? ['dub', 'sub'] : ['sub'];
+
+  for (const channel of candidates) {
+    const embedUrl = buildAniPmEmbedUrl(baseUrl, targetAnilist, epNum, channel, startSec);
+    try {
+      const probe = await fetch(embedUrl, {
+        headers: {
+          'User-Agent': DESKTOP_UA,
+          'Referer': 'https://anihubstream.com/',
+        },
+        signal: AbortSignal.timeout(2500),
+      });
+      if (probe.ok) {
+        return {
+          status: 'ready',
+          kind: 'embed',
+          label: 'Anime Player',
+          channel,
+          url: embedUrl,
+          seekParam: 'start',
+          native: false,
+        };
+      }
+    } catch {}
+  }
+
+  return {
+    status: 'unavailable',
+    unavailableReason: 'AniPM embed probe failed for this episode.',
+  };
+}
+
+/**
+ * Queries cno.to episode sources for a TMDB ID, marking HLS sources hidden unless Settlar referer probe succeeds.
+ */
+export async function probeCnoSources({ tmdbId, season = 1, ep = 1, audio = 'sub', startSec = 0, probeSettlar = false }) {
+  if (!tmdbId) return { status: 'unavailable', sources: [] };
+  try {
+    const res = await fetch(`https://cno.to/api/tv/${tmdbId}/episode/${season}/${ep}`, {
+      headers: { 'User-Agent': DESKTOP_UA },
+      signal: AbortSignal.timeout(3500),
+    });
+    if (!res.ok) return { status: 'unavailable', sources: [] };
+    const data = await res.json();
+    const rawSources = Array.isArray(data?.sources) ? data.sources : [];
+
+    let settlarDirectOk = false;
+    if (probeSettlar) {
+      const s18 = rawSources.find((s) => s.kind === 'hls' && String(s.url || '').includes('/api/s/18/'));
+      if (s18) {
+        try {
+          const masterTxt = await (await fetch(`https://cno.to${s18.url}`, {
+            headers: { 'User-Agent': DESKTOP_UA, 'Referer': 'https://cno.to/' },
+            signal: AbortSignal.timeout(2500),
+          })).text();
+          const firstMedia = masterTxt.split('\n').find((l) => l.trim().startsWith('/api/v/'));
+          if (firstMedia) {
+            const mediaTxt = await (await fetch(`https://cno.to${firstMedia.trim()}`, {
+              headers: { 'User-Agent': DESKTOP_UA, 'Referer': 'https://cno.to/' },
+              signal: AbortSignal.timeout(2500),
+            })).text();
+            const seg = mediaTxt.split('\n').find((l) => l.trim().startsWith('http'));
+            if (seg) {
+              const segRes = await fetch(seg.trim(), {
+                headers: {
+                  'User-Agent': DESKTOP_UA,
+                  'Referer': 'https://embed.settlar.io/',
+                  'Origin': 'https://embed.settlar.io',
+                  'Accept': '*/*',
+                },
+                signal: AbortSignal.timeout(2500),
+              });
+              settlarDirectOk = segRes.ok;
+            }
+          }
+        } catch {}
+      }
+    }
+
+    const wantChannel = String(audio).toLowerCase() === 'dub' ? 'dub' : 'sub';
+    const mapped = rawSources.map((src) => {
+      if (src.anipm && src.kind === 'embed') {
+        const u = new URL(src.url);
+        const parts = u.pathname.split('/').filter(Boolean);
+        if (parts[0] === 'embed' && parts[1] === 'ani' && parts.length >= 5) {
+          parts[4] = wantChannel;
+          u.pathname = '/' + parts.join('/');
+        }
+        if (startSec > 0) u.searchParams.set(src.seek?.param || 'start', String(Math.floor(startSec)));
+        return {
+          id: src.id,
+          kind: 'embed',
+          label: src.label || 'Anime Player',
+          channel: wantChannel,
+          url: u.toString(),
+          seekParam: src.seek?.param || 'start',
+          note: src.note || '',
+          native: false,
+          hidden: false,
+        };
+      }
+      if (src.kind === 'hls') {
+        const fullUrl = src.url?.startsWith('http') ? src.url : `https://cno.to${src.url}`;
+        return {
+          id: src.id,
+          kind: 'hls',
+          label: src.label,
+          channel: src.channel || (String(src.note || '').toLowerCase().includes('dub') ? 'dub' : 'sub'),
+          url: fullUrl,
+          ownSubtitles: Boolean(src.ownSubtitles),
+          note: src.note || '',
+          native: settlarDirectOk,
+          hidden: !settlarDirectOk,
+        };
+      }
+      return {
+        id: src.id,
+        kind: src.kind || 'embed',
+        label: src.label,
+        url: src.url,
+        seekParam: src.seek?.param,
+        native: false,
+        hidden: true,
+      };
+    });
+
+    return { status: 'ready', settlarDirectOk, sources: mapped };
+  } catch {
+    return { status: 'unavailable', sources: [] };
+  }
 }

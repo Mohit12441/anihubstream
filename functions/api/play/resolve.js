@@ -3,7 +3,7 @@ import { HttpError, buildAudioTracks, cleanDisplayTitle, deriveSlugCandidates, e
 import { resolveMegaplayDirect, isMegaplayTokenValid } from '../_megaplay.js';
 import { resolveZokoEmbedEdge } from '../hianime/_zoko.js';
 import { resolveHiAnimeV2Direct } from '../hianime/_hianime_v2.js';
-import { resolveAniPmBetaDirect } from '../_anipm.js';
+import { resolveAniPmBetaDirect, resolveAniPmEmbedFallback, probeCnoSources } from '../_anipm.js';
 import { resolveAniWatchDirect } from '../_aniwatch.js';
 import { hdrezkaMeta, rezkaFetch, parseStreams, searchRezka } from '../../_lib/hdrezka.js';
 import { resolveHindiFlixStream } from '../../_lib/hindiflix.js';
@@ -147,45 +147,126 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
           throw new HttpError(404, 'not_found', 'Anime not yet released');
         }
 
-        if (provider === 'anipm' && (!serverParam || serverParam.toLowerCase() === 'beta' || serverParam.toLowerCase() === 'beta-dub')) {
+        if (provider === 'anipm' && (!serverParam || ['beta', 'beta-dub', 'embed', 'embed-dub'].includes(serverParam.toLowerCase()))) {
           const targetAnilist = resolvedAnilistId || meta?.anilist_id || (Number(animeIdParam) ? Number(animeIdParam) : 0);
           const isDub = audio === 'dub' || serverParam?.toLowerCase().includes('dub');
-          const serverId = isDub ? 'anipm:beta-dub' : 'anipm:beta';
-          const serverName = isDub ? 'AniPM · Beta (DUB)' : 'AniPM · Beta';
-          const betaRes = await resolveAniPmBetaDirect({
+          const forceEmbed = serverParam?.toLowerCase().includes('embed');
+          const startSec = Number(url.searchParams.get('start') || 0) || 0;
+
+          if (!forceEmbed) {
+            const serverId = isDub ? 'anipm:beta-dub' : 'anipm:beta';
+            const serverName = isDub ? 'AniPM · Beta (DUB)' : 'AniPM · Beta';
+            const betaRes = await resolveAniPmBetaDirect({
+              anilistId: targetAnilist,
+              ep,
+              title: resolvedTitle || meta?.title,
+              slug: meta?.provider_slug || animeIdParam,
+            });
+            if (betaRes?.status === 'ready' && betaRes?.streamUrl) {
+              return ok({
+                server: {
+                  id: serverId,
+                  provider: 'anipm',
+                  name: serverName,
+                  status: 'ready',
+                  streamUrl: betaRes.streamUrl,
+                  audio: isDub ? 'dub' : 'sub',
+                  audioTracks: betaRes.audioTracks || [],
+                  subtitles: betaRes.subtitles || [],
+                  quality: '1080p',
+                }
+              }, { cache: 'public, max-age=600, s-maxage=1800' });
+            }
+          }
+
+          const embedRes = await resolveAniPmEmbedFallback({
             anilistId: targetAnilist,
             ep,
+            audio: isDub ? 'dub' : 'sub',
+            startSec,
             title: resolvedTitle || meta?.title,
             slug: meta?.provider_slug || animeIdParam,
           });
-          if (betaRes?.status === 'ready' && betaRes?.streamUrl) {
+          if (embedRes?.status === 'ready' && embedRes?.url) {
+            const resolvedDub = embedRes.channel === 'dub';
             return ok({
               server: {
-                id: serverId,
+                id: resolvedDub ? 'anipm:embed-dub' : 'anipm:embed',
                 provider: 'anipm',
-                name: serverName,
+                name: resolvedDub ? 'AniPM · Embed (DUB)' : 'AniPM · Embed',
                 status: 'ready',
-                streamUrl: betaRes.streamUrl,
-                audio: isDub ? 'dub' : 'sub',
-                audioTracks: betaRes.audioTracks || [],
-                subtitles: betaRes.subtitles || [],
+                kind: 'embed',
+                type: 'embed',
+                streamUrl: embedRes.url,
+                audio: embedRes.channel,
+                seekParam: embedRes.seekParam || 'start',
+                native: false,
+                audioTracks: [],
+                subtitles: [],
                 quality: '1080p',
               }
-            }, { cache: 'public, max-age=600, s-maxage=1800' });
+            }, { cache: 'public, max-age=300, s-maxage=900' });
           }
+
           return ok({
             server: {
-              id: serverId,
+              id: isDub ? 'anipm:beta-dub' : 'anipm:beta',
               provider: 'anipm',
-              name: serverName,
+              name: isDub ? 'AniPM · Beta (DUB)' : 'AniPM · Beta',
               status: 'unavailable',
-              unavailableReason: betaRes?.unavailableReason || 'Could not resolve AniPM Beta stream for this episode.',
+              unavailableReason: embedRes?.unavailableReason || 'Could not resolve AniPM Beta or Embed stream for this episode.',
               streamUrl: null,
               audio: isDub ? 'dub' : 'sub',
               audioTracks: [],
               subtitles: [],
               quality: '1080p',
             }
+          });
+        }
+
+        if (provider === 'cno') {
+          const tmdbId = Number(url.searchParams.get('tmdb_id') || (/^\d+$/.test(animeIdParam) ? animeIdParam : 0));
+          const season = Number(url.searchParams.get('season') || 1) || 1;
+          const startSec = Number(url.searchParams.get('start') || 0) || 0;
+          const probeSettlar = url.searchParams.get('probe_settlar') === '1';
+          const cnoRes = await probeCnoSources({
+            tmdbId,
+            season,
+            ep,
+            audio: audio === 'dub' ? 'dub' : 'sub',
+            startSec,
+            probeSettlar,
+          });
+          const primary = cnoRes.sources?.find((s) => !s.hidden) || null;
+          return ok({
+            server: primary
+              ? {
+                  id: primary.id,
+                  provider: 'cno',
+                  name: primary.label || 'Anime Player',
+                  status: 'ready',
+                  kind: primary.kind,
+                  type: primary.kind,
+                  streamUrl: primary.url,
+                  audio: primary.channel || (audio === 'dub' ? 'dub' : 'sub'),
+                  seekParam: primary.seekParam || 'start',
+                  native: Boolean(primary.native),
+                  audioTracks: [],
+                  subtitles: [],
+                  quality: '1080p',
+                }
+              : {
+                  id: 'cno:unavailable',
+                  provider: 'cno',
+                  name: 'CNO',
+                  status: 'unavailable',
+                  streamUrl: null,
+                  audio: audio === 'dub' ? 'dub' : 'sub',
+                  audioTracks: [],
+                  subtitles: [],
+                },
+            sources: cnoRes.sources || [],
+            settlarDirectOk: Boolean(cnoRes.settlarDirectOk),
           });
         }
 
