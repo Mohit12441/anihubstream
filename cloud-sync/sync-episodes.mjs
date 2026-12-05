@@ -105,23 +105,43 @@ export async function syncEpisodes({ limit = EPISODES_BATCH_LIMIT, force = false
   try {
     await keeper();
 
-    // 1. Find anime needing episode generation:
-    // Prioritize ongoing anime, then recently added anime where episode count < episode_total
-    const animeNeedingEps = await d1All(`
-      SELECT a.id, a.title, a.kind, a.art, a.key_art, a.synopsis, a.source_ids, a.episode_total, a.status, a.sched_episode,
-             COALESCE(ep.current_episodes, 0) as current_episodes
-      FROM anime a
-      LEFT JOIN (
-        SELECT anime_id, count(*) as current_episodes FROM episode GROUP BY anime_id
-      ) ep ON ep.anime_id = a.id
-      WHERE a.status NOT IN ('Upcoming', 'NOT_YET_RELEASED')
-        AND (
-          (a.status = 'Ongoing' AND COALESCE(ep.current_episodes, 0) < COALESCE(a.episode_total, 2000))
-          OR (a.episode_total IS NOT NULL AND a.episode_total > COALESCE(ep.current_episodes, 0))
-        )
-      ORDER BY (CASE WHEN a.status = 'Ongoing' THEN 0 ELSE 1 END), (CASE WHEN a.trend_rank IS NOT NULL THEN 0 ELSE 1 END), a.trend_rank ASC, a.rating DESC
-      LIMIT 10
-    `);
+    // 1. Find up to 10 anime needing episode generation without scanning the full episode table:
+    // Page candidate anime ordered by Ongoing -> trend_rank -> rating, then count episodes only for each page (50 IDs).
+    const animeNeedingEps = [];
+    const CANDIDATE_PAGE = 50;
+    for (let offset = 0; animeNeedingEps.length < 10 && offset < 500; offset += CANDIDATE_PAGE) {
+      const candidates = await d1All(
+        `SELECT id, title, kind, art, key_art, synopsis, source_ids, episode_total, status, sched_episode
+         FROM anime
+         WHERE status NOT IN ('Upcoming', 'NOT_YET_RELEASED')
+           AND (status = 'Ongoing' OR episode_total IS NOT NULL)
+         ORDER BY (CASE WHEN status = 'Ongoing' THEN 0 ELSE 1 END), (CASE WHEN trend_rank IS NOT NULL THEN 0 ELSE 1 END), trend_rank ASC, rating DESC
+         LIMIT ?1 OFFSET ?2`,
+        [CANDIDATE_PAGE, offset],
+      );
+      if (!candidates || candidates.length === 0) break;
+
+      const placeholders = candidates.map((_, idx) => `?${idx + 1}`).join(',');
+      const countRows = await d1All(
+        `SELECT anime_id, count(*) as current_episodes
+         FROM episode
+         WHERE anime_id IN (${placeholders})
+         GROUP BY anime_id`,
+        candidates.map((c) => c.id),
+      );
+      const countByAnime = new Map((countRows || []).map((r) => [r.anime_id, Number(r.current_episodes || 0)]));
+
+      for (const c of candidates) {
+        const cur = countByAnime.get(c.id) || 0;
+        const needs =
+          (c.status === 'Ongoing' && cur < (c.episode_total ?? 2000)) ||
+          (c.episode_total !== null && c.episode_total !== undefined && Number(c.episode_total) > cur);
+        if (needs) {
+          animeNeedingEps.push({ ...c, current_episodes: cur });
+          if (animeNeedingEps.length >= 10) break;
+        }
+      }
+    }
 
     console.log(`[sync-episodes] Found ${animeNeedingEps.length} candidate anime needing episode generation.`);
 
