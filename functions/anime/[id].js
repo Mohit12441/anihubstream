@@ -305,8 +305,10 @@ export async function onRequestGet(context) {
     `With built-in AniSkip technology, episode openings and endings are automatically detected to let you skip intros and outros seamlessly on desktop, tablet, and mobile devices.`
   );
 
+  const posterUrl = escapeHtml(card.art || card.key_art || '');
   const preHtml = `<main class="crawler-content" style="padding:2rem;max-width:850px;margin:0 auto;line-height:1.6;color:#e2e8f0;">` +
     `<h1>Watch ${safeTitle}${yearStr} Online Free</h1>` +
+    (posterUrl ? `<img src="${posterUrl}" alt="${safeTitle} Poster" width="300" height="420" loading="eager" style="border-radius:8px;margin:0.75rem 0;object-fit:cover;" />` : '') +
     (safeNative ? `<p class="native-title" lang="ja" style="font-size:1.15rem;color:#94a3b8;margin-top:-0.5rem;">${safeNative}</p>` : '') +
     `<div class="crawler-meta" style="display:flex;gap:0.75rem;margin:1rem 0;font-size:0.9rem;align-items:center;flex-wrap:wrap;">` +
       (ratingBadge || '') +
