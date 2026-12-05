@@ -1399,7 +1399,8 @@ ${topAnimeHtml}
     url.searchParams.has('sort') ||
     url.searchParams.has('tag') ||
     (url.searchParams.has('page') && path !== '/news');
-  const shouldNoIndex = isSearchPath || (hasFilterParams && path !== '/');
+  const isPagesDevHost = url.hostname.toLowerCase().endsWith('.pages.dev');
+  const shouldNoIndex = isPagesDevHost || isSearchPath || (hasFilterParams && path !== '/');
 
   if (shouldNoIndex) {
     rewriter = rewriter.on('meta[name="robots"]', {
