@@ -254,29 +254,24 @@ footer {
   }
 }
 
-/* Shimmer skeleton styling */
+/* Lightweight GPU-composited skeleton pulse (avoids transform/layer thrashing across grids) */
 .skel {
   position: relative;
   overflow: hidden;
-  background: var(--surface-2);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .skel__shimmer {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.08) 50%,
-    transparent 100%
-  );
-  transform: skewX(-20deg);
-  animation: shimmerSweep 1.6s ease-in-out infinite;
+  background: rgba(255, 255, 255, 0.04);
+  animation: skelOpacity 1.6s ease-in-out infinite;
 }
 
-@keyframes shimmerSweep {
-  0% { transform: translateX(-150%) skewX(-20deg); }
-  100% { transform: translateX(200%) skewX(-20deg); }
+@keyframes skelOpacity {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.85; }
 }
 
 .skel__meta {
@@ -289,9 +284,8 @@ footer {
 .skel__line {
   height: 12px;
   border-radius: var(--r-pill, 999px);
-  background: var(--surface-2);
-  position: relative;
-  overflow: hidden;
+  background: rgba(255, 255, 255, 0.07);
+  animation: skelOpacity 1.6s ease-in-out infinite;
 }
 
 .skel__line--title {
@@ -302,29 +296,10 @@ footer {
   width: 45%;
 }
 
-.skel__line::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
-  animation: shimmerSweep 1.6s ease-in-out infinite;
-}
-
-/* ---------- 8. Badge Animations & Button Ripples ---------- */
+/* ---------- 8. Static High-Contrast Badges & Buttons (no infinite box-shadow/left animations) ---------- */
 .badge--pulse,
 .acard__flag {
-  animation: badgePulse 3.2s ease-in-out infinite;
-}
-
-@keyframes badgePulse {
-  0%, 100% {
-    box-shadow: 0 4px 14px rgba(255, 31, 74, 0.4);
-    opacity: 1;
-  }
-  50% {
-    box-shadow: 0 4px 22px rgba(255, 31, 74, 0.75);
-    opacity: 0.88;
-  }
+  box-shadow: 0 4px 12px rgba(255, 31, 74, 0.35);
 }
 
 .acard__rating,
@@ -333,36 +308,11 @@ footer {
   overflow: hidden;
 }
 
-.acard__rating::after,
-.hero-slideshow__rank-badge::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -150%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.3) 50%,
-    transparent 100%
-  );
-  transform: skewX(-25deg);
-  animation: badgeShimmer 4s ease-in-out infinite;
-  pointer-events: none;
-}
-
-@keyframes badgeShimmer {
-  0%, 65% { left: -150%; }
-  100% { left: 200%; }
-}
-
 .btn--primary,
 .hero-slideshow__btn-watch {
   position: relative;
   overflow: hidden;
   box-shadow: 0 8px 24px rgba(255, 31, 74, 0.35);
-  animation: btnPulse 3.2s cubic-bezier(0.66, 0, 0, 1) infinite;
 }
 
 @keyframes btnPulse {

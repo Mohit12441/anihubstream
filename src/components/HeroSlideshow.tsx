@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Play, Pause, Info, ChevronLeft, ChevronRight, Flame, Star, Sparkles, Plus, Check, Film, Calendar, Clock, Tag } from 'lucide-react';
-import { Embers } from './Embers';
 import { artKeyUrl } from '../data/model';
 import type { Anime } from '../data/model';
 import { usePrefersReducedMotion } from '../lib/motion';
@@ -13,6 +12,18 @@ interface Props {
 }
 
 const AUTOPLAY_DELAY_MS = 6000;
+
+const HERO_CUSTOM_ART: Record<string, string> = {
+  'kusuriya-no-hitorigoto-3rd-season': '/hero/kusuriya-no-hitorigoto-3rd-season.jpg',
+  'steel-ball-run-jojos-bizarre-adventure-2nd-3rd-stage': '/hero/steel-ball-run-jojos-bizarre-adventure-2nd-3rd-stage.jpg',
+  'firefly-wedding': '/hero/firefly-wedding.jpg',
+  'one-piece': '/hero/one-piece.jpg',
+};
+
+function getHeroBgUrl(anime: Anime): string {
+  if (HERO_CUSTOM_ART[anime.id]) return HERO_CUSTOM_ART[anime.id];
+  return anime.key ? artKeyUrl(anime.key) : anime.poster ? artKeyUrl(anime.poster) : '';
+}
 
 export function HeroSlideshow({ items }: Props) {
   const reduced = usePrefersReducedMotion();
@@ -109,7 +120,7 @@ export function HeroSlideshow({ items }: Props) {
     const nextIdx = (currentIndex + 1) % count;
     const nextAnime = activeItems[nextIdx];
     if (nextAnime) {
-      const imgUrl = nextAnime.key ? artKeyUrl(nextAnime.key) : nextAnime.poster ? artKeyUrl(nextAnime.poster) : '';
+      const imgUrl = getHeroBgUrl(nextAnime);
       if (imgUrl) {
         const img = new Image();
         img.src = imgUrl;
@@ -120,11 +131,22 @@ export function HeroSlideshow({ items }: Props) {
   if (count === 0) {
     return (
       <section className="hero-slideshow hero-slideshow--empty" aria-label="Featured Anime Slideshow">
-        <div className="hero-slideshow__skeleton shell">
-          <div className="hero-slideshow__skeleton-pill" />
-          <div className="hero-slideshow__skeleton-title" />
-          <div className="hero-slideshow__skeleton-meta" />
-          <div className="hero-slideshow__skeleton-copy" />
+        <div className="hero-slideshow__inner shell">
+          <div className="hero-slideshow__skeleton">
+            <div className="hero-slideshow__skeleton-pill" />
+            <div className="hero-slideshow__skeleton-title" />
+            <div className="hero-slideshow__skeleton-meta" />
+            <div className="hero-slideshow__skeleton-copy" />
+            <div className="hero-slideshow__skeleton-actions">
+              <div className="hero-slideshow__skeleton-btn" />
+              <div className="hero-slideshow__skeleton-btn hero-slideshow__skeleton-btn--sm" />
+            </div>
+          </div>
+        </div>
+        <div className="hero-slideshow__genre-strip">
+          <div className="shell">
+            <div className="hero-slideshow__skeleton-strip" />
+          </div>
         </div>
       </section>
     );
@@ -181,7 +203,7 @@ export function HeroSlideshow({ items }: Props) {
       <div className="hero-slideshow__backdrop-layer">
         {activeItems.map((anime, idx) => {
           const isActive = idx === currentIndex;
-          const bgUrl = anime.key ? artKeyUrl(anime.key) : anime.poster ? artKeyUrl(anime.poster) : '';
+          const bgUrl = getHeroBgUrl(anime);
           return (
             <div
               key={anime.id}
@@ -206,7 +228,6 @@ export function HeroSlideshow({ items }: Props) {
       {/* Cinematic gradient overlays & vignettes */}
       <div className="hero-slideshow__scrim" />
       <div className="hero-slideshow__vignette" />
-      <Embers count={22} tone="crimson" className="hero-slideshow__embers" />
 
       {/* Japanese typography background branding */}
       <div className="vj hero-slideshow__vj" aria-hidden="true">
