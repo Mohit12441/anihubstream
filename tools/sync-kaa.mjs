@@ -79,7 +79,13 @@ function loadCatalogFromLocalDb() {
       'SELECT id, title, native, year, kind FROM anime',
     )
     .all();
-  return { db, rows };
+  const existingRows = db
+    .prepare(
+      "SELECT anime_id, provider_slug FROM anime_provider_mapping WHERE provider_id = 'kaa'",
+    )
+    .all();
+  const existingMap = new Map(existingRows.map((r) => [r.anime_id, r.provider_slug]));
+  return { db, rows, existingMap };
 }
 
 function loadCatalogFromRemoteD1() {
@@ -98,7 +104,26 @@ function loadCatalogFromRemoteD1() {
     { cwd: ROOT, encoding: 'utf8', maxBuffer: 50 * 1024 * 1024, shell: true },
   );
   const parsed = JSON.parse(out);
-  return parsed?.[0]?.results || [];
+  const rows = parsed?.[0]?.results || [];
+
+  const existingOut = execFileSync(
+    'npx',
+    [
+      'wrangler',
+      'd1',
+      'execute',
+      'anihub',
+      '--remote',
+      '--json',
+      '--command',
+      '"SELECT anime_id, provider_slug FROM anime_provider_mapping WHERE provider_id = \'kaa\'"',
+    ],
+    { cwd: ROOT, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024, shell: true },
+  );
+  const existingParsed = JSON.parse(existingOut);
+  const existingRows = existingParsed?.[0]?.results || [];
+  const existingMap = new Map(existingRows.map((r) => [r.anime_id, r.provider_slug]));
+  return { rows, existingMap };
 }
 
 function matchCatalog(kaaItems, animeRows) {
@@ -192,9 +217,12 @@ async function main() {
 
   let localDb = null;
   let animeRows = [];
+  let existingMap = new Map();
   if (remote) {
     console.log('[sync-kaa] Loading anime catalog from remote D1...');
-    animeRows = loadCatalogFromRemoteD1();
+    const remoteData = loadCatalogFromRemoteD1();
+    animeRows = remoteData.rows;
+    existingMap = remoteData.existingMap;
   } else {
     const local = loadCatalogFromLocalDb();
     if (!local) {
@@ -203,36 +231,54 @@ async function main() {
     }
     localDb = local.db;
     animeRows = local.rows;
+    existingMap = local.existingMap;
   }
 
-  console.log(`[sync-kaa] Matching against ${animeRows.length} D1 anime rows...`);
+  console.log(`[sync-kaa] Matching against ${animeRows.length} D1 anime rows (${existingMap.size} existing KAA mappings)...`);
   const matches = matchCatalog(items, animeRows);
-  console.log(`[sync-kaa] Matched ${matches.length} anime to KAA slugs.`);
+  const existingSlugs = new Map(Array.from(existingMap.entries()).map(([aid, slug]) => [slug, aid]));
+  const delta = matches.filter((m) => {
+    if (existingMap.get(m.animeId) === m.kaaSlug) return false;
+    const owner = existingSlugs.get(m.kaaSlug);
+    if (owner && owner !== m.animeId) return false;
+    return true;
+  });
+  console.log(`[sync-kaa] Matched ${matches.length} anime to KAA slugs (${delta.length} new/changed).`);
 
   if (dryRun) {
-    console.log('[sync-kaa] Sample matches:', matches.slice(0, 10));
+    console.log('[sync-kaa] Sample delta:', delta.slice(0, 10));
+    return;
+  }
+
+  if (delta.length === 0) {
+    console.log('[sync-kaa] 0 new or changed KAA mappings — skipping D1 writes.');
     return;
   }
 
   if (localDb) {
     const stmt = localDb.prepare(
-      `INSERT OR REPLACE INTO anime_provider_mapping (anime_id, provider_id, provider_slug, confidence, updated_at)
-       VALUES (?, 'kaa', ?, ?, unixepoch())`,
+      `INSERT INTO anime_provider_mapping (anime_id, provider_id, provider_slug, confidence, updated_at)
+       VALUES (?, 'kaa', ?, ?, unixepoch())
+       ON CONFLICT(anime_id, provider_id) DO UPDATE SET
+         provider_slug = excluded.provider_slug,
+         confidence = excluded.confidence,
+         updated_at = excluded.updated_at
+       WHERE anime_provider_mapping.provider_slug != excluded.provider_slug`,
     );
     localDb.exec('BEGIN');
-    for (const m of matches) {
+    for (const m of delta) {
       const conf = Math.min(1.0, Number((m.score / 125).toFixed(2)));
       stmt.run(m.animeId, m.kaaSlug, conf);
     }
     localDb.exec('COMMIT');
-    console.log(`[sync-kaa] Upserted ${matches.length} KAA mappings into local D1.`);
+    console.log(`[sync-kaa] Upserted ${delta.length} delta KAA mappings into local D1.`);
   }
 
-  if (remote && matches.length > 0) {
+  if (remote && delta.length > 0) {
     const CHUNK = 200;
     const tmpFile = resolve(ROOT, '.tmp-kaa-sync.sql');
-    for (let i = 0; i < matches.length; i += CHUNK) {
-      const slice = matches.slice(i, i + CHUNK);
+    for (let i = 0; i < delta.length; i += CHUNK) {
+      const slice = delta.slice(i, i + CHUNK);
       const values = slice
         .map((m) => {
           const conf = Math.min(1.0, Number((m.score / 125).toFixed(2)));
@@ -241,7 +287,7 @@ async function main() {
           return `('${safeId}', 'kaa', '${safeSlug}', ${conf}, unixepoch())`;
         })
         .join(',\n');
-      const sql = `INSERT OR REPLACE INTO anime_provider_mapping (anime_id, provider_id, provider_slug, confidence, updated_at) VALUES\n${values};`;
+      const sql = `INSERT INTO anime_provider_mapping (anime_id, provider_id, provider_slug, confidence, updated_at) VALUES\n${values}\nON CONFLICT(anime_id, provider_id) DO UPDATE SET\n  provider_slug = excluded.provider_slug,\n  confidence = excluded.confidence,\n  updated_at = excluded.updated_at\nWHERE anime_provider_mapping.provider_slug != excluded.provider_slug;`;
       writeFileSync(tmpFile, sql, 'utf8');
       execFileSync('npx', ['wrangler', 'd1', 'execute', 'anihub', '--remote', '-y', '--file', `"${tmpFile}"`], {
         cwd: ROOT,
@@ -250,7 +296,7 @@ async function main() {
       });
     }
     if (existsSync(tmpFile)) unlinkSync(tmpFile);
-    console.log(`[sync-kaa] Synced ${matches.length} KAA mappings to remote D1.`);
+    console.log(`[sync-kaa] Synced ${delta.length} delta KAA mappings to remote D1.`);
   }
 }
 
