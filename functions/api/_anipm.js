@@ -28,16 +28,9 @@ const ANIPM_META_CACHE = new Map();
 const ANIPM_CACHE_TTL = 30 * 60 * 1000;
 
 const DESKTOP_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36';
-const ALWAYS_EMBED = new Set(['p2']);
 
-const parseApSource = (url) => {
-  const m = /\/embed\/ani\/(\d+)\/(\d+)\/(sub|dub)\b/.exec(url || '');
-  return m ? { anilistId: +m[1], ep: +m[2], audio: m[3] } : null;
-};
-
-async function resolveTargetAnilistId({ anilistId, title = '', slug = '', baseUrl = '' }) {
-  const parsedAp = parseApSource(baseUrl);
-  let targetAnilist = parsedAp?.anilistId || (anilistId ? Number(anilistId) : 0);
+async function resolveTargetAnilistId({ anilistId, title = '', slug = '' }) {
+  let targetAnilist = anilistId ? Number(anilistId) : 0;
   if (!targetAnilist && /^\d+$/.test(String(slug))) {
     targetAnilist = Number(slug);
   }
@@ -307,8 +300,7 @@ export async function resolveAniPmEmbedFallback({
   slug = '',
   baseUrl = '',
 }) {
-  const parsedAp = parseApSource(baseUrl);
-  const targetAnilist = await resolveTargetAnilistId({ anilistId, title, slug, baseUrl });
+  const targetAnilist = await resolveTargetAnilistId({ anilistId, title, slug });
   if (!targetAnilist && !baseUrl) {
     return {
       status: 'unavailable',
@@ -316,7 +308,7 @@ export async function resolveAniPmEmbedFallback({
     };
   }
 
-  const epNum = parsedAp?.ep || Number.parseInt(String(ep || 1).replace(/\D+/g, ''), 10) || 1;
+  const epNum = Number.parseInt(String(ep || 1).replace(/\D+/g, ''), 10) || 1;
   const wantDub = String(audio).toLowerCase() === 'dub';
   const candidates = wantDub ? ['dub', 'sub'] : ['sub'];
 
@@ -348,107 +340,4 @@ export async function resolveAniPmEmbedFallback({
     status: 'unavailable',
     unavailableReason: 'AniPM embed probe failed for this episode.',
   };
-}
-
-/**
- * Queries cno.to episode sources for a TMDB ID, marking HLS sources hidden unless Settlar referer probe succeeds.
- */
-export async function probeCnoSources({ tmdbId, season = 1, ep = 1, audio = 'sub', startSec = 0, probeSettlar = false }) {
-  if (!tmdbId) return { status: 'unavailable', sources: [], settlarDirectOk: false, reason: 'missing-tmdb-id' };
-  try {
-    const res = await fetch(`https://cno.to/api/tv/${tmdbId}/episode/${season}/${ep}`, {
-      headers: { 'User-Agent': DESKTOP_UA, 'Accept': 'application/json' },
-      signal: AbortSignal.timeout(3500),
-    });
-    if (!res.ok) return { status: 'unavailable', sources: [], settlarDirectOk: false, reason: `http-${res.status}` };
-    const data = await res.json();
-    const rawSources = Array.isArray(data?.sources) ? data.sources : [];
-    if (!rawSources.length) return { status: 'unavailable', sources: [], settlarDirectOk: false, reason: 'empty-sources' };
-
-    const hasDub = rawSources.some((s) => s.channel === 'dub');
-    const wantChannel = String(audio).toLowerCase() === 'dub' && hasDub ? 'dub' : 'sub';
-
-    let settlarDirectOk = false;
-    if (probeSettlar) {
-      const s18 = rawSources.find((s) => s.kind === 'hls' && String(s.url || '').includes('/api/s/18/'));
-      if (s18) {
-        try {
-          const masterTxt = await (await fetch(`https://cno.to${s18.url}`, {
-            headers: { 'User-Agent': DESKTOP_UA, 'Referer': 'https://cno.to/' },
-            signal: AbortSignal.timeout(2500),
-          })).text();
-          const firstMedia = masterTxt.split('\n').find((l) => l.trim().startsWith('/api/v/'));
-          if (firstMedia) {
-            const mediaTxt = await (await fetch(`https://cno.to${firstMedia.trim()}`, {
-              headers: { 'User-Agent': DESKTOP_UA, 'Referer': 'https://cno.to/' },
-              signal: AbortSignal.timeout(2500),
-            })).text();
-            const seg = mediaTxt.split('\n').find((l) => l.trim().startsWith('http'));
-            if (seg) {
-              const segRes = await fetch(seg.trim(), {
-                headers: {
-                  'User-Agent': DESKTOP_UA,
-                  'Referer': 'https://embed.settlar.io/',
-                  'Origin': 'https://embed.settlar.io',
-                  'Accept': '*/*',
-                },
-                signal: AbortSignal.timeout(2500),
-              });
-              settlarDirectOk = segRes.ok;
-            }
-          }
-        } catch {}
-      }
-    }
-
-    const mapped = rawSources.map((src) => {
-      if (src.anipm && src.kind === 'embed') {
-        const u = new URL(src.url);
-        const parts = u.pathname.split('/').filter(Boolean);
-        if (parts[0] === 'embed' && parts[1] === 'ani' && parts.length >= 5) {
-          parts[4] = wantChannel;
-          u.pathname = '/' + parts.join('/');
-        }
-        if (startSec > 0) u.searchParams.set(src.seek?.param || 'start', String(Math.floor(startSec)));
-        return {
-          id: src.id,
-          kind: 'embed',
-          label: src.label || 'Anime Player',
-          channel: wantChannel,
-          url: u.toString(),
-          seekParam: src.seek?.param || 'start',
-          note: src.note || '',
-          native: false,
-          hidden: false,
-        };
-      }
-      if (src.kind === 'hls') {
-        const fullUrl = src.url?.startsWith('http') ? src.url : `https://cno.to${src.url}`;
-        return {
-          id: src.id,
-          kind: 'hls',
-          label: src.label,
-          channel: src.channel || (String(src.note || '').toLowerCase().includes('dub') ? 'dub' : 'sub'),
-          url: fullUrl,
-          ownSubtitles: Boolean(src.ownSubtitles),
-          note: src.note || '',
-          native: settlarDirectOk,
-          hidden: !settlarDirectOk && !ALWAYS_EMBED.has(String(src.id || '').split('-')[0]),
-        };
-      }
-      return {
-        id: src.id,
-        kind: src.kind || 'embed',
-        label: src.label,
-        url: src.url,
-        seekParam: src.seek?.param,
-        native: false,
-        hidden: !settlarDirectOk && !ALWAYS_EMBED.has(String(src.id || '').split('-')[0]),
-      };
-    });
-
-    return { status: 'ready', settlarDirectOk, sources: mapped };
-  } catch {
-    return { status: 'unavailable', sources: [] };
-  }
 }

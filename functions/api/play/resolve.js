@@ -3,7 +3,7 @@ import { HttpError, buildAudioTracks, cleanDisplayTitle, deriveSlugCandidates, e
 import { resolveMegaplayDirect, isMegaplayTokenValid } from '../_megaplay.js';
 import { resolveZokoEmbedEdge } from '../hianime/_zoko.js';
 import { resolveHiAnimeV2Direct } from '../hianime/_hianime_v2.js';
-import { resolveAniPmBetaDirect, resolveAniPmEmbedFallback, probeCnoSources } from '../_anipm.js';
+import { resolveAniPmBetaDirect, resolveAniPmEmbedFallback } from '../_anipm.js';
 import { resolveAniWatchDirect } from '../_aniwatch.js';
 import { hdrezkaMeta, rezkaFetch, parseStreams, searchRezka } from '../../_lib/hdrezka.js';
 import { resolveHindiFlixStream } from '../../_lib/hindiflix.js';
@@ -221,52 +221,6 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
               subtitles: [],
               quality: '1080p',
             }
-          });
-        }
-
-        if (provider === 'cno') {
-          const tmdbId = Number(url.searchParams.get('tmdb_id') || (/^\d+$/.test(animeIdParam) ? animeIdParam : 0));
-          const season = Number(url.searchParams.get('season') || 1) || 1;
-          const startSec = Number(url.searchParams.get('start') || 0) || 0;
-          const probeSettlar = url.searchParams.get('probe_settlar') === '1';
-          const cnoRes = await probeCnoSources({
-            tmdbId,
-            season,
-            ep,
-            audio: audio === 'dub' ? 'dub' : 'sub',
-            startSec,
-            probeSettlar,
-          });
-          const primary = cnoRes.sources?.find((s) => !s.hidden) || null;
-          return ok({
-            server: primary
-              ? {
-                  id: primary.id,
-                  provider: 'cno',
-                  name: primary.label || 'Anime Player',
-                  status: 'ready',
-                  kind: primary.kind,
-                  type: primary.kind,
-                  streamUrl: primary.url,
-                  audio: primary.channel || (audio === 'dub' ? 'dub' : 'sub'),
-                  seekParam: primary.seekParam || 'start',
-                  native: Boolean(primary.native),
-                  audioTracks: [],
-                  subtitles: [],
-                  quality: '1080p',
-                }
-              : {
-                  id: 'cno:unavailable',
-                  provider: 'cno',
-                  name: 'CNO',
-                  status: 'unavailable',
-                  streamUrl: null,
-                  audio: audio === 'dub' ? 'dub' : 'sub',
-                  audioTracks: [],
-                  subtitles: [],
-                },
-            sources: cnoRes.sources || [],
-            settlarDirectOk: Boolean(cnoRes.settlarDirectOk),
           });
         }
 
