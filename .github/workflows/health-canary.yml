@@ -10,7 +10,7 @@ name: health-canary
 
 on:
   schedule:
-    - cron: '0 */12 * * *'
+    - cron: '19 4,16 * * *'
   workflow_dispatch:
 
 permissions: {}

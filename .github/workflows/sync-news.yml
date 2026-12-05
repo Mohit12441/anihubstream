@@ -2,8 +2,8 @@ name: Sync Trending Anime News
 
 on:
   schedule:
-    # Runs every 4 hours at :23 past the hour (avoids GitHub Actions :00 queue spikes/drops)
-    - cron: '23 */4 * * *'
+    # Explicit off-peak UTC hours (avoids :00 / */N cron drops and saves CI minutes)
+    - cron: '23 3,15 * * *'
   workflow_dispatch:
 
 permissions:
