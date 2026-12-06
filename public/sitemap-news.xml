@@ -2,6 +2,30 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://anihubstream.com/news/black-clover-season-2-episode-10-review</loc>
+    <lastmod>2026-12-06</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-06T00:00:12.000Z</news:publication_date>
+      <news:title>Black Clover Season 2, Episode 10 Review</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/dragon-ball-unearths-rare-33-year-old-artwork-of-super-saiyan-gohan</loc>
+    <lastmod>2026-12-05</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-05T23:00:11.000Z</news:publication_date>
+      <news:title>Dragon Ball Unearths Rare 33-Year-Old Artwork of Super Saiyan Gohan</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://anihubstream.com/news/7-unwatchable-modern-anime-that-were-once-considered-masterpieces</loc>
     <lastmod>2026-12-05</lastmod>
     <news:news>
@@ -1247,18 +1271,6 @@
       </news:publication>
       <news:publication_date>2026-12-04T00:15:12.000Z</news:publication_date>
       <news:title>5 Anime With Better Fantasy Worlds Than Howl's Moving Castle</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/solo-levelings-new-episode-teases-omniscient-readers-viewpoint-anime</loc>
-    <lastmod>2026-12-03</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-03T23:50:11.000Z</news:publication_date>
-      <news:title>Solo Leveling's New Episode Teases Omniscient Reader's Viewpoint Anime</news:title>
     </news:news>
   </url>
 </urlset>
