@@ -2,6 +2,18 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://anihubstream.com/news/studio-ghiblis-my-neighbor-totoro-returns-with-a-timeless-release</loc>
+    <lastmod>2026-12-06</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-06T23:00:11.000Z</news:publication_date>
+      <news:title>Studio Ghibli's My Neighbor Totoro Returns With a Timeless Release</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://anihubstream.com/news/7-long-running-anime-series-with-no-bad-episodes-ranked</loc>
     <lastmod>2026-12-06</lastmod>
     <news:news>
@@ -167,6 +179,18 @@
       </news:publication>
       <news:publication_date>2026-12-06T17:00:11.000Z</news:publication_date>
       <news:title>Pokémon Celebrates 30 Years of Its Original Starters With Brand-New</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/netflix-will-stream-the-guy-she-was-interested-in-wasnt-a-guy-at</loc>
+    <lastmod>2026-12-06</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-06T16:45:06.000Z</news:publication_date>
+      <news:title>Netflix Will Stream The Guy She Was Interested In Wasn’t a Guy At</news:title>
     </news:news>
   </url>
   <url>
@@ -971,66 +995,6 @@
       </news:publication>
       <news:publication_date>2026-12-05T00:15:11.000Z</news:publication_date>
       <news:title>4 Long-Running Anime Series That Are 10/10 Masterpieces</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/10-greatest-anime-series-since-2000-ranked</loc>
-    <lastmod>2026-12-04</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-04T23:45:11.000Z</news:publication_date>
-      <news:title>10 Greatest Anime Series Since 2000, Ranked</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/hidive-acquires-wit-studios-original-sci-fi-anime-lona-to</loc>
-    <lastmod>2026-12-04</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-04T23:45:00.000Z</news:publication_date>
-      <news:title>HIDIVE Acquires WIT STUDIO's Original Sci-Fi Anime LONA to</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/the-dangers-in-my-heart-season-3-to-stream-on-hidive-in-april-2027</loc>
-    <lastmod>2026-12-04</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-04T23:15:00.000Z</news:publication_date>
-      <news:title>The Dangers in My Heart Season 3 to Stream on HIDIVE in April 2027</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/prism-shell-licenses-three-girls-love-manga-titles-for-spring-2027</loc>
-    <lastmod>2026-12-04</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-04T23:02:00.000Z</news:publication_date>
-      <news:title>Prism Shell Licenses Three Girls’ Love Manga Titles for Spring 2027</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/manga-mavericks-books-licenses-master-soushen-the-spirit-medium</loc>
-    <lastmod>2026-12-04</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-04T23:00:00.000Z</news:publication_date>
-      <news:title>Manga Mavericks Books Licenses Master Soushen The Spirit Medium</news:title>
     </news:news>
   </url>
 </urlset>

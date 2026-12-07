@@ -1,5 +1,37 @@
 [
   {
+    "id": "ac93d4b9fb85",
+    "title": "Studio Ghibli's My Neighbor Totoro Returns With a Timeless Release",
+    "originalTitle": "Studio Ghibli's My Neighbor Totoro Returns With a Timeless Release Ahead of 2027",
+    "slug": "studio-ghiblis-my-neighbor-totoro-returns-with-a-timeless-release",
+    "source": "CBR Anime",
+    "sourceUrl": "https://www.cbr.com/studio-ghibli-my-neighbor-totoro-perpetual-calendar-return/",
+    "publishedAt": "2026-12-06T23:00:11.000Z",
+    "timestamp": 1796598011000,
+    "format": "Anime",
+    "category": "Anime Franchise Update",
+    "imageUrl": "https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/05/mei-and-satsuki-fishing-on-a-branch-with-totoro.jpg",
+    "studio": null,
+    "staff": [],
+    "voiceCast": [],
+    "sourceMaterial": null,
+    "matchedAnime": {
+      "title": "My Neighbor Totoro",
+      "slug": "my-neighbor-totoro",
+      "streamUrl": "/anime/my-neighbor-totoro",
+      "art": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx523-fErBvxOHP7IX.jpg",
+      "rating": 8.1,
+      "genres": [
+        "adventure",
+        "fantasy",
+        "slice-of-life",
+        "supernatural"
+      ]
+    },
+    "editorialSummary": "Production updates surrounding Studio Ghibli's My Neighbor Totoro Returns With a Timeless Release Ahead of 2027 have been officially unveiled. The continued trajectory of My Neighbor Totoro reflects the franchise's formidable staying power, combining rigorous visual craftsmanship with deeply compelling storytelling. Ahead of the announced premiere, anime enthusiasts looking to revisit pivotal franchise moments can enjoy ad-light, uninterrupted playback across every episode of My Neighbor Totoro on AniHubStream. Official promotional materials, cast details, and coverage sourced from CBR Anime.",
+    "wordCount": 79
+  },
+  {
     "id": "325af586a7aa",
     "title": "7 Long-Running Anime Series With No Bad Episodes, Ranked",
     "originalTitle": "7 Long-Running Anime Series With No Bad Episodes, Ranked",
@@ -470,6 +502,26 @@
     },
     "editorialSummary": "The creative team behind Pokémon has shared fresh details. This announcement directly impacts the global community following Pokémon. Production timelines, voice cast reprisals, and international simulcast arrangements remain focal points for fans eager to see key story arcs animated with cinematic fidelity. With anticipation building for this next chapter, fans can stream the complete animated series in full 1080p high definition—featuring dual audio options and accurate subtitles—over on AniHubStream's dedicated episode hub for Pokémon. Full reporting and official production announcements originally published by CBR Anime.",
     "wordCount": 85
+  },
+  {
+    "id": "d3c0252b6e45",
+    "title": "Netflix Will Stream The Guy She Was Interested In Wasn’t a Guy At",
+    "originalTitle": "Netflix Will Stream The Guy She Was Interested In Wasn’t a Guy At All in Some Parts of Asia",
+    "slug": "netflix-will-stream-the-guy-she-was-interested-in-wasnt-a-guy-at",
+    "source": "Anime Trending",
+    "sourceUrl": "https://anitrendz.net/news/2026/12/06/netflix-will-stream-the-guy-she-was-interested-in-wasnt-a-guy-at-all-in-some-parts-of-asia/?utm_source=rss&utm_medium=rss&utm_campaign=netflix-will-stream-the-guy-she-was-interested-in-wasnt-a-guy-at-all-in-some-parts-of-asia",
+    "publishedAt": "2026-12-06T16:45:06.000Z",
+    "timestamp": 1796575506000,
+    "format": "Anime",
+    "category": "Anime News",
+    "imageUrl": "https://i0.wp.com/anitrendz.net/news/wp-content/uploads/2026/12/The-Guy-She-Was-Interested-In-Wasnt-a-Guy-At-All-trailer-1-screenshot.png?fit=1920%2C1080&ssl=1",
+    "studio": null,
+    "staff": [],
+    "voiceCast": [],
+    "sourceMaterial": null,
+    "matchedAnime": null,
+    "editorialSummary": "Broadcasters and industry partners have announced major news regarding Netflix Will Stream The Guy She Was Interested In Wasn’t a Guy At All in Some Parts of Asia. Industry observers note that sustained collaboration between animation studios and international distribution partners continues to elevate seasonal broadcast quality worldwide. Whether discovering new seasonal releases or revisiting classic series, AniHubStream's streaming platform delivers fast, uninterrupted playback with high-definition multi-source streams. Source verification and official Japanese press releases tracked via Anime Trending.",
+    "wordCount": 79
   },
   {
     "id": "33069835cc54",
@@ -1113,10 +1165,60 @@
     "format": "Anime",
     "category": "Anime Franchise Update",
     "imageUrl": "https://i0.wp.com/anitrendz.net/news/wp-content/uploads/2026/12/Demon-Slayer-Kimetsu-no-Yaiba-Infinity-Castle-I-Deluxe-Edition-Blu-ray-box-art-white-bg-e1796517840220.jpg?fit=1257%2C708&ssl=1",
-    "studio": null,
-    "staff": [],
-    "voiceCast": [],
-    "sourceMaterial": null,
+    "studio": "ufotable",
+    "staff": [
+      {
+        "role": "Original Creator",
+        "name": "Koyoharu Gotouge"
+      },
+      {
+        "role": "Chief Director",
+        "name": "Hikaru Kondou"
+      },
+      {
+        "role": "Director",
+        "name": "Haruo Sotozaki"
+      },
+      {
+        "role": "Character Design",
+        "name": "Akira Matsushima"
+      },
+      {
+        "role": "Sub Character Design",
+        "name": "Youko Kajiyama"
+      },
+      {
+        "role": "Sub Character Design",
+        "name": "Miyuki Satou"
+      }
+    ],
+    "voiceCast": [
+      {
+        "character": "Tanjirou Kamado",
+        "actor": "Natsuki Hanae",
+        "voiceActor": "Natsuki Hanae",
+        "name": "Natsuki Hanae"
+      },
+      {
+        "character": "Zenitsu Agatsuma",
+        "actor": "Hiro Shimono",
+        "voiceActor": "Hiro Shimono",
+        "name": "Hiro Shimono"
+      },
+      {
+        "character": "Giyuu Tomioka",
+        "actor": "Takahiro Sakurai",
+        "voiceActor": "Takahiro Sakurai",
+        "name": "Takahiro Sakurai"
+      },
+      {
+        "character": "Shinobu Kochou",
+        "actor": "Saori Hayami",
+        "voiceActor": "Saori Hayami",
+        "name": "Saori Hayami"
+      }
+    ],
+    "sourceMaterial": "MANGA",
     "matchedAnime": {
       "title": "Demon Slayer: Kimetsu no Yaiba Infinity Castle",
       "slug": "demon-slayer-kimetsu-no-yaiba-the-movie-infinity-castle",
@@ -1131,8 +1233,8 @@
         "supernatural"
       ]
     },
-    "editorialSummary": "A notable production bulletin has arrived for Demon Slayer: Kimetsu no Yaiba Infinity Castle, outlining key releases and scheduling. This announcement directly impacts the global community following Demon Slayer: Kimetsu no Yaiba Infinity Castle. Production timelines, voice cast reprisals, and international simulcast arrangements remain focal points for fans eager to see key story arcs animated with cinematic fidelity. With anticipation building for this next chapter, fans can stream the complete animated series in full 1080p high definition—featuring dual audio options and accurate subtitles—over on AniHubStream's dedicated episode hub for Demon Slayer: Kimetsu no Yaiba Infinity Castle. Full reporting and official production announcements originally published by Anime Trending.",
-    "wordCount": 107
+    "editorialSummary": "A notable production bulletin has arrived for Demon Slayer: Kimetsu no Yaiba Infinity Castle, outlining key releases and scheduling. Animation production is spearheaded by ufotable, featuring key leadership under Original Creator Koyoharu Gotouge, originating from MANGA, holding a strong 8.6/10 community rating. This announcement directly impacts the global community following Demon Slayer: Kimetsu no Yaiba Infinity Castle. Production timelines, voice cast reprisals, and international simulcast arrangements remain focal points for fans eager to see key story arcs animated with cinematic fidelity. With anticipation building for this next chapter, fans can stream the complete animated series in full 1080p high definition—featuring dual audio options and accurate subtitles—over on AniHubStream's dedicated episode hub for Demon Slayer: Kimetsu no Yaiba Infinity Castle. Full reporting and official production announcements originally published by Anime Trending.",
+    "wordCount": 130
   },
   {
     "id": "b8f888734257",
@@ -2065,63 +2167,13 @@
     "format": "Anime",
     "category": "Anime News",
     "imageUrl": "https://cdn.myanimelist.net/s/common/uploaded_files/1796469496-275ce22511b189177c2d2a04a347f86e.jpeg",
-    "studio": "BENTEN Film",
-    "staff": [
-      {
-        "role": "Original Story",
-        "name": "Aito Aoyagi"
-      },
-      {
-        "role": "Director",
-        "name": "Itsurou Kawasaki"
-      },
-      {
-        "role": "Character Design",
-        "name": "Yuuko Yahiro"
-      },
-      {
-        "role": "Character Design",
-        "name": "Manami Minakata"
-      },
-      {
-        "role": "Art Director",
-        "name": "Hiroshi Katou"
-      },
-      {
-        "role": "Art Director",
-        "name": "Izumi Hoki"
-      }
-    ],
-    "voiceCast": [
-      {
-        "character": "Akazukin",
-        "actor": "Yume Miyamoto",
-        "voiceActor": "Yume Miyamoto",
-        "name": "Yume Miyamoto"
-      },
-      {
-        "character": "Pinocchio",
-        "actor": "Akira Sekine",
-        "voiceActor": "Akira Sekine",
-        "name": "Akira Sekine"
-      },
-      {
-        "character": "Jill",
-        "actor": "Takuya Satou",
-        "voiceActor": "Takuya Satou",
-        "name": "Takuya Satou"
-      },
-      {
-        "character": "Antonio",
-        "actor": "Atsushi Tamaru",
-        "voiceActor": "Atsushi Tamaru",
-        "name": "Atsushi Tamaru"
-      }
-    ],
-    "sourceMaterial": "OTHER",
+    "studio": null,
+    "staff": [],
+    "voiceCast": [],
+    "sourceMaterial": null,
     "matchedAnime": null,
-    "editorialSummary": "The creative team behind 'Akazukin, Tabi no Tochuu de Shitai to Deau.' Reveals Additional Cast, Theme Songs, Second Promo has shared fresh details. Animation production is spearheaded by BENTEN Film, featuring key leadership under Original Story Aito Aoyagi, originating from OTHER. As the anime industry continues its global expansion, developments regarding production committees, streaming licensing, animation studio workflows, and seasonal schedules offer valuable foresight into upcoming programming trends. AniHubStream monitors ongoing Japanese broadcast updates to ensure international audiences have access to synchronized episode schedules, official streaming metadata, and timely announcements across all major seasonal titles with zero disruptive takeovers. Full reporting and official production announcements originally published by MyAnimeList.",
-    "wordCount": 109
+    "editorialSummary": "The creative team behind 'Akazukin, Tabi no Tochuu de Shitai to Deau.' Reveals Additional Cast, Theme Songs, Second Promo has shared fresh details. As the anime industry continues its global expansion, developments regarding production committees, streaming licensing, animation studio workflows, and seasonal schedules offer valuable foresight into upcoming programming trends. AniHubStream monitors ongoing Japanese broadcast updates to ensure international audiences have access to synchronized episode schedules, official streaming metadata, and timely announcements across all major seasonal titles with zero disruptive takeovers. Full reporting and official production announcements originally published by MyAnimeList.",
+    "wordCount": 91
   },
   {
     "id": "6046cd63c5da",
@@ -2155,60 +2207,10 @@
     "format": "Manga",
     "category": "Manga Franchise Update",
     "imageUrl": "https://cdn.myanimelist.net/s/common/uploaded_files/1796463834-742463d9481720a5ada8e33a98b6578b.jpeg",
-    "studio": "Studio Hibari",
-    "staff": [
-      {
-        "role": "Original Creator",
-        "name": "Yura Urushibara"
-      },
-      {
-        "role": "Director  ",
-        "name": "Ato Nonaka"
-      },
-      {
-        "role": "Assistant Director",
-        "name": "Hiroyuki Hashimoto"
-      },
-      {
-        "role": "Series Composition",
-        "name": "Yukie Sugawara"
-      },
-      {
-        "role": "Character Design",
-        "name": "Ryouko Amisaki"
-      },
-      {
-        "role": "Art Director",
-        "name": "Scott MacDonald"
-      }
-    ],
-    "voiceCast": [
-      {
-        "character": "Shiki Ichinose",
-        "actor": "Kazuki Ura",
-        "voiceActor": "Kazuki Ura",
-        "name": "Kazuki Ura"
-      },
-      {
-        "character": "Naito Mudano",
-        "actor": "Hiroshi Kamiya",
-        "voiceActor": "Hiroshi Kamiya",
-        "name": "Hiroshi Kamiya"
-      },
-      {
-        "character": "Jin Kougasaki",
-        "actor": "Koutarou Nishiyama",
-        "voiceActor": "Koutarou Nishiyama",
-        "name": "Koutarou Nishiyama"
-      },
-      {
-        "character": "Ikari Yaoroshi",
-        "actor": "Shougo Sakata",
-        "voiceActor": "Shougo Sakata",
-        "name": "Shougo Sakata"
-      }
-    ],
-    "sourceMaterial": "MANGA",
+    "studio": null,
+    "staff": [],
+    "voiceCast": [],
+    "sourceMaterial": null,
     "matchedAnime": {
       "title": "TOUGEN ANKI",
       "slug": "tougen-anki",
@@ -2221,8 +2223,8 @@
         "supernatural"
       ]
     },
-    "editorialSummary": "Fresh coverage on 'Tougen Anki: Nikko Kegon no Taki-hen' Announces Supporting Cast Pair confirms upcoming plans across Japanese television and international streaming platforms. Animation production is spearheaded by Studio Hibari, featuring key leadership under Original Creator Yura Urushibara, originating from MANGA, holding a strong 6.8/10 community rating. Expectations remain high for TOUGEN ANKI as production committees harmonize seasonal schedules with worldwide streaming releases, ensuring seamless access across global territories. Viewers eager to catch up on earlier seasons before the upcoming release can tune in to the high-quality Japanese broadcast and English dub streams directly on AniHubStream. Source verification and official Japanese press releases tracked via MyAnimeList.",
-    "wordCount": 106
+    "editorialSummary": "Fresh coverage on 'Tougen Anki: Nikko Kegon no Taki-hen' Announces Supporting Cast Pair confirms upcoming plans across Japanese television and international streaming platforms. Expectations remain high for TOUGEN ANKI as production committees harmonize seasonal schedules with worldwide streaming releases, ensuring seamless access across global territories. Viewers eager to catch up on earlier seasons before the upcoming release can tune in to the high-quality Japanese broadcast and English dub streams directly on AniHubStream. Source verification and official Japanese press releases tracked via MyAnimeList.",
+    "wordCount": 82
   },
   {
     "id": "fbe7eea5bde1",
@@ -3963,169 +3965,5 @@
     },
     "editorialSummary": "Fresh coverage on Blue Box Final Manga Volume Released Alongside Special Trailer Featuring Anime Voice Cast confirms upcoming plans across Japanese television and international streaming platforms. Animation production is spearheaded by Telecom Animation Film, featuring key leadership under Original Creator Kouji Miura, originating from MANGA, holding a strong 8.1/10 community rating. As the manga storyline progresses, enthusiasm among the global fandom continues to climb, sparking widespread speculation regarding upcoming animated projects. Viewers tracking Blue Box can stream the complete animated series in full 1080p high definition—featuring dual audio options and accurate subtitles—over on AniHubStream's dedicated episode hub. Verified reporting and initial broadcast schedules confirmed through Anime Corner.",
     "wordCount": 107
-  },
-  {
-    "id": "119958cfb13c",
-    "title": "STEEL BALL RUN JoJo's Bizarre Adventure 4th Stage Trailer Revealed",
-    "originalTitle": "STEEL BALL RUN JoJo's Bizarre Adventure 4th Stage Trailer Revealed, Returns June 25, 2027 With New Weekly Episodes",
-    "slug": "steel-ball-run-jojos-bizarre-adventure-4th-stage-trailer-revealed",
-    "source": "Anime Corner",
-    "sourceUrl": "https://animecorner.me/steel-ball-run-jojos-bizarre-adventure-4th-stage-trailer-revealed-returns-june-25-2027-with-new-weekly-episodes/",
-    "publishedAt": "2026-12-04T08:46:00.000Z",
-    "timestamp": 1796373960000,
-    "format": "Anime",
-    "category": "Anime Franchise Update",
-    "imageUrl": "https://static.animecorner.me/2026/12/1796373890-f6bc465b8d651e292a6c8533dfc4c216-1024x576.png",
-    "studio": "APPP",
-    "staff": [
-      {
-        "role": "Original Creator",
-        "name": "Hirohiko Araki"
-      },
-      {
-        "role": "Director",
-        "name": "Hiroyuki Kitakubo"
-      },
-      {
-        "role": "Character Design",
-        "name": "Junichi Hayama"
-      },
-      {
-        "role": "Mechanical Design",
-        "name": "Satoshi Shishido"
-      },
-      {
-        "role": "Art Director",
-        "name": "Youichi Nangou"
-      },
-      {
-        "role": "Director of Photography",
-        "name": "Hideo Okazaki"
-      }
-    ],
-    "voiceCast": [
-      {
-        "character": "Joutarou Kuujou",
-        "actor": "Juurouta Kosugi",
-        "voiceActor": "Juurouta Kosugi",
-        "name": "Juurouta Kosugi"
-      },
-      {
-        "character": "Dio Brando",
-        "actor": "Nobuo Tanaka",
-        "voiceActor": "Nobuo Tanaka",
-        "name": "Nobuo Tanaka"
-      },
-      {
-        "character": "Jean-Pierre Polnareff",
-        "actor": "Katsuji Mori",
-        "voiceActor": "Katsuji Mori",
-        "name": "Katsuji Mori"
-      },
-      {
-        "character": "Joseph Joestar",
-        "actor": "Chikao Ootsuka",
-        "voiceActor": "Chikao Ootsuka",
-        "name": "Chikao Ootsuka"
-      }
-    ],
-    "sourceMaterial": "MANGA",
-    "matchedAnime": {
-      "title": "JoJo's Bizarre Adventure",
-      "slug": "jojos-bizarre-adventure",
-      "streamUrl": "/anime/jojos-bizarre-adventure",
-      "art": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx666-kYzXvKlUbeMP.jpg",
-      "rating": 7.3,
-      "genres": [
-        "action",
-        "adventure",
-        "drama",
-        "horror",
-        "supernatural"
-      ]
-    },
-    "editorialSummary": "Production updates surrounding STEEL BALL RUN JoJo's Bizarre Adventure 4th Stage Trailer Revealed, Returns June 25, 2027 With New Weekly Episodes have been officially unveiled. Animation production is spearheaded by APPP, featuring key leadership under Original Creator Hirohiko Araki, originating from MANGA, holding a strong 7.3/10 community rating. The continued trajectory of JoJo's Bizarre Adventure reflects the franchise's formidable staying power, combining rigorous visual craftsmanship with deeply compelling storytelling. Ahead of the announced premiere, anime enthusiasts looking to revisit pivotal franchise moments can enjoy ad-light, uninterrupted playback across every episode of JoJo's Bizarre Adventure on AniHubStream. Official promotional materials, cast details, and coverage sourced from Anime Corner.",
-    "wordCount": 107
-  },
-  {
-    "id": "2784b9781a8a",
-    "title": "Horimiya Celebrates 15th Anniversary With New Illustrations, Pop-Up",
-    "originalTitle": "Horimiya Celebrates 15th Anniversary With New Illustrations, Pop-Up Shops in Japan",
-    "slug": "horimiya-celebrates-15th-anniversary-with-new-illustrations-pop-up",
-    "source": "Anime Corner",
-    "sourceUrl": "https://animecorner.me/horimiya-celebrates-15th-anniversary-with-new-illustrations-pop-up-shops-in-japan/",
-    "publishedAt": "2026-12-04T08:13:45.000Z",
-    "timestamp": 1796372025000,
-    "format": "Anime",
-    "category": "Anime Franchise Update",
-    "imageUrl": "https://static.animecorner.me/2026/12/1796371921-f493eba7347dc699da676d1308cfa2ed-1024x576.png",
-    "studio": "CloverWorks",
-    "staff": [
-      {
-        "role": "Original Story",
-        "name": "HERO"
-      },
-      {
-        "role": "Original Character Design",
-        "name": "Daisuke Hagiwara"
-      },
-      {
-        "role": "Director",
-        "name": "Masashi Ishihama"
-      },
-      {
-        "role": "Series Composition",
-        "name": "Takao Yoshioka"
-      },
-      {
-        "role": "Character Design",
-        "name": "Haruko Iizuka"
-      },
-      {
-        "role": "Prop Design",
-        "name": "Yoshiko Okuda"
-      }
-    ],
-    "voiceCast": [
-      {
-        "character": "Kyouko Hori",
-        "actor": "Haruka Tomatsu",
-        "voiceActor": "Haruka Tomatsu",
-        "name": "Haruka Tomatsu"
-      },
-      {
-        "character": "Izumi Miyamura",
-        "actor": "Kouki Uchiyama",
-        "voiceActor": "Kouki Uchiyama",
-        "name": "Kouki Uchiyama"
-      },
-      {
-        "character": "Tooru Ishikawa",
-        "actor": "Seiichirou Yamashita",
-        "voiceActor": "Seiichirou Yamashita",
-        "name": "Seiichirou Yamashita"
-      },
-      {
-        "character": "Yuki Yoshikawa",
-        "actor": "Yurie Kozakai",
-        "voiceActor": "Yurie Kozakai",
-        "name": "Yurie Kozakai"
-      }
-    ],
-    "sourceMaterial": "MANGA",
-    "matchedAnime": {
-      "title": "Horimiya",
-      "slug": "horimiya",
-      "streamUrl": "/anime/horimiya",
-      "art": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx124080-3i22mRVPBS0T.jpg",
-      "rating": 8.1,
-      "genres": [
-        "comedy",
-        "romance",
-        "slice-of-life"
-      ]
-    },
-    "editorialSummary": "Official production announcements have confirmed key details regarding Horimiya Celebrates 15th Anniversary With New Illustrations, Pop-Up Shops in Japan. Animation production is spearheaded by CloverWorks, featuring key leadership under Original Story HERO, originating from MANGA, holding a strong 8.1/10 community rating. Expectations remain high for Horimiya as production committees harmonize seasonal schedules with worldwide streaming releases, ensuring seamless access across global territories. Viewers eager to catch up on earlier seasons before the upcoming release can tune in to the high-quality Japanese broadcast and English dub streams directly on AniHubStream. Source verification and official Japanese press releases tracked via Anime Corner.",
-    "wordCount": 100
   }
 ]
