@@ -1,5 +1,107 @@
 [
   {
+    "id": "0ea13af2c8fc",
+    "title": "'Toumei Otoko to Ningen Onna' Creator Begins New Manga",
+    "originalTitle": "'Toumei Otoko to Ningen Onna' Creator Begins New Manga",
+    "slug": "toumei-otoko-to-ningen-onna-creator-begins-new-manga",
+    "source": "MyAnimeList",
+    "sourceUrl": "https://myanimelist.net/news/75029998?_location=rss",
+    "publishedAt": "2026-12-07T11:36:12.000Z",
+    "timestamp": 1796643372000,
+    "format": "Manga",
+    "category": "Manga News",
+    "imageUrl": "https://cdn.myanimelist.net/s/common/uploaded_files/1796643182-3ba73ff4f0c32698ff91f5d996922cde.jpeg",
+    "studio": null,
+    "staff": [],
+    "voiceCast": [],
+    "sourceMaterial": null,
+    "matchedAnime": null,
+    "editorialSummary": "Broadcasters and industry partners have announced major news regarding 'Toumei Otoko to Ningen Onna' Creator Begins New Manga. Industry analysts highlight how expanding narratives in the manga medium continually cultivate passionate reader bases before transitioning to weekly television broadcasts. Readers captivated by the creative world-building can browse AniHubStream's streaming library to discover acclaimed anime featuring similar tones and character dynamics. Verified reporting and initial broadcast schedules confirmed through MyAnimeList.",
+    "wordCount": 69
+  },
+  {
+    "id": "3f4123025a69",
+    "title": "Attack on Titan 3 Game Previews New Opening Animation by MAPPA in",
+    "originalTitle": "Attack on Titan 3 Game Previews New Opening Animation by MAPPA in Sneak Peek Teaser, Reveals Making-of Video",
+    "slug": "attack-on-titan-3-game-previews-new-opening-animation-by-mappa-in",
+    "source": "Anime Corner",
+    "sourceUrl": "https://animecorner.me/attack-on-titan-3-game-previews-new-opening-animation-by-mappa-in-sneak-peek-teaser-reveals-making-of-video/",
+    "publishedAt": "2026-12-07T11:35:55.000Z",
+    "timestamp": 1796643355000,
+    "format": "Anime",
+    "category": "Anime Franchise Update",
+    "imageUrl": "https://static.animecorner.me/2026/12/1796642827-f6b06ee512b47ec42f38e6e20d851d5a-1024x576.png",
+    "studio": "WIT STUDIO",
+    "staff": [
+      {
+        "role": "Original Creator",
+        "name": "Hajime Isayama"
+      },
+      {
+        "role": "Director",
+        "name": "Tetsurou Araki"
+      },
+      {
+        "role": "Assistant Director",
+        "name": "Masashi Koizuka"
+      },
+      {
+        "role": "Assistant Director",
+        "name": "Hiroyuki Tanaka"
+      },
+      {
+        "role": "Series Composition",
+        "name": "Yasuko Kobayashi"
+      },
+      {
+        "role": "Character Design",
+        "name": "Kyouji Asano"
+      }
+    ],
+    "voiceCast": [
+      {
+        "character": "Mikasa Ackerman",
+        "actor": "Yui Ishikawa",
+        "voiceActor": "Yui Ishikawa",
+        "name": "Yui Ishikawa"
+      },
+      {
+        "character": "Eren Yeager",
+        "actor": "Yuuki Kaji",
+        "voiceActor": "Yuuki Kaji",
+        "name": "Yuuki Kaji"
+      },
+      {
+        "character": "Armin Arlert",
+        "actor": "Marina Inoue",
+        "voiceActor": "Marina Inoue",
+        "name": "Marina Inoue"
+      },
+      {
+        "character": "Levi",
+        "actor": "Hiroshi Kamiya",
+        "voiceActor": "Hiroshi Kamiya",
+        "name": "Hiroshi Kamiya"
+      }
+    ],
+    "sourceMaterial": "MANGA",
+    "matchedAnime": {
+      "title": "Attack on Titan",
+      "slug": "attack-on-titan",
+      "streamUrl": "/anime/attack-on-titan",
+      "art": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx16498-buvcRTBx4NSm.jpg",
+      "rating": 8.5,
+      "genres": [
+        "action",
+        "drama",
+        "fantasy",
+        "mystery"
+      ]
+    },
+    "editorialSummary": "Official production announcements have confirmed key details regarding Attack on Titan 3 Game Previews New Opening Animation by MAPPA in Sneak Peek Teaser, Reveals Making-of Video. Animation production is spearheaded by WIT STUDIO, featuring key leadership under Original Creator Hajime Isayama, originating from MANGA, holding a strong 8.5/10 community rating. Expectations remain high for Attack on Titan as production committees harmonize seasonal schedules with worldwide streaming releases, ensuring seamless access across global territories. Viewers eager to catch up on earlier seasons before the upcoming release can tune in to the high-quality Japanese broadcast and English dub streams directly on AniHubStream. Source verification and official Japanese press releases tracked via Anime Corner.",
+    "wordCount": 111
+  },
+  {
     "id": "7daa9cbfecb3",
     "title": "Because I, the True Saint, was Banished, that Country is Done For!",
     "originalTitle": "Because I, the True Saint, was Banished, that Country is Done For! Begins January 10, 2027",
@@ -498,13 +600,63 @@
     "format": "Manga",
     "category": "Manga News",
     "imageUrl": "https://cdn.myanimelist.net/s/common/uploaded_files/1796605550-61b9e1b6137a20b627c31598b7625157.jpeg",
-    "studio": null,
-    "staff": [],
-    "voiceCast": [],
-    "sourceMaterial": null,
+    "studio": "Production +h",
+    "staff": [
+      {
+        "role": "Original Creator",
+        "name": "Keigo Shinzo"
+      },
+      {
+        "role": "Director",
+        "name": "Kei Suezawa"
+      },
+      {
+        "role": "Series Composition",
+        "name": "Kei Suezawa"
+      },
+      {
+        "role": "Character Design",
+        "name": "Naoyuki Asano"
+      },
+      {
+        "role": "Art Director",
+        "name": "Mika Nishimura"
+      },
+      {
+        "role": "Music",
+        "name": "Kaori Sawada"
+      }
+    ],
+    "voiceCast": [
+      {
+        "character": "Hiroto Ikuta",
+        "actor": "Yuuma Uchida",
+        "voiceActor": "Yuuma Uchida",
+        "name": "Yuuma Uchida"
+      },
+      {
+        "character": "Natsumi Kobayashi",
+        "actor": "Mayu Takahashi",
+        "voiceActor": "Mayu Takahashi",
+        "name": "Mayu Takahashi"
+      },
+      {
+        "character": "Akari Yokoyama",
+        "actor": "Yume Miyamoto",
+        "voiceActor": "Yume Miyamoto",
+        "name": "Yume Miyamoto"
+      },
+      {
+        "character": "Yomogi Tachibana",
+        "actor": "Youko Hikasa",
+        "voiceActor": "Youko Hikasa",
+        "name": "Youko Hikasa"
+      }
+    ],
+    "sourceMaterial": "MANGA",
     "matchedAnime": null,
-    "editorialSummary": "Fresh coverage on 'Hirayasumi' Unveils Additional Staff, First Promo confirms upcoming plans across Japanese television and international streaming platforms. As the anime industry continues its global expansion, developments regarding production committees, streaming licensing, animation studio workflows, and seasonal schedules offer valuable foresight into upcoming programming trends. AniHubStream monitors ongoing Japanese broadcast updates to ensure international audiences have access to synchronized episode schedules, official streaming metadata, and timely announcements across all major seasonal titles with zero disruptive takeovers. Primary reporting, production credits, and official artwork verified via MyAnimeList.",
-    "wordCount": 87
+    "editorialSummary": "Fresh coverage on 'Hirayasumi' Unveils Additional Staff, First Promo confirms upcoming plans across Japanese television and international streaming platforms. Animation production is spearheaded by Production +h, featuring key leadership under Original Creator Keigo Shinzo, originating from MANGA. As the anime industry continues its global expansion, developments regarding production committees, streaming licensing, animation studio workflows, and seasonal schedules offer valuable foresight into upcoming programming trends. AniHubStream monitors ongoing Japanese broadcast updates to ensure international audiences have access to synchronized episode schedules, official streaming metadata, and timely announcements across all major seasonal titles with zero disruptive takeovers. Primary reporting, production credits, and official artwork verified via MyAnimeList.",
+    "wordCount": 105
   },
   {
     "id": "612fe064160f",
@@ -2746,13 +2898,63 @@
     "format": "Anime",
     "category": "Anime News",
     "imageUrl": "https://cdn.myanimelist.net/s/common/uploaded_files/1796469496-275ce22511b189177c2d2a04a347f86e.jpeg",
-    "studio": null,
-    "staff": [],
-    "voiceCast": [],
-    "sourceMaterial": null,
+    "studio": "BENTEN Film",
+    "staff": [
+      {
+        "role": "Original Story",
+        "name": "Aito Aoyagi"
+      },
+      {
+        "role": "Director",
+        "name": "Itsurou Kawasaki"
+      },
+      {
+        "role": "Character Design",
+        "name": "Yuuko Yahiro"
+      },
+      {
+        "role": "Character Design",
+        "name": "Manami Minakata"
+      },
+      {
+        "role": "Art Director",
+        "name": "Hiroshi Katou"
+      },
+      {
+        "role": "Art Director",
+        "name": "Izumi Hoki"
+      }
+    ],
+    "voiceCast": [
+      {
+        "character": "Akazukin",
+        "actor": "Yume Miyamoto",
+        "voiceActor": "Yume Miyamoto",
+        "name": "Yume Miyamoto"
+      },
+      {
+        "character": "Pinocchio",
+        "actor": "Akira Sekine",
+        "voiceActor": "Akira Sekine",
+        "name": "Akira Sekine"
+      },
+      {
+        "character": "Jill",
+        "actor": "Takuya Satou",
+        "voiceActor": "Takuya Satou",
+        "name": "Takuya Satou"
+      },
+      {
+        "character": "Antonio",
+        "actor": "Atsushi Tamaru",
+        "voiceActor": "Atsushi Tamaru",
+        "name": "Atsushi Tamaru"
+      }
+    ],
+    "sourceMaterial": "OTHER",
     "matchedAnime": null,
-    "editorialSummary": "The creative team behind 'Akazukin, Tabi no Tochuu de Shitai to Deau.' Reveals Additional Cast, Theme Songs, Second Promo has shared fresh details. As the anime industry continues its global expansion, developments regarding production committees, streaming licensing, animation studio workflows, and seasonal schedules offer valuable foresight into upcoming programming trends. AniHubStream monitors ongoing Japanese broadcast updates to ensure international audiences have access to synchronized episode schedules, official streaming metadata, and timely announcements across all major seasonal titles with zero disruptive takeovers. Full reporting and official production announcements originally published by MyAnimeList.",
-    "wordCount": 91
+    "editorialSummary": "The creative team behind 'Akazukin, Tabi no Tochuu de Shitai to Deau.' Reveals Additional Cast, Theme Songs, Second Promo has shared fresh details. Animation production is spearheaded by BENTEN Film, featuring key leadership under Original Story Aito Aoyagi, originating from OTHER. As the anime industry continues its global expansion, developments regarding production committees, streaming licensing, animation studio workflows, and seasonal schedules offer valuable foresight into upcoming programming trends. AniHubStream monitors ongoing Japanese broadcast updates to ensure international audiences have access to synchronized episode schedules, official streaming metadata, and timely announcements across all major seasonal titles with zero disruptive takeovers. Full reporting and official production announcements originally published by MyAnimeList.",
+    "wordCount": 109
   },
   {
     "id": "6046cd63c5da",
@@ -3644,107 +3846,5 @@
     "matchedAnime": null,
     "editorialSummary": "The creative team behind 32 Best Manwha Of All Time, Ranked has shared fresh details. As the anime industry continues its global expansion, developments regarding production committees, streaming licensing, animation studio workflows, and seasonal schedules offer valuable foresight into upcoming programming trends. AniHubStream monitors ongoing Japanese broadcast updates to ensure international audiences have access to synchronized episode schedules, official streaming metadata, and timely announcements across all major seasonal titles with zero disruptive takeovers. Full reporting and official production announcements originally published by CBR Anime.",
     "wordCount": 84
-  },
-  {
-    "id": "c1ce3e919ff5",
-    "title": "7 2026 Anime Movies Already Considered Masterpieces",
-    "originalTitle": "7 2026 Anime Movies Already Considered Masterpieces",
-    "slug": "7-2026-anime-movies-already-considered-masterpieces",
-    "source": "CBR Anime",
-    "sourceUrl": "https://www.cbr.com/2026-anime-movies-already-considered-masterpieces/",
-    "publishedAt": "2026-12-04T18:15:11.000Z",
-    "timestamp": 1796408111000,
-    "format": "Anime",
-    "category": "Anime News",
-    "imageUrl": "https://static0.cbrimages.com/wordpress/wp-content/uploads/2021/12/Homura-Reaches-Out-To-Madoka-In-Madoka-Magica-Walpurgisnacht-Rising.jpg",
-    "studio": null,
-    "staff": [],
-    "voiceCast": [],
-    "sourceMaterial": null,
-    "matchedAnime": null,
-    "editorialSummary": "Industry sources have confirmed new developments concerning 7 2026 Anime Movies Already Considered Masterpieces. Broadcast schedules for upcoming seasons highlight an exciting convergence of celebrated auteur directors, returning blockbuster series, and inventive original productions. Anime fans looking for current seasonal broadcasts can explore AniHubStream's searchable index featuring verified episode countdowns, HD releases, and subtitle tracks. Official promotional materials, cast details, and coverage sourced from CBR Anime.",
-    "wordCount": 66
-  },
-  {
-    "id": "679c11f6714c",
-    "title": "The Promised Neverland Releases First New Novel in 6 Years Featuring",
-    "originalTitle": "The Promised Neverland Releases First New Novel in 6 Years Featuring Stories After Manga's Ending",
-    "slug": "the-promised-neverland-releases-first-new-novel-in-6-years-featuring",
-    "source": "Anime Corner",
-    "sourceUrl": "https://animecorner.me/the-promised-neverland-releases-first-new-novel-in-6-years-featuring-stories-after-mangas-ending/",
-    "publishedAt": "2026-12-04T18:13:30.000Z",
-    "timestamp": 1796408010000,
-    "format": "Manga",
-    "category": "Manga Franchise Update",
-    "imageUrl": "https://static.animecorner.me/2026/12/1796407497-9fe6c29efffb39a30228c44e6375bf9c-1024x576.png",
-    "studio": "CloverWorks",
-    "staff": [
-      {
-        "role": "Original Work Assistance",
-        "name": "Taku Sugita"
-      },
-      {
-        "role": "Original Story",
-        "name": "Kaiu Shirai"
-      },
-      {
-        "role": "Original Character Design",
-        "name": "Posuka Demizu"
-      },
-      {
-        "role": "Director",
-        "name": "Mamoru Kanbe"
-      },
-      {
-        "role": "Supervisor",
-        "name": "Youko Matsuzaki"
-      },
-      {
-        "role": "Series Composition",
-        "name": "Toshiya Oono"
-      }
-    ],
-    "voiceCast": [
-      {
-        "character": "Norman",
-        "actor": "Maaya Uchida",
-        "voiceActor": "Maaya Uchida",
-        "name": "Maaya Uchida"
-      },
-      {
-        "character": "Ray",
-        "actor": "Mariya Ise",
-        "voiceActor": "Mariya Ise",
-        "name": "Mariya Ise"
-      },
-      {
-        "character": "Emma",
-        "actor": "Sumire Morohoshi",
-        "voiceActor": "Sumire Morohoshi",
-        "name": "Sumire Morohoshi"
-      },
-      {
-        "character": "Isabella",
-        "actor": "Yuuko Kaida",
-        "voiceActor": "Yuuko Kaida",
-        "name": "Yuuko Kaida"
-      }
-    ],
-    "sourceMaterial": "MANGA",
-    "matchedAnime": {
-      "title": "The Promised Neverland",
-      "slug": "the-promised-neverland",
-      "streamUrl": "/anime/the-promised-neverland",
-      "art": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101759-8UR7r9MNVpz2.jpg",
-      "rating": 8.3,
-      "genres": [
-        "drama",
-        "fantasy",
-        "horror",
-        "mystery"
-      ]
-    },
-    "editorialSummary": "Broadcasters and industry partners have announced major news regarding The Promised Neverland Releases First New Novel in 6 Years Featuring Stories After Manga's Ending. Animation production is spearheaded by CloverWorks, featuring key leadership under Original Work Assistance Taku Sugita, originating from MANGA, holding a strong 8.3/10 community rating. The expansion of the Manga series marks an exciting juncture for The Promised Neverland. Print milestones often pave the way for additional broadcast specials and anime adaptations. While this announcement highlights the print publication, newcomers can dive into the animated adaptation currently streaming in full HD with multi-language subs on AniHubStream. Source verification and official Japanese press releases tracked via Anime Corner.",
-    "wordCount": 110
   }
 ]

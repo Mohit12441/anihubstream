@@ -2,6 +2,30 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://anihubstream.com/news/toumei-otoko-to-ningen-onna-creator-begins-new-manga</loc>
+    <lastmod>2026-12-07</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-07T11:36:12.000Z</news:publication_date>
+      <news:title>'Toumei Otoko to Ningen Onna' Creator Begins New Manga</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/attack-on-titan-3-game-previews-new-opening-animation-by-mappa-in</loc>
+    <lastmod>2026-12-07</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-07T11:35:55.000Z</news:publication_date>
+      <news:title>Attack on Titan 3 Game Previews New Opening Animation by MAPPA in</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://anihubstream.com/news/because-i-the-true-saint-was-banished-that-country-is-done-for</loc>
     <lastmod>2026-12-07</lastmod>
     <news:news>
@@ -995,30 +1019,6 @@
       </news:publication>
       <news:publication_date>2026-12-05T14:15:11.000Z</news:publication_date>
       <news:title>Best Anime Training Arcs of All Time, Ranked</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/mercedes-and-the-waning-moon-reveals-new-trailer-theme-songs</loc>
-    <lastmod>2026-12-05</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-05T12:47:36.000Z</news:publication_date>
-      <news:title>Mercedes and the Waning Moon Reveals New Trailer, Theme Songs</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/red-riding-hood-a-detective-story-reveals-key-visual-2nd-trailer</loc>
-    <lastmod>2026-12-05</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-05T12:22:33.000Z</news:publication_date>
-      <news:title>Red Riding Hood: A Detective Story Reveals Key Visual, 2nd Trailer</news:title>
     </news:news>
   </url>
 </urlset>
