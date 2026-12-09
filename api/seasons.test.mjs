@@ -68,7 +68,7 @@ test('resolveFranchiseSeasons: franchise resolution and season navigation', asyn
                 return null;
               },
               async all() {
-                if (query.includes('WHERE (id = ?1 OR id LIKE ?2)')) {
+                if (query.includes('WHERE id >= ?1 AND id < ?2')) {
                   return {
                     results: [
                       {
