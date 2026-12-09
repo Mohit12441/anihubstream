@@ -52,7 +52,7 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
   } catch (err) {
     return errorResponse(err);
   }
-  }, { allowedParams: ['provider'], waitUntil });
+  }, { allowedParams: ['provider'], waitUntil, useKv: true, kvTtl: 1800 });
 };
 
 export const onRequestHead = onRequestGet;

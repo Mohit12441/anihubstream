@@ -503,34 +503,17 @@ export async function onRequest(context) {
             epLinksHtml = `<section class="crawler-episodes" style="margin-top:1.5rem;"><h2>Episode Guide</h2><nav aria-label="Episode List" style="display:flex;flex-wrap:wrap;align-items:center;">${links.join('')}</nav></section>`;
           }
 
-          let relatedHtml = '';
-          if (env.ANIHUB) {
-            try {
-              const relStmt = row.kind
-                ? env.ANIHUB.prepare(`SELECT id, title, year FROM anime WHERE kind = ?1 AND id != ?2 ORDER BY rating DESC LIMIT 5`).bind(row.kind, id)
-                : env.ANIHUB.prepare(`SELECT id, title, year FROM anime WHERE id != ?1 ORDER BY rating DESC LIMIT 5`).bind(id);
-              const { results: relResults } = await relStmt.all().catch(() => ({ results: [] }));
-              if (relResults && relResults.length) {
-                const relLinks = relResults.map(r =>
-                  `<a href="${origin}/anime/${r.id}" style="display:inline-block;padding:0.4rem 0.8rem;background:#181824;color:#f0f0f5;border:1px solid #2e2e42;border-radius:6px;text-decoration:none;margin:0.25rem 0.5rem 0.25rem 0;">${(r.title || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])}${r.year ? ` (${r.year})` : ''}</a>`
-                ).join('');
-                relatedHtml = `<section class="crawler-related" style="margin-top:2rem;border-top:1px solid #2e2e42;padding-top:1.5rem;"><h2>If you liked ${safeTitle}, you might like...</h2><nav aria-label="Related Anime Recommendations" style="display:flex;flex-wrap:wrap;margin-top:0.75rem;">${relLinks}</nav></section>`;
-              }
-            } catch (_) {}
-          }
-          if (!relatedHtml) {
-            const fallbackRelated = [
-              ['solo-leveling', 'Solo Leveling'],
-              ['jujutsu-kaisen', 'Jujutsu Kaisen'],
-              ['demon-slayer', 'Demon Slayer'],
-              ['one-piece', 'One Piece'],
-              ['attack-on-titan', 'Attack on Titan'],
-            ].filter(([slug]) => slug !== id).slice(0, 4);
-            const relLinks = fallbackRelated.map(([slug, name]) =>
-              `<a href="${origin}/anime/${slug}" style="display:inline-block;padding:0.4rem 0.8rem;background:#181824;color:#f0f0f5;border:1px solid #2e2e42;border-radius:6px;text-decoration:none;margin:0.25rem 0.5rem 0.25rem 0;">${name}</a>`
-            ).join('');
-            relatedHtml = `<section class="crawler-related" style="margin-top:2rem;border-top:1px solid #2e2e42;padding-top:1.5rem;"><h2>If you liked ${safeTitle}, you might like...</h2><nav aria-label="Related Anime Recommendations" style="display:flex;flex-wrap:wrap;margin-top:0.75rem;">${relLinks}</nav></section>`;
-          }
+          const fallbackRelated = [
+            ['solo-leveling', 'Solo Leveling'],
+            ['jujutsu-kaisen', 'Jujutsu Kaisen'],
+            ['demon-slayer', 'Demon Slayer'],
+            ['one-piece', 'One Piece'],
+            ['attack-on-titan', 'Attack on Titan'],
+          ].filter(([slug]) => slug !== id).slice(0, 4);
+          const relLinks = fallbackRelated.map(([slug, name]) =>
+            `<a href="${origin}/anime/${slug}" style="display:inline-block;padding:0.4rem 0.8rem;background:#181824;color:#f0f0f5;border:1px solid #2e2e42;border-radius:6px;text-decoration:none;margin:0.25rem 0.5rem 0.25rem 0;">${name}</a>`
+          ).join('');
+          const relatedHtml = `<section class="crawler-related" style="margin-top:2rem;border-top:1px solid #2e2e42;padding-top:1.5rem;"><h2>If you liked ${safeTitle}, you might like...</h2><nav aria-label="Related Anime Recommendations" style="display:flex;flex-wrap:wrap;margin-top:0.75rem;">${relLinks}</nav></section>`;
 
           const productionText = (
             `${animeTitle}${yearStr} is an officially catalogued ${row.kind ? row.kind.toLowerCase() : 'anime'} series originating from Japan${row.year ? ` in ${row.year}` : ''}. ` +

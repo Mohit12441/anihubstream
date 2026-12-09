@@ -23,6 +23,6 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
         return errorResponse(err);
       }
     },
-    { allowedParams: [], waitUntil },
+    { allowedParams: [], waitUntil, useKv: true, kvTtl: 14400 },
   );
 };

@@ -27,7 +27,7 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
   } catch (err) {
     return errorResponse(err);
   }
-  }, { allowedParams: ['season'], waitUntil });
+  }, { allowedParams: ['season'], waitUntil, useKv: true, kvTtl: 3600 });
 };
 
 export const onRequestHead = onRequestGet;

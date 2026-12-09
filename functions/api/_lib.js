@@ -52,7 +52,7 @@ function normalizeCacheKey(requestUrl, allowedParams) {
   return `${url.origin}${url.pathname}${search ? '?' + search : ''}`;
 }
 
-export async function withEdgeCache(request, env, ttlSeconds, computeFn, { allowedParams = null, waitUntil = null } = {}) {
+export async function withEdgeCache(request, env, ttlSeconds, computeFn, { allowedParams = null, waitUntil = null, useKv = false, kvTtl = null } = {}) {
   if (!request || request.method !== 'GET') {
     return computeFn();
   }
@@ -66,6 +66,7 @@ export async function withEdgeCache(request, env, ttlSeconds, computeFn, { allow
   }
 
   const normalizedUrl = normalizeCacheKey(request.url, allowedParams);
+  const kvKey = useKv && env?.STREAM_KV ? `edgecache:${new URL(normalizedUrl).pathname}${new URL(normalizedUrl).search}` : null;
   const hasCloudflareCache = typeof caches !== 'undefined' && caches.default;
   const cacheKeyReq = new Request(normalizedUrl, { method: 'GET' });
 
@@ -92,6 +93,31 @@ export async function withEdgeCache(request, env, ttlSeconds, computeFn, { allow
       hit.headers.set('X-D1-Read', '0-dev-memory-hit');
       return hit;
     }
+  }
+
+  // 1b. Global KV Cache (prevents per-PoP D1 stampedes on high-read endpoints)
+  if (kvKey) {
+    try {
+      const kvVal = await env.STREAM_KV.get(kvKey, { type: 'text' });
+      if (kvVal) {
+        const kvTtlSec = kvTtl || ttlSeconds;
+        const kvRes = new Response(kvVal, {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': `public, max-age=${Math.min(ttlSeconds, 300)}, s-maxage=${ttlSeconds}, stale-while-revalidate=300`,
+            'Vary': 'Accept-Encoding',
+            'Access-Control-Allow-Origin': '*',
+            'X-D1-Read': '0-kv-cache-hit',
+          },
+        });
+        if (hasCloudflareCache) {
+          const putPromise = caches.default.put(cacheKeyReq, kvRes.clone()).catch(() => {});
+          if (waitUntil) waitUntil(putPromise);
+        }
+        return kvRes;
+      }
+    } catch {}
   }
 
   // 2. In-Flight Single-Flight (prevents cache stampede / concurrent duplicate D1 queries)
@@ -152,7 +178,17 @@ export async function withEdgeCache(request, env, ttlSeconds, computeFn, { allow
       const putPromise = caches.default.put(cacheKeyReq, cachedResponse.clone()).catch(() => {});
       if (waitUntil) waitUntil(putPromise);
       else await putPromise;
-    } else {
+    }
+    if (kvKey) {
+      try {
+        const bodyText = await cachedResponse.clone().text();
+        const kvTtlSec = Math.max(60, kvTtl || ttlSeconds);
+        const kvPut = env.STREAM_KV.put(kvKey, bodyText, { expirationTtl: kvTtlSec }).catch(() => {});
+        if (waitUntil) waitUntil(kvPut);
+        else await kvPut;
+      } catch {}
+    }
+    if (!hasCloudflareCache) {
       try {
         const bodyText = await cachedResponse.clone().text();
         devMemoryCache.set(normalizedUrl, {
@@ -527,34 +563,7 @@ export async function resolveFranchiseSeasons(db, card) {
     } catch {}
   }
 
-  // 2. Inverse check: find anime records whose alt_seasons contains this title
-  try {
-    if (currentTitle && currentTitle.length >= 4) {
-      const { results: inverseMatches } = await db.prepare(
-        'SELECT id, title, season, year, kind, art, key_art, rating FROM anime WHERE alt_seasons LIKE ?1 LIMIT 6'
-      ).bind('%' + currentTitle + '%').all().catch(() => ({ results: [] }));
-      for (const m of inverseMatches || []) {
-        if (!seasonsMap.has(m.id)) {
-          const isMovie = (m.kind || '').toLowerCase() === 'movie';
-          const relType = isMovie ? 'movie' : ((m.year || 0) >= (card.year || 0) ? 'sequel' : 'prequel');
-          seasonsMap.set(m.id, {
-            id: m.id,
-            title: cleanDisplayTitle(m.title),
-            season: m.season || '',
-            year: m.year || null,
-            kind: m.kind || 'TV',
-            poster: m.art || m.key_art || null,
-            rating: m.rating || null,
-            relationType: relType,
-            chronologyOrder: m.year || 0,
-            isCurrent: false,
-          });
-        }
-      }
-    }
-  } catch {}
-
-  // 3. Hierarchical slug prefix lookup (e.g. "jujutsu-kaisen", "my-hero-academia", "demon-slayer", "fullmetal-alchemist", "naruto")
+  // 2. Hierarchical slug prefix lookup (indexed primary-key range scan; '-' is ASCII 45, '.' is ASCII 46)
   try {
     const baseSlug = card.id
       .replace(/-(?:season|part|cour|act|vol|volume)-\d+.*$/i, '')
@@ -564,8 +573,8 @@ export async function resolveFranchiseSeasons(db, card) {
 
     if (baseSlug && baseSlug.length >= 4) {
       const { results: slugSiblings } = await db.prepare(
-        'SELECT id, title, season, year, kind, art, key_art, rating FROM anime WHERE (id = ?1 OR id LIKE ?2) AND kind IN (\'TV\', \'Movie\', \'ONA\', \'OVA\', \'Special\') LIMIT 15'
-      ).bind(baseSlug, baseSlug + '-%').all().catch(() => ({ results: [] }));
+        'SELECT id, title, season, year, kind, art, key_art, rating FROM anime WHERE id >= ?1 AND id < ?2 AND kind IN (\'TV\', \'Movie\', \'ONA\', \'OVA\', \'Special\') LIMIT 15'
+      ).bind(baseSlug, baseSlug + '.').all().catch(() => ({ results: [] }));
       for (const s of slugSiblings || []) {
         if (!seasonsMap.has(s.id)) {
           const isMovie = (s.kind || '').toLowerCase() === 'movie';

@@ -274,11 +274,16 @@ export const onRequestGet = async ({ request, params, env, waitUntil }) => {
                 a.art, a.key_art, a.accent, a.synopsis, a.rank, a.trend_rank, a.alt_seasons,
                 a.sched_day, a.sched_day_label, a.sched_date, a.sched_time, a.sched_season,
                 a.episode_total, a.source_ids, a.skip_key_id, a.skip_key_space,
-                (SELECT group_concat(genre_id) FROM anime_genre ag2 WHERE ag2.anime_id = a.id) AS genre_ids,
+                '' AS genre_ids,
                 a.episode_total AS episode_count
            FROM anime_genre ag
            JOIN anime a ON a.id = ag.anime_id
-          WHERE ag.genre_id = (SELECT genre_id FROM anime_genre WHERE anime_id = ?1 LIMIT 1)
+          WHERE ag.anime_id IN (
+                  SELECT anime_id FROM anime_genre
+                   WHERE genre_id = (SELECT genre_id FROM anime_genre WHERE anime_id = ?1 LIMIT 1)
+                   LIMIT 60
+                )
+            AND ag.genre_id = (SELECT genre_id FROM anime_genre WHERE anime_id = ?1 LIMIT 1)
             AND a.id <> ?1
           ORDER BY a.rating DESC
           LIMIT 6`,
@@ -317,5 +322,5 @@ export const onRequestGet = async ({ request, params, env, waitUntil }) => {
   } catch (err) {
     return errorResponse(err);
   }
-  }, { allowedParams: [], waitUntil });
+  }, { allowedParams: [], waitUntil, useKv: true, kvTtl: 21600 });
 };

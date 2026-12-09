@@ -21,7 +21,7 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
   } catch (err) {
     return errorResponse(err);
   }
-  }, { allowedParams: [], waitUntil });
+  }, { allowedParams: [], waitUntil, useKv: true, kvTtl: 86400 });
 };
 
 export const onRequestHead = onRequestGet;
