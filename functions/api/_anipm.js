@@ -90,6 +90,90 @@ async function resolveTargetAnilistId({ anilistId, title = '', slug = '' }) {
   return targetAnilist;
 }
 
+function buildMasterSlug(targetAnilist, slug = '', title = '') {
+  let cleanSlug = KNOWN_SLUGS[targetAnilist] || '';
+  if (!cleanSlug && slug) {
+    cleanSlug = String(slug)
+      .replace(/^(?:anipm|anikoto|hianime|aniwatch):/i, '')
+      .replace(/-(?:tv|ona|ova|movie|special)$/i, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+  if (!cleanSlug && title) {
+    cleanSlug = String(title)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+  return cleanSlug ? `${targetAnilist}-${cleanSlug}` : String(targetAnilist);
+}
+
+function parseMasterTracks(m3u8Text, masterSlug, paddedEp) {
+  const audioTracks = [];
+  const subtitles = [];
+  for (const line of String(m3u8Text || '').split('\n')) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith('#EXT-X-MEDIA:')) continue;
+    const type = trimmed.match(/TYPE=([^,]+)/i)?.[1]?.toUpperCase();
+    const name = trimmed.match(/NAME="([^"]+)"/i)?.[1] || '';
+    const lang = (trimmed.match(/LANGUAGE="([^"]+)"/i)?.[1] || '').toLowerCase();
+    const uri = trimmed.match(/URI="([^"]+)"/i)?.[1] || '';
+    if (type === 'AUDIO') {
+      const code = uri.match(/audio-([^/]+)/i)?.[1] || lang || 'und';
+      audioTracks.push({
+        id: code,
+        label: name || code.toUpperCase(),
+        language: lang || code,
+      });
+    } else if (type === 'SUBTITLES') {
+      const subDir = uri.match(/(sub-[^/]+)/i)?.[1] || (lang ? `sub-${lang}` : '');
+      const code = subDir.replace(/^sub-/, '') || lang || 'eng';
+      if (subDir) {
+        const vttUrl = `https://flashpod.top/hls/${masterSlug}/${paddedEp}/${subDir}/sub.vtt`;
+        subtitles.push({
+          id: code,
+          label: name || code.toUpperCase(),
+          language: lang || code,
+          url: vttUrl,
+          proxyUrl: vttUrl,
+        });
+      }
+    }
+  }
+  return { audioTracks, subtitles };
+}
+
+async function probeBetaMasterDirect(targetAnilist, paddedEp, slug = '', title = '') {
+  const masterSlug = buildMasterSlug(targetAnilist, slug, title);
+  const masterUrl = `https://beta.cno.to/hls/${masterSlug}/${paddedEp}/master.m3u8`;
+  try {
+    const res = await fetch(masterUrl, {
+      headers: { 'User-Agent': DESKTOP_UA },
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!res.ok) return null;
+    const text = await res.text();
+    if (!text.includes('#EXTM3U')) return null;
+    const { audioTracks, subtitles } = parseMasterTracks(text, masterSlug, paddedEp);
+    return {
+      id: 'anipm:beta',
+      provider: 'anipm',
+      name: 'AniPM · Beta',
+      status: 'ready',
+      streamUrl: `/api/test-proxy?u=${encodeURIComponent(masterUrl)}`,
+      masterUrl,
+      referer: 'https://beta.cno.to/',
+      referrerPolicy: 'no-referrer',
+      quality: '1080p',
+      audioTracks,
+      subtitles,
+    };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Resolves AniPM Beta Master playlist dynamically for any anime.
  * 1. Resolves AniList ID from ID, trailing ID patterns, known slugs, or AniList GraphQL search.
@@ -146,7 +230,9 @@ export async function resolveAniPmBetaDirect({ anilistId, ep = 1, title = '', sl
     } catch {}
   }
 
-  if (notFound) {
+  if (notFound || (betaMeta && !betaMeta.available)) {
+    const direct = await probeBetaMasterDirect(targetAnilist, paddedEp, slug, title);
+    if (direct) return direct;
     return {
       id: 'anipm:beta',
       provider: 'anipm',
@@ -160,18 +246,6 @@ export async function resolveAniPmBetaDirect({ anilistId, ep = 1, title = '', sl
   }
 
   if (betaMeta) {
-    if (!betaMeta.available) {
-      return {
-        id: 'anipm:beta',
-        provider: 'anipm',
-        name: 'AniPM · Beta',
-        status: 'unavailable',
-        unavailableReason: 'This anime is not hosted on AniPM Beta server.',
-        streamUrl: null,
-        audioTracks: [],
-        subtitles: [],
-      };
-    }
 
     if (Array.isArray(betaMeta.episodes) && betaMeta.episodes.length > 0 && !betaMeta.episodes.includes(epNum)) {
       return {
