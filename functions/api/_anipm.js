@@ -245,14 +245,14 @@ export async function resolveAniPmBetaDirect({ anilistId, ep = 1, title = '', sl
   }
 
   if (notFound || (betaMeta && !betaMeta.available)) {
-    const direct = await probeBetaMasterDirect(targetAnilist, paddedEp, slug, title);
-    if (direct) return direct;
     return {
       id: 'anipm:beta',
       provider: 'anipm',
       name: 'AniPM · Beta',
       status: 'unavailable',
-      unavailableReason: 'This anime is not hosted on AniPM Beta server.',
+      unavailableReason: betaMeta?.off
+        ? 'AniPM Beta server is temporarily offline.'
+        : 'This anime is not hosted on AniPM Beta server.',
       streamUrl: null,
       audioTracks: [],
       subtitles: [],
@@ -360,7 +360,7 @@ export async function resolveAniPmBetaDirect({ anilistId, ep = 1, title = '', sl
 function buildAniPmEmbedUrl(baseUrl, anilistId, epNum, channel, startSec = 0) {
   const u = baseUrl
     ? new URL(baseUrl)
-    : new URL(`https://ani.pm/embed/ani/${anilistId}/${epNum}/${channel}?autonext=0&episodes=0`);
+    : new URL(`https://anipm.pk/embed/ani/${anilistId}/${epNum}/${channel}?autonext=0&episodes=0`);
   if (baseUrl) {
     // Rewrite only the episode & audio segments of /embed/ani/<id>/<ep>/<sub|dub>
     const parts = u.pathname.split('/').filter(Boolean);
