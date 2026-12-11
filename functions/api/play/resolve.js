@@ -1009,6 +1009,15 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
   if (bypassEdgeCache) {
     return runResolve();
   }
+  if (reqUrl.searchParams.get('provider') === 'anipm') {
+    const bustUrl = new URL(request.url);
+    bustUrl.searchParams.set('_cv', '2');
+    const bustReq = new Request(bustUrl.toString(), request);
+    return withEdgeCache(bustReq, env, 300, runResolve, {
+      allowedParams: ['anime_id', 'id', 'title', 'malid', 'ep', 'season', 'provider', 'server', 'audio', '_cv'],
+      waitUntil,
+    });
+  }
   return withEdgeCache(request, env, 1200, runResolve, {
     allowedParams: ['anime_id', 'id', 'title', 'malid', 'ep', 'season', 'provider', 'server', 'audio'],
     waitUntil,
