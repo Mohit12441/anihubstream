@@ -410,7 +410,7 @@ export async function resolveAniPmEmbedFallback({
         },
         signal: AbortSignal.timeout(2500),
       });
-      if (probe.ok) {
+      if (probe.ok || (channel === 'sub' && probe.status !== 404)) {
         return {
           status: 'ready',
           kind: 'embed',
@@ -421,7 +421,19 @@ export async function resolveAniPmEmbedFallback({
           native: false,
         };
       }
-    } catch {}
+    } catch {
+      if (channel === 'sub') {
+        return {
+          status: 'ready',
+          kind: 'embed',
+          label: 'Anime Player',
+          channel: 'sub',
+          url: embedUrl,
+          seekParam: 'start',
+          native: false,
+        };
+      }
+    }
   }
 
   return {
