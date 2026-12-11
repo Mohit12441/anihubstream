@@ -147,31 +147,45 @@ function parseMasterTracks(m3u8Text, masterSlug, paddedEp) {
 async function probeBetaMasterDirect(targetAnilist, paddedEp, slug = '', title = '') {
   const masterSlug = buildMasterSlug(targetAnilist, slug, title);
   const masterUrl = `https://beta.cno.to/hls/${masterSlug}/${paddedEp}/master.m3u8`;
+  let audioTracks = [];
+  let subtitles = ['eng'].map((code) => {
+    const vttUrl = `https://flashpod.top/hls/${masterSlug}/${paddedEp}/sub-${code}/sub.vtt`;
+    return {
+      id: code,
+      label: code.toUpperCase(),
+      language: code,
+      url: vttUrl,
+      proxyUrl: vttUrl,
+    };
+  });
   try {
     const res = await fetch(masterUrl, {
       headers: { 'User-Agent': DESKTOP_UA },
       signal: AbortSignal.timeout(2500),
     });
-    if (!res.ok) return null;
-    const text = await res.text();
-    if (!text.includes('#EXTM3U')) return null;
-    const { audioTracks, subtitles } = parseMasterTracks(text, masterSlug, paddedEp);
-    return {
-      id: 'anipm:beta',
-      provider: 'anipm',
-      name: 'AniPM · Beta',
-      status: 'ready',
-      streamUrl: `/api/test-proxy?u=${encodeURIComponent(masterUrl)}`,
-      masterUrl,
-      referer: 'https://beta.cno.to/',
-      referrerPolicy: 'no-referrer',
-      quality: '1080p',
-      audioTracks,
-      subtitles,
-    };
-  } catch {
-    return null;
-  }
+    if (res.status === 404) return null;
+    if (res.ok) {
+      const text = await res.text();
+      if (text.includes('#EXTM3U')) {
+        const parsed = parseMasterTracks(text, masterSlug, paddedEp);
+        if (parsed.audioTracks.length) audioTracks = parsed.audioTracks;
+        if (parsed.subtitles.length) subtitles = parsed.subtitles;
+      }
+    }
+  } catch {}
+  return {
+    id: 'anipm:beta',
+    provider: 'anipm',
+    name: 'AniPM · Beta',
+    status: 'ready',
+    streamUrl: `/api/test-proxy?u=${encodeURIComponent(masterUrl)}`,
+    masterUrl,
+    referer: 'https://beta.cno.to/',
+    referrerPolicy: 'no-referrer',
+    quality: '1080p',
+    audioTracks,
+    subtitles,
+  };
 }
 
 /**
