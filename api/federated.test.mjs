@@ -119,7 +119,6 @@ describe('Federated Architecture: Edge Services & Proxy Tests', () => {
     it('authorizes AniPM Beta stream CDN domains and provider patterns', () => {
       assert.strictEqual(isHostAllowed('beamcube.top', 'https://beamcube.top/hls/test/0000.mp4'), true);
       assert.strictEqual(isHostAllowed('sub.beamcube.top', 'https://sub.beamcube.top/hls/test/0000.mp4'), true);
-      assert.strictEqual(isHostAllowed('flashpod.top', 'https://flashpod.top/hls/test/0000.mp4'), true);
       assert.strictEqual(isHostAllowed('rotated-node.top', 'https://rotated-node.top/hls/test/0001.webp', '', 'beta'), true);
       assert.strictEqual(isHostAllowed('rotated-node.cno.to', 'https://rotated-node.cno.to/hls/test/init.gif', '', 'beta'), true);
       assert.strictEqual(isHostAllowed('unauthorized.org', 'https://unauthorized.org/video.mp4', '', 'beta'), false);

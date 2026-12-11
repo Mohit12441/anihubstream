@@ -155,6 +155,7 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
           const betaRes = await resolveAniPmBetaDirect({
             anilistId: targetAnilist,
             ep,
+            audio: isDub ? 'dub' : 'sub',
             title: resolvedTitle || meta?.title,
             slug: meta?.provider_slug || animeIdParam,
           });
@@ -165,7 +166,9 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
                 provider: 'anipm',
                 name: serverName,
                 status: 'ready',
+                type: betaRes.type || 'hls',
                 streamUrl: betaRes.streamUrl,
+                referrerPolicy: betaRes.referrerPolicy || 'origin',
                 audio: isDub ? 'dub' : 'sub',
                 audioTracks: betaRes.audioTracks || [],
                 subtitles: betaRes.subtitles || [],
@@ -1041,7 +1044,7 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
   const provParam = (reqUrl.searchParams.get('provider') || '').toLowerCase();
   if (provParam === 'anipm' || provParam === 'hdrezka' || provParam === 'hindiflix' || provParam === 'kaa') {
     const bustUrl = new URL(request.url);
-    bustUrl.searchParams.set('_cv', '4');
+    bustUrl.searchParams.set('_cv', '5');
     const bustReq = new Request(bustUrl.toString(), request);
     return withEdgeCache(bustReq, env, 300, runResolve, {
       allowedParams: ['anime_id', 'id', 'title', 'malid', 'ep', 'season', 'provider', 'server', 'audio', '_cv'],

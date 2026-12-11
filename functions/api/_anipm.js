@@ -25,7 +25,7 @@ const KNOWN_SLUGS = {
 
 const ANIPM_ANILIST_MAP = new Map();
 const ANIPM_META_CACHE = new Map();
-const ANIPM_CACHE_TTL = 30 * 60 * 1000;
+const ANIPM_CACHE_TTL = 10 * 60 * 1000;
 
 const DESKTOP_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36';
 
@@ -130,13 +130,13 @@ function parseMasterTracks(m3u8Text, masterSlug, paddedEp) {
       const subDir = uri.match(/(sub-[^/]+)/i)?.[1] || (lang ? `sub-${lang}` : '');
       const code = subDir.replace(/^sub-/, '') || lang || 'eng';
       if (subDir) {
-        const vttUrl = `https://flashpod.top/hls/${masterSlug}/${paddedEp}/${subDir}/sub.vtt`;
+        const vttUrl = `https://beta.cno.to/hls/${masterSlug}/${paddedEp}/${subDir}/sub.vtt`;
         subtitles.push({
           id: code,
           label: name || code.toUpperCase(),
           language: lang || code,
-          url: vttUrl,
-          proxyUrl: vttUrl,
+          url: `/api/test-proxy?u=${encodeURIComponent(vttUrl)}`,
+          proxyUrl: `/api/test-proxy?u=${encodeURIComponent(vttUrl)}`,
         });
       }
     }
@@ -149,13 +149,13 @@ async function probeBetaMasterDirect(targetAnilist, paddedEp, slug = '', title =
   const masterUrl = `https://beta.cno.to/hls/${masterSlug}/${paddedEp}/master.m3u8`;
   let audioTracks = [];
   let subtitles = ['eng'].map((code) => {
-    const vttUrl = `https://flashpod.top/hls/${masterSlug}/${paddedEp}/sub-${code}/sub.vtt`;
+    const vttUrl = `https://beta.cno.to/hls/${masterSlug}/${paddedEp}/sub-${code}/sub.vtt`;
     return {
       id: code,
       label: code.toUpperCase(),
       language: code,
-      url: vttUrl,
-      proxyUrl: vttUrl,
+      url: `/api/test-proxy?u=${encodeURIComponent(vttUrl)}`,
+      proxyUrl: `/api/test-proxy?u=${encodeURIComponent(vttUrl)}`,
     };
   });
   try {
@@ -188,14 +188,34 @@ async function probeBetaMasterDirect(targetAnilist, paddedEp, slug = '', title =
   };
 }
 
+function buildAniPmEmbedFallback(targetAnilist, epNum, audio = 'sub') {
+  const isDub = audio === 'dub';
+  const lang = isDub ? 'dub' : 'sub';
+  const embedUrl = `https://ani.pm/embed/ani/${targetAnilist}/${epNum}/${lang}?autonext=0&episodes=0`;
+  return {
+    id: isDub ? 'anipm:beta-dub' : 'anipm:beta',
+    provider: 'anipm',
+    name: isDub ? 'AniPM · Beta (DUB)' : 'AniPM · Beta',
+    status: 'ready',
+    type: 'embed',
+    streamUrl: embedUrl,
+    referer: 'https://ani.pm/',
+    referrerPolicy: 'origin',
+    quality: '1080p',
+    audio: lang,
+    audioTracks: [],
+    subtitles: [],
+  };
+}
+
 /**
  * Resolves AniPM Beta Master playlist dynamically for any anime.
  * 1. Resolves AniList ID from ID, trailing ID patterns, known slugs, or AniList GraphQL search.
- * 2. Fetches AniPM Beta server metadata (open, non-WAF endpoint) for the exact canonical slug,
- *    availability status, available episodes, and audio/subtitles tracks.
- * 3. Wraps the master.m3u8 URL in the Vercel-routed proxy.
+ * 2. Probes AniPM Beta server metadata (cached 10 min).
+ *    - When available:true and off!==true -> returns native HLS routed through /api/test-proxy.
+ *    - When available:false / off:true / error -> falls back to the ani.pm embed iframe.
  */
-export async function resolveAniPmBetaDirect({ anilistId, ep = 1, title = '', slug = '' }) {
+export async function resolveAniPmBetaDirect({ anilistId, ep = 1, audio = 'sub', title = '', slug = '' }) {
   const targetAnilist = await resolveTargetAnilistId({ anilistId, title, slug });
 
   // If we still cannot resolve an AniList ID, do NOT default to Black Clover!
@@ -215,7 +235,7 @@ export async function resolveAniPmBetaDirect({ anilistId, ep = 1, title = '', sl
   const epNum = Number.parseInt(String(ep || 1).replace(/\D+/g, ''), 10) || 1;
   const paddedEp = 'E' + String(epNum).padStart(4, '0');
 
-  // Query AniPM Beta API for canonical slug & availability (with memory cache)
+  // Query AniPM Beta API for canonical slug & availability (with 10-min memory cache)
   let betaMeta = null;
   let notFound = false;
 
@@ -227,7 +247,7 @@ export async function resolveAniPmBetaDirect({ anilistId, ep = 1, title = '', sl
   if (!betaMeta) {
     try {
       const metaRes = await fetch(`https://ani.pm/api/anime/beta-server/${targetAnilist}`, {
-        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' },
+        headers: { 'User-Agent': DESKTOP_UA },
         signal: AbortSignal.timeout(2500),
       });
       if (metaRes.status === 404) {
@@ -244,115 +264,51 @@ export async function resolveAniPmBetaDirect({ anilistId, ep = 1, title = '', sl
     } catch {}
   }
 
-  if (notFound || (betaMeta && !betaMeta.available)) {
-    return {
-      id: 'anipm:beta',
-      provider: 'anipm',
-      name: 'AniPM · Beta',
-      status: 'unavailable',
-      unavailableReason: betaMeta?.off
-        ? 'AniPM Beta server is temporarily offline.'
-        : 'This anime is not hosted on AniPM Beta server.',
-      streamUrl: null,
-      audioTracks: [],
-      subtitles: [],
-    };
+  if (notFound || !betaMeta || !betaMeta.available || betaMeta.off) {
+    return buildAniPmEmbedFallback(targetAnilist, epNum, audio);
   }
 
-  if (betaMeta) {
-
-    if (Array.isArray(betaMeta.episodes) && betaMeta.episodes.length > 0 && !betaMeta.episodes.includes(epNum)) {
-      return {
-        id: 'anipm:beta',
-        provider: 'anipm',
-        name: 'AniPM · Beta',
-        status: 'unavailable',
-        unavailableReason: `Episode ${epNum} is not available on AniPM Beta server.`,
-        streamUrl: null,
-        audioTracks: [],
-        subtitles: [],
-      };
-    }
-
-    const pathMatch = betaMeta.path ? betaMeta.path.replace(/^\/watch\//, '').replace(new RegExp(`-${targetAnilist}$`), '') : '';
-    const canonicalSlug = pathMatch || KNOWN_SLUGS[targetAnilist] || 'anime';
-    const masterSlug = `${targetAnilist}-${canonicalSlug}`;
-    const masterUrl = `https://beta.cno.to/hls/${masterSlug}/${paddedEp}/master.m3u8`;
-
-    const audioTracks = (betaMeta.audio || []).map((lang) => ({
-      id: lang,
-      label: lang.toUpperCase(),
-      language: lang,
-    }));
-    const subtitles = (betaMeta.subs || []).map((sub) => {
-      const code = String(sub).toLowerCase();
-      const vttUrl = `https://flashpod.top/hls/${masterSlug}/${paddedEp}/sub-${code}/sub.vtt`;
-      return {
-        id: code,
-        label: code.toUpperCase(),
-        language: code,
-        url: vttUrl,
-        proxyUrl: vttUrl,
-      };
-    });
-
-    return {
-      id: 'anipm:beta',
-      provider: 'anipm',
-      name: 'AniPM · Beta',
-      status: 'ready',
-      streamUrl: `/api/test-proxy?u=${encodeURIComponent(masterUrl)}`,
-      masterUrl,
-      referer: 'https://beta.cno.to/',
-      referrerPolicy: 'no-referrer',
-      quality: '1080p',
-      audioTracks,
-      subtitles,
-    };
+  if (Array.isArray(betaMeta.episodes) && betaMeta.episodes.length > 0 && !betaMeta.episodes.includes(epNum)) {
+    return buildAniPmEmbedFallback(targetAnilist, epNum, audio);
   }
 
-  // Deterministic fallback if AniPM API timed out
-  let cleanSlug = KNOWN_SLUGS[targetAnilist] || '';
-  if (!cleanSlug && slug) {
-    cleanSlug = String(slug)
-      .replace(/^(?:anipm|anikoto|hianime|aniwatch):/i, '')
-      .replace(/-(?:tv|ona|ova|movie|special)$/i, '')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '');
-  }
-  if (!cleanSlug && title) {
-    cleanSlug = String(title)
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '');
-  }
+  const pathMatch = betaMeta.path ? betaMeta.path.replace(/^\/watch\//, '').replace(new RegExp(`-${targetAnilist}$`), '') : '';
+  const canonicalSlug = pathMatch || KNOWN_SLUGS[targetAnilist] || 'anime';
+  const masterSlug = `${targetAnilist}-${canonicalSlug}`;
+  const originBase = (betaMeta.origin && /^https?:\/\//i.test(betaMeta.origin)) ? betaMeta.origin.replace(/\/+$/, '') : 'https://beta.cno.to';
+  const masterUrl = `${originBase}/hls/${masterSlug}/${paddedEp}/master.m3u8`;
 
-  const masterSlug = cleanSlug ? `${targetAnilist}-${cleanSlug}` : String(targetAnilist);
-  const masterUrl = `https://beta.cno.to/hls/${masterSlug}/${paddedEp}/master.m3u8`;
-
-  const fallbackSubs = ['eng'].map((code) => {
-    const vttUrl = `https://flashpod.top/hls/${masterSlug}/${paddedEp}/sub-${code}/sub.vtt`;
+  const audioTracks = (betaMeta.audio || []).map((lang) => ({
+    id: lang,
+    label: lang.toUpperCase(),
+    language: lang,
+  }));
+  const subtitles = (betaMeta.subs || []).map((sub) => {
+    const code = String(sub).toLowerCase();
+    const vttUrl = `${originBase}/hls/${masterSlug}/${paddedEp}/sub-${code}/sub.vtt`;
     return {
       id: code,
       label: code.toUpperCase(),
       language: code,
-      url: vttUrl,
-      proxyUrl: vttUrl,
+      url: `/api/test-proxy?u=${encodeURIComponent(vttUrl)}`,
+      proxyUrl: `/api/test-proxy?u=${encodeURIComponent(vttUrl)}`,
     };
   });
 
+  const isDub = audio === 'dub';
   return {
-    id: 'anipm:beta',
+    id: isDub ? 'anipm:beta-dub' : 'anipm:beta',
     provider: 'anipm',
-    name: 'AniPM · Beta',
+    name: isDub ? 'AniPM · Beta (DUB)' : 'AniPM · Beta',
     status: 'ready',
+    type: 'hls',
     streamUrl: `/api/test-proxy?u=${encodeURIComponent(masterUrl)}`,
     masterUrl,
-    referer: 'https://beta.cno.to/',
+    referer: `${originBase}/`,
     referrerPolicy: 'no-referrer',
     quality: '1080p',
-    audioTracks: [],
-    subtitles: fallbackSubs,
+    audio: isDub ? 'dub' : 'sub',
+    audioTracks,
+    subtitles,
   };
 }

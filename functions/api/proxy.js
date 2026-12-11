@@ -54,7 +54,6 @@ const ALLOWED_STREAMING_DOMAINS = [
   'settlar.io',
   'cno.to',
   'beta.cno.to',
-  'flashpod.top',
   'beamcube.top',
   'mysubsplay.com',
   'subsplay.com',

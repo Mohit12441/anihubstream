@@ -483,7 +483,7 @@ export async function fetchVtt(path: string): Promise<VttFile | null> {
       let ref = 'https://megaplay.buzz/';
       try {
         const parsed = new URL(target);
-        if (parsed.hostname.includes('cno.to') || parsed.hostname.includes('beamcube.top') || parsed.hostname.includes('flashpod.top')) {
+        if (parsed.hostname.includes('cno.to') || parsed.hostname.includes('beamcube.top')) {
           isDirectNoReferrer = true;
         } else if (parsed.hostname.includes('zoko') || parsed.hostname.includes('animehot') || parsed.hostname.includes('dramahot')) {
           ref = 'https://zokoanime.video/';

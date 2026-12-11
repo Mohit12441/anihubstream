@@ -950,9 +950,9 @@ export function AdvancedPlayer(props: Props) {
               src={resolvedEmbedUrl}
               className="player__embed-frame"
               title={`${anime.title} Episode ${episode.n}`}
-              allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+              allow="autoplay; fullscreen; encrypted-media; picture-in-picture; popups"
               allowFullScreen
-              referrerPolicy="strict-origin-when-cross-origin"
+              referrerPolicy="origin"
               loading="eager"
               style={{
                 width: '100%',
