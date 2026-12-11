@@ -3,7 +3,7 @@
 let loggedCaptchaPayload = false;
 const extractCache = new Map();
 const EXTRACT_CACHE_TTL_MS = 5 * 60 * 1000;
-const MAX_POW_DIFFICULTY = 20;
+const MAX_POW_DIFFICULTY = 10;
 
 // In-memory per-IP token bucket for abuse damping (Note: ephemeral per edge isolate, no cross-edge KV synchronization)
 const RATE_LIMIT_BUCKET = new Map();
@@ -336,14 +336,15 @@ export const onRequest = async (context) => {
     }
 
     // Solve PoW with custom gr hash; input = pow_nonce + ":" + solution.
-    const CHUNK = 150;
-    const MAX_NONCE = 5_000_000;
+    // Bounded tightly to stay under Cloudflare Worker CPU limits (avoid Error 1102).
+    const CHUNK = 50;
+    const MAX_NONCE = 1_500;
     const startTs = Date.now();
     async function solvePow() {
       for (let base = 0; base < MAX_NONCE; base += CHUNK) {
         const len = Math.min(CHUNK, MAX_NONCE - base);
         const nonces = Array.from({ length: len }, (_, i) => base + i);
-        const hashes = await Promise.all(nonces.map((n) => gr(yr(String(powNonce) + ':' + n))));
+        const hashes = nonces.map((n) => gr(yr(String(powNonce) + ':' + n)));
         for (let i = 0; i < len; i++) {
           const h = hashes[i];
           let ok = false;
@@ -356,12 +357,12 @@ export const onRequest = async (context) => {
           }
           if (ok) return String(nonces[i]);
         }
-        if (Date.now() - startTs > 60000) return null;
+        if (Date.now() - startTs > 20) return null;
       }
       return null;
     }
     const solution = await solvePow();
-    if (solution === null) throw new Error('pow solve failed');
+    if (solution === null) return json({ m3u8: null });
 
     // 2. POST verify
     const verifyPaths = [

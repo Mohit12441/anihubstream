@@ -356,20 +356,31 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
                 const proxyBase = `${url.origin}/api/proxy`;
                 const proxiedStreamUrl = `${proxyBase}?url=${encodeURIComponent(chosen.url)}&p=hdrezka`;
 
-                return ok({
-                  server: {
-                    id: isRezkaDub ? `hdrezka:${studioInfo.suffix}` : 'hdrezka:1080p',
-                    name: `HDRezka · ${studioLabel}`,
-                    provider: 'hdrezka',
-                    status: 'ready',
-                    streamUrl: proxiedStreamUrl,
-                    type: 'mp4',
-                    quality: chosen.quality || '1080p',
-                    audio: isRezkaDub ? 'dub' : 'sub',
-                    audioTracks: serverAudioTrack,
-                    subtitles: rezkaSubs,
-                  }
-                }, { cache: 'public, max-age=1200, s-maxage=1200' });
+                let rezkaReachable = false;
+                try {
+                  const probe = await fetch(chosen.url, {
+                    method: 'HEAD',
+                    signal: AbortSignal.timeout(2500),
+                  });
+                  rezkaReachable = probe.ok || probe.status === 206;
+                } catch {}
+
+                if (rezkaReachable) {
+                  return ok({
+                    server: {
+                      id: isRezkaDub ? `hdrezka:${studioInfo.suffix}` : 'hdrezka:1080p',
+                      name: `HDRezka · ${studioLabel}`,
+                      provider: 'hdrezka',
+                      status: 'ready',
+                      streamUrl: proxiedStreamUrl,
+                      type: 'mp4',
+                      quality: chosen.quality || '1080p',
+                      audio: isRezkaDub ? 'dub' : 'sub',
+                      audioTracks: serverAudioTrack,
+                      subtitles: rezkaSubs,
+                    }
+                  }, { cache: 'public, max-age=1200, s-maxage=1200' });
+                }
               }
             }
           }
@@ -380,22 +391,33 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
           try {
             const hfRes = await resolveHindiFlixStream(resolvedTitle || animeId, ep || 1);
             if (hfRes?.streamUrl) {
-              const proxyBase = `${url.origin}/api/proxy`;
-              const proxiedUrl = `${proxyBase}?url=${encodeURIComponent(hfRes.streamUrl)}&referer=${encodeURIComponent('https://hindiflix.cc/')}`;
-              return ok({
-                server: {
-                  id: 'hindiflix:hindi-dub',
-                  name: 'HindiFlix · Hindi Dub (Direct MP4)',
-                  provider: 'hindiflix',
-                  status: 'ready',
-                  streamUrl: proxiedUrl,
-                  type: 'mp4',
-                  quality: hfRes.quality || '1080p',
-                  audio: 'hindi',
-                  audioTracks: [{ id: 'audio-hi', language: 'hi', label: 'Hindi Dub', default: true }],
-                  subtitles: [],
-                }
-              }, { cache: 'public, max-age=300, s-maxage=600' });
+              let hfReachable = false;
+              try {
+                const probe = await fetch(hfRes.streamUrl, {
+                  method: 'HEAD',
+                  headers: { Referer: 'https://hindiflix.cc/' },
+                  signal: AbortSignal.timeout(2500),
+                });
+                hfReachable = probe.ok || probe.status === 206;
+              } catch {}
+              if (hfReachable) {
+                const proxyBase = `${url.origin}/api/proxy`;
+                const proxiedUrl = `${proxyBase}?url=${encodeURIComponent(hfRes.streamUrl)}&referer=${encodeURIComponent('https://hindiflix.cc/')}`;
+                return ok({
+                  server: {
+                    id: 'hindiflix:hindi-dub',
+                    name: 'HindiFlix · Hindi Dub (Direct MP4)',
+                    provider: 'hindiflix',
+                    status: 'ready',
+                    streamUrl: proxiedUrl,
+                    type: 'mp4',
+                    quality: hfRes.quality || '1080p',
+                    audio: 'hindi',
+                    audioTracks: [{ id: 'audio-hi', language: 'hi', label: 'Hindi Dub', default: true }],
+                    subtitles: [],
+                  }
+                }, { cache: 'public, max-age=300, s-maxage=600' });
+              }
             }
           } catch {}
           if (provider === 'hindiflix') {
@@ -438,6 +460,32 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
               signal: request.signal,
             });
             if (kaaRes?.streamUrl) {
+              let kaaReachable = false;
+              try {
+                const probe = await fetch(kaaRes.streamUrl, {
+                  headers: {
+                    Referer: kaaRes.referer || 'https://krussdomi.com/',
+                    Origin: 'https://krussdomi.com',
+                  },
+                  signal: AbortSignal.timeout(2500),
+                });
+                kaaReachable = probe.ok;
+              } catch {}
+              if (!kaaReachable) {
+                return ok({
+                  server: {
+                    id: audio === 'dub' ? 'kaa:vidstreaming-dub' : 'kaa:vidstreaming',
+                    provider: 'kaa',
+                    name: `KAA · VidStreaming${audio === 'dub' ? ' (DUB)' : ''}`,
+                    status: 'unavailable',
+                    unavailableReason: 'KAA stream CDN rate-limits edge proxy.',
+                    streamUrl: null,
+                    audio: audio === 'dub' ? 'dub' : 'sub',
+                    audioTracks: [],
+                    subtitles: [],
+                  }
+                });
+              }
               if (!kaaSlug && kaaRes.resolvedSlug && env?.ANIHUB && animeId) {
                 env.ANIHUB.prepare(
                   "INSERT OR IGNORE INTO anime_provider_mapping (anime_id, provider_id, provider_slug, confidence, updated_at) VALUES (?1, 'kaa', ?2, 0.9, unixepoch())",
@@ -738,6 +786,21 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
         }
 
         if (!bridgeRes) {
+          if (provider === 'hdrezka') {
+            return ok({
+              server: {
+                id: serverParam ? `hdrezka:${serverParam}` : 'hdrezka:1080p',
+                provider: 'hdrezka',
+                name: 'HDRezka',
+                status: 'unavailable',
+                unavailableReason: 'HDRezka stream unavailable for this episode.',
+                streamUrl: null,
+                audio: audio === 'dub' ? 'dub' : 'sub',
+                audioTracks: [],
+                subtitles: [],
+              }
+            });
+          }
           // If bridge unavailable, attempt edge direct fallback via known MAL ID or Jikan lookup
           try {
             let targetMalId = resolvedMalId || 0;
@@ -975,9 +1038,10 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
   if (bypassEdgeCache) {
     return runResolve();
   }
-  if (reqUrl.searchParams.get('provider') === 'anipm') {
+  const provParam = (reqUrl.searchParams.get('provider') || '').toLowerCase();
+  if (provParam === 'anipm' || provParam === 'hdrezka' || provParam === 'hindiflix' || provParam === 'kaa') {
     const bustUrl = new URL(request.url);
-    bustUrl.searchParams.set('_cv', '3');
+    bustUrl.searchParams.set('_cv', '4');
     const bustReq = new Request(bustUrl.toString(), request);
     return withEdgeCache(bustReq, env, 300, runResolve, {
       allowedParams: ['anime_id', 'id', 'title', 'malid', 'ep', 'season', 'provider', 'server', 'audio', '_cv'],
