@@ -95,7 +95,6 @@ export function AdvancedPlayer(props: Props) {
   const [hud, setHud] = useState<{ text: string; id: number } | null>(null);
   const [countdown, setCountdown] = useState(COUNTDOWN);
   const [dismissed, setDismissed] = useState(false);
-  const [showEmbedEscape, setShowEmbedEscape] = useState(false);
   const [seekRipple, setSeekRipple] = useState<{ dir: 'back' | 'fwd'; key: number } | null>(null);
 
   const open = menu.kind !== 'none';
@@ -863,7 +862,6 @@ export function AdvancedPlayer(props: Props) {
       )
     )
   );
-  const resolvedEmbedUrl = isEmbed ? (live.info?.master || initialServer?.streamUrl) : null;
 
   /* ---------- caption line ---------- */
   const effectiveCueTime = Math.max(0, engine.time + (prefs.subtitles.offset || 0));
@@ -885,15 +883,6 @@ export function AdvancedPlayer(props: Props) {
       : engine.inRecap
         ? 'Skip Recap'
         : 'Skip';
-
-  useEffect(() => {
-    if (!isEmbed || !resolvedEmbedUrl) {
-      setShowEmbedEscape(false);
-      return;
-    }
-    const t = window.setTimeout(() => setShowEmbedEscape(true), 3500);
-    return () => window.clearTimeout(t);
-  }, [isEmbed, resolvedEmbedUrl]);
 
   return (
     <div
@@ -936,59 +925,13 @@ export function AdvancedPlayer(props: Props) {
         <video
           ref={live.videoRef}
           className="player__live"
-          data-on={(!isEmbed && liveReady) || undefined}
+          data-on={liveReady || undefined}
           poster={anime.key || anime.poster}
           playsInline
           crossOrigin="anonymous"
           preload="auto"
           aria-label={`Stream — ${anime.title} episode ${episode.n}`}
-          style={isEmbed ? { display: 'none' } : undefined}
         />
-        {isEmbed && resolvedEmbedUrl && (
-          <div className="player__embed-wrapper" style={{ position: 'absolute', inset: 0, zIndex: 2, overflow: 'hidden', borderRadius: 'inherit' }}>
-            <iframe
-              src={resolvedEmbedUrl}
-              className="player__embed-frame"
-              title={`${anime.title} Episode ${episode.n}`}
-              allow="autoplay; fullscreen; encrypted-media; picture-in-picture; popups"
-              allowFullScreen
-              referrerPolicy="origin"
-              loading="eager"
-              style={{
-                width: '100%',
-                height: '100%',
-                border: 'none',
-              }}
-            />
-            {showEmbedEscape && (
-              <a
-                href={resolvedEmbedUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="pl__embed-escape"
-                style={{
-                  position: 'absolute',
-                  bottom: '16px',
-                  right: '16px',
-                  zIndex: 10,
-                  fontSize: '0.8rem',
-                  padding: '6px 12px',
-                  background: 'rgba(15, 23, 42, 0.85)',
-                  color: '#fff',
-                  borderRadius: '6px',
-                  border: '1px solid rgba(255, 255, 255, 0.2)',
-                  textDecoration: 'none',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.4)',
-                }}
-              >
-                <span>Player blocked? Open directly ↗</span>
-              </a>
-            )}
-          </div>
-        )}
         <div className="player__grade" />
 
         <div className="player__top">

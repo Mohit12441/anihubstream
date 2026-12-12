@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { resolveAniPmBetaDirect } from '../functions/api/_anipm.js';
 
 test('AniPM Edge Resolver Suite', async (t) => {
-  await t.test('handles Solo Leveling (151807) cleanly (native HLS when online, ani.pm embed when beta-server is off)', async () => {
-    const beta = await resolveAniPmBetaDirect({ anilistId: 151807, ep: 2 });
-    assert.equal(beta.status, 'ready');
-    if (beta.type === 'hls') {
-      assert.match(beta.masterUrl, /https:\/\/beta\.cno\.to\/hls\/151807-solo-leveling\/E0002\/master\.m3u8/);
+  await t.test('handles Solo Leveling (151807) cleanly (native HLS via beta-server or Settlar session)', async () => {
+    const beta = await resolveAniPmBetaDirect({ anilistId: 151807, ep: 1 });
+    if (beta.status === 'ready') {
+      assert.equal(beta.type, 'hls');
+      assert.match(beta.streamUrl, /^\/api\/test-proxy\?u=/);
     } else {
-      assert.equal(beta.type, 'embed');
-      assert.match(beta.streamUrl, /^https:\/\/ani\.pm\/embed\/ani\/151807\/2\/sub/);
+      assert.equal(beta.status, 'unavailable');
+      assert.equal(beta.streamUrl, null);
     }
   });
 

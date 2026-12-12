@@ -25,7 +25,9 @@ const KNOWN_SLUGS = {
 
 const ANIPM_ANILIST_MAP = new Map();
 const ANIPM_META_CACHE = new Map();
+const ANIPM_SESSION_CACHE = new Map();
 const ANIPM_CACHE_TTL = 10 * 60 * 1000;
+const ANIPM_SESSION_TTL = 25 * 60 * 1000;
 
 const DESKTOP_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36';
 
@@ -188,24 +190,135 @@ async function probeBetaMasterDirect(targetAnilist, paddedEp, slug = '', title =
   };
 }
 
-function buildAniPmEmbedFallback(targetAnilist, epNum, audio = 'sub') {
+async function viaJinaText(url) {
+  try {
+    const r = await fetch(`https://r.jina.ai/${url}`, {
+      headers: {
+        'User-Agent': DESKTOP_UA,
+        'X-Return-Format': 'text',
+        'X-Timeout': '20',
+      },
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (!r.ok) return null;
+    const body = await r.text();
+    if (/Attention Required|Just a moment/i.test(body)) return null;
+    return body;
+  } catch {
+    return null;
+  }
+}
+
+async function resolveAniPmSettlarHls(targetAnilist, epNum, audio = 'sub') {
   const isDub = audio === 'dub';
   const lang = isDub ? 'dub' : 'sub';
-  const embedUrl = `https://ani.pm/embed/ani/${targetAnilist}/${epNum}/${lang}?autonext=0&episodes=0`;
-  return {
+  const cacheKey = `${targetAnilist}:${epNum}:${lang}`;
+  const cached = ANIPM_SESSION_CACHE.get(cacheKey);
+  if (cached && Date.now() - cached.at < ANIPM_SESSION_TTL) {
+    return cached.result;
+  }
+
+  const embedPage = `https://ani.pm/embed/ani/${targetAnilist}/${epNum}/${lang}?autonext=0&episodes=0`;
+  let html = '';
+  try {
+    const res = await fetch(embedPage, {
+      headers: { 'User-Agent': DESKTOP_UA, Referer: 'https://ani.pm/' },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!res.ok) return null;
+    html = await res.text();
+  } catch {
+    return null;
+  }
+
+  let nonce = '';
+  try {
+    const cfgRaw = html.match(/<script[^>]*>(\{\s*"v":1[\s\S]*?)<\/script>/i)?.[1];
+    if (cfgRaw) nonce = JSON.parse(cfgRaw)?.nonce || '';
+  } catch {}
+  if (!nonce) {
+    nonce = html.match(/nonce["']?\s*[:=]\s*["']([^"']+)/)?.[1] || '';
+  }
+  if (!nonce) return null;
+
+  const qs = new URLSearchParams({
+    n: nonce,
+    id: String(targetAnilist),
+    adult: '1',
+    ep: String(epNum),
+    lang,
+    hardsub: '0',
+  });
+  let sess = null;
+  try {
+    const sr = await fetch(`https://ani.pm/api/partner/v1/session?${qs}`, {
+      headers: { 'User-Agent': DESKTOP_UA, Accept: 'application/json', Referer: embedPage },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (sr.ok) sess = await sr.json();
+  } catch {}
+  if (!sess?.token) return null;
+
+  const settlarApiUrl = `https://embed.settlar.io/api/embed/session?t=${encodeURIComponent(sess.token)}`;
+  let sessionData = null;
+  try {
+    const direct = await fetch(settlarApiUrl, {
+      headers: { 'User-Agent': DESKTOP_UA, Accept: 'application/json', Referer: 'https://embed.settlar.io/' },
+      signal: AbortSignal.timeout(3000),
+    });
+    if (direct.ok) {
+      const txt = await direct.text();
+      if (!/Attention Required|Just a moment/i.test(txt)) sessionData = JSON.parse(txt);
+    }
+  } catch {}
+
+  if (!sessionData?.source) {
+    let raw = await viaJinaText(settlarApiUrl);
+    if (!raw) {
+      await new Promise((r) => setTimeout(r, 1500));
+      raw = await viaJinaText(settlarApiUrl);
+    }
+    if (raw) {
+      try {
+        const cleaned = raw.replace(/^[\s\S]*?(\{[\s\S]*\})[\s\S]*$/, '$1');
+        sessionData = JSON.parse(cleaned);
+      } catch {}
+    }
+  }
+  if (!sessionData?.source) return null;
+
+  const prox = (u) => `/api/test-proxy?u=${encodeURIComponent(u)}&ref=settlar`;
+  const subtitles = (Array.isArray(sessionData.subtitles) ? sessionData.subtitles : [])
+    .filter((s) => s?.url)
+    .map((s, i) => ({
+      id: `anipm-sub-${i}`,
+      label: s.label || `AniPM ${i + 1}`,
+      name: s.label || `AniPM ${i + 1}`,
+      language: s.srclang || 'en',
+      url: prox(s.url),
+      proxyUrl: prox(s.url),
+      default: Boolean(s.default),
+    }));
+
+  const result = {
     id: isDub ? 'anipm:beta-dub' : 'anipm:beta',
     provider: 'anipm',
     name: isDub ? 'AniPM · Beta (DUB)' : 'AniPM · Beta',
     status: 'ready',
-    type: 'embed',
-    streamUrl: embedUrl,
-    referer: 'https://ani.pm/',
+    type: 'hls',
+    streamUrl: prox(sessionData.source),
+    masterUrl: sessionData.source,
+    referer: 'https://embed.settlar.io/',
     referrerPolicy: 'origin',
     quality: '1080p',
     audio: lang,
-    audioTracks: [],
-    subtitles: [],
+    audioTracks: sessionData.audioLang
+      ? [{ id: sessionData.audioLang, language: sessionData.audioLang, label: sessionData.audioLang === 'ja' ? 'Japanese (Original)' : 'English Dub', default: true }]
+      : [],
+    subtitles,
   };
+  ANIPM_SESSION_CACHE.set(cacheKey, { result, at: Date.now() });
+  return result;
 }
 
 /**
@@ -213,7 +326,7 @@ function buildAniPmEmbedFallback(targetAnilist, epNum, audio = 'sub') {
  * 1. Resolves AniList ID from ID, trailing ID patterns, known slugs, or AniList GraphQL search.
  * 2. Probes AniPM Beta server metadata (cached 10 min).
  *    - When available:true and off!==true -> returns native HLS routed through /api/test-proxy.
- *    - When available:false / off:true / error -> falls back to the ani.pm embed iframe.
+ *    - Otherwise -> mints Settlar HLS manifest via ani.pm + r.jina.ai (cached 25 min), zero iframe.
  */
 export async function resolveAniPmBetaDirect({ anilistId, ep = 1, audio = 'sub', title = '', slug = '' }) {
   const targetAnilist = await resolveTargetAnilistId({ anilistId, title, slug });
@@ -264,12 +377,20 @@ export async function resolveAniPmBetaDirect({ anilistId, ep = 1, audio = 'sub',
     } catch {}
   }
 
-  if (notFound || !betaMeta || !betaMeta.available || betaMeta.off) {
-    return buildAniPmEmbedFallback(targetAnilist, epNum, audio);
-  }
-
-  if (Array.isArray(betaMeta.episodes) && betaMeta.episodes.length > 0 && !betaMeta.episodes.includes(epNum)) {
-    return buildAniPmEmbedFallback(targetAnilist, epNum, audio);
+  if (notFound || !betaMeta || !betaMeta.available || betaMeta.off || (Array.isArray(betaMeta.episodes) && betaMeta.episodes.length > 0 && !betaMeta.episodes.includes(epNum))) {
+    const settlarRes = await resolveAniPmSettlarHls(targetAnilist, epNum, audio);
+    if (settlarRes) return settlarRes;
+    const isDub = audio === 'dub';
+    return {
+      id: isDub ? 'anipm:beta-dub' : 'anipm:beta',
+      provider: 'anipm',
+      name: isDub ? 'AniPM · Beta (DUB)' : 'AniPM · Beta',
+      status: 'unavailable',
+      unavailableReason: 'AniPM stream is currently unavailable for this episode.',
+      streamUrl: null,
+      audioTracks: [],
+      subtitles: [],
+    };
   }
 
   const pathMatch = betaMeta.path ? betaMeta.path.replace(/^\/watch\//, '').replace(new RegExp(`-${targetAnilist}$`), '') : '';

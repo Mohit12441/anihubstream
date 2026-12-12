@@ -52,6 +52,10 @@ export async function onRequest(context) {
     return new Response('Host not allowed', { status: 403, headers: corsHeaders() });
   }
 
+  const isSettlar = reqUrl.searchParams.get('ref') === 'settlar' || parsedTarget.hostname.toLowerCase().endsWith('settlar.io');
+  const activeReferer = isSettlar ? 'https://embed.settlar.io/' : 'https://ani.pm/';
+  const activeOrigin = isSettlar ? 'https://embed.settlar.io' : 'https://ani.pm';
+
   let upstream;
   try {
     upstream = await fetch(parsedTarget.href, {
@@ -59,8 +63,8 @@ export async function onRequest(context) {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
         'Accept': '*/*',
         'Accept-Language': 'en-US,en;q=0.9',
-        'Referer': 'https://ani.pm/',
-        'Origin': 'https://ani.pm',
+        'Referer': activeReferer,
+        'Origin': activeOrigin,
         'Sec-Fetch-Dest': 'empty',
         'Sec-Fetch-Mode': 'cors',
         'Sec-Fetch-Site': 'cross-site',
@@ -78,6 +82,7 @@ export async function onRequest(context) {
   // Read upstream body once into a buffer so status checks/logging never drain a reused stream.
   const buf = await upstream.arrayBuffer();
   const ct = upstream.headers.get('content-type') || '';
+  const refSuffix = isSettlar ? '&ref=settlar' : '';
   const isPlaylist = ct.toLowerCase().includes('mpegurl') || parsedTarget.pathname.toLowerCase().endsWith('.m3u8');
 
   if (upstream.ok && isPlaylist) {
@@ -90,11 +95,11 @@ export async function onRequest(context) {
         if (trimmed.startsWith('#')) {
           return trimmed.replace(/URI="([^"]+)"/g, (_, uri) => {
             const abs = new URL(uri, parsedTarget.href).href;
-            return `URI="/api/test-proxy?u=${encodeURIComponent(abs)}"`;
+            return `URI="/api/test-proxy?u=${encodeURIComponent(abs)}${refSuffix}"`;
           });
         }
         const abs = new URL(trimmed, parsedTarget.href).href;
-        return `/api/test-proxy?u=${encodeURIComponent(abs)}`;
+        return `/api/test-proxy?u=${encodeURIComponent(abs)}${refSuffix}`;
       })
       .join('\n');
 
