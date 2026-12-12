@@ -374,7 +374,8 @@ export const onRequest = async (context) => {
 
     const isPlaylist =
       targetUrl.includes('.m3u8') ||
-      parsedTarget.pathname.endsWith('.m3u8');
+      parsedTarget.pathname.endsWith('.m3u8') ||
+      (parsedTarget.pathname.includes('/hls/') && !/\.(ts|mp4|m4s|aac|mp3|key|vtt|srt|jpg|png|webp|gif|js|css)(?:\?|$)/i.test(parsedTarget.pathname));
 
     const isSubtitle =
       targetUrl.includes('.vtt') ||
@@ -536,6 +537,10 @@ export const onRequest = async (context) => {
       }
 
       const text = await upstreamRes.text();
+      if (!text.trimStart().startsWith('#EXTM3U')) {
+        responseHeaders.set('Content-Type', upstreamRes.headers.get('content-type') || 'application/octet-stream');
+        return new Response(text, { status: upstreamRes.status, headers: responseHeaders });
+      }
       const proxyBase = `${reqUrl.origin}/api/proxy`;
       const filterAds = reqUrl.searchParams.get('filterAds') === '1';
       const provider = provParam || (targetUrl.includes('cno.to') ? 'beta' : '');
