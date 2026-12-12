@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type Hls from 'hls.js';
 import type { LiveController } from './usePlayerEngine';
+import { solveMfw09Pow } from './awPow';
 import {
   bridgeHealth,
   bridgeResolve,
@@ -389,10 +390,28 @@ export function useLiveStream(o: Options) {
         } else {
           try {
             const mockParam = (typeof window !== 'undefined' && window.location.search.includes('mock_extract_null=1')) ? '&mock_null=1' : '';
-            const r = await fetch(`/api/aw/extract?u=${encodeURIComponent(info.master)}${mockParam}`, { cache: 'no-store' });
-            const { m3u8 } = await r.json();
-            if (m3u8) {
-              sourceUrl = `/api/aw/proxy?u=${encodeURIComponent(m3u8)}`;
+            const capRes = await fetch(`/api/aw/captcha?u=${encodeURIComponent(info.master)}${mockParam}`, { cache: 'no-store' });
+            const capJson = await capRes.json();
+            let resolvedM3u8: string | null = capJson?.m3u8 || null;
+            if (!resolvedM3u8 && capJson?.pow_nonce && capJson?.pow_token) {
+              const solution = await solveMfw09Pow(String(capJson.pow_nonce), Number(capJson.pow_difficulty || 16));
+              if (solution !== null && !cancelled) {
+                const solveRes = await fetch('/api/aw/solve', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    code: capJson.code,
+                    origin: capJson.origin,
+                    pow_token: capJson.pow_token,
+                    solution,
+                  }),
+                });
+                const solveJson = await solveRes.json();
+                resolvedM3u8 = solveJson?.m3u8 || null;
+              }
+            }
+            if (resolvedM3u8) {
+              sourceUrl = `/api/aw/proxy?u=${encodeURIComponent(resolvedM3u8)}`;
               setFallbackToEmbed(false);
             } else {
               forceEmbed = true;

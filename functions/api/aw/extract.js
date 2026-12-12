@@ -3,7 +3,7 @@
 let loggedCaptchaPayload = false;
 const extractCache = new Map();
 const EXTRACT_CACHE_TTL_MS = 5 * 60 * 1000;
-const MAX_POW_DIFFICULTY = 10;
+const MAX_POW_DIFFICULTY = 24;
 
 // In-memory per-IP token bucket for abuse damping (Note: ephemeral per edge isolate, no cross-edge KV synchronization)
 const RATE_LIMIT_BUCKET = new Map();
