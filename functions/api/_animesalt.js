@@ -205,12 +205,43 @@ async function fetchEpisodeHtml(slug, season = 1, ep = 1, signal) {
 }
 
 /**
- * Resolves native HLS master playlist from Nekomux without iframes or ads
+ * Resolves native HLS master playlist from Ravok (primary) or Nekomux (legacy fallback)
  * @param {string} episodeHtml
  * @param {string} episodeUrl
  * @param {AbortSignal} [signal]
- * @returns {Promise<string | null>}
+ * @returns {Promise<{ url: string; referer: string } | null>}
  */
+async function extractRavokHls(episodeHtml, signal) {
+  const ravokMatch = episodeHtml.match(/https:\/\/ravok\.buzz\/video\/([a-zA-Z0-9]+)/i);
+  if (!ravokMatch) return null;
+
+  const videoUrl = ravokMatch[0];
+  const hash = ravokMatch[1];
+
+  try {
+    const res = await fetch(`https://ravok.buzz/player/index.php?data=${encodeURIComponent(hash)}&do=getVideo`, {
+      method: 'POST',
+      headers: {
+        'user-agent': USER_AGENT,
+        referer: videoUrl,
+        'x-requested-with': 'XMLHttpRequest',
+        'content-type': 'application/x-www-form-urlencoded',
+      },
+      body: `hash=${encodeURIComponent(hash)}&r=${encodeURIComponent(`${BASE_URL}/`)}`,
+      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(6000)]) : AbortSignal.timeout(6000),
+    });
+
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => null);
+    const stream = data?.videoSource || data?.securedLink;
+    if (typeof stream === 'string' && stream.startsWith('http')) {
+      return { url: stream, referer: 'https://ravok.buzz/' };
+    }
+  } catch {}
+
+  return null;
+}
+
 async function extractNekomuxHls(episodeHtml, episodeUrl, signal) {
   const nekomuxMatch = episodeHtml.match(/https:\/\/player\.nekomux\.com\/episode\/\d+/i);
   if (!nekomuxMatch) return null;
@@ -346,7 +377,10 @@ export async function resolveAnimeSaltDirect({ title, ep = 1, season = 1, audio 
   const pageData = await fetchEpisodeHtml(animeMatch.slug, season, ep, signal);
   if (!pageData?.html) return null;
 
-  const masterM3u8 = await extractNekomuxHls(pageData.html, pageData.episodeUrl, signal);
+  const ravokResult = await extractRavokHls(pageData.html, signal);
+  const nekomuxUrl = ravokResult ? null : await extractNekomuxHls(pageData.html, pageData.episodeUrl, signal);
+  const masterM3u8 = ravokResult?.url || nekomuxUrl;
+  const activeReferer = ravokResult?.referer || 'https://player.nekomux.com/';
   if (!masterM3u8) return null;
 
   const rawLanguages = extractAvailableLanguages(pageData.html);
@@ -380,8 +414,8 @@ export async function resolveAnimeSaltDirect({ title, ep = 1, season = 1, audio 
 
   return {
     streamUrl: masterM3u8,
-    referer: 'https://player.nekomux.com/',
-    quality: '480p',
+    referer: activeReferer,
+    quality: '1080p',
     provider: 'animesalt',
     type: 'hls',
     audio: audio === 'sub' ? 'sub' : 'dub',
