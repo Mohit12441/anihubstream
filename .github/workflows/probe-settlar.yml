@@ -15,8 +15,8 @@ jobs:
           import json, re
           from curl_cffi import requests as r
 
-          embed_url = "https://ani.pm/embed/ani/151807/1/sub?autonext=0&episodes=0"
-          e = r.get(embed_url, headers={"Referer": "https://ani.pm/"}, impersonate="chrome", timeout=15)
+          embed_url = "https://anipm.pk/embed/ani/151807/1/sub?autonext=0&episodes=0"
+          e = r.get(embed_url, headers={"Referer": "https://anipm.pk/"}, impersonate="chrome", timeout=15)
           print("embed status:", e.status_code, "len:", len(e.text))
           m = re.search(r'<script[^>]*>(\{\s*"v":1[\s\S]*?)</script>', e.text)
           nonce = json.loads(m.group(1)).get("nonce") if m else ""
@@ -28,7 +28,7 @@ jobs:
               print("snippet:", e.text[:600])
           else:
               s = r.get(
-                  "https://ani.pm/api/partner/v1/session",
+                  "https://anipm.pk/api/partner/v1/session",
                   params={"n": nonce, "id": "151807", "adult": "1", "ep": "1", "lang": "sub", "hardsub": "0"},
                   headers={"Referer": embed_url, "Accept": "application/json"},
                   impersonate="chrome",
