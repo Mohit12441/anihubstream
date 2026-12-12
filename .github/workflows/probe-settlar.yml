@@ -1,0 +1,46 @@
+name: probe-settlar
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe Settlar with curl_cffi
+        run: |
+          pip install -q curl_cffi
+          python - <<'EOF'
+          import json, re
+          from curl_cffi import requests as r
+
+          print("=== 1. Direct t=TEST ===")
+          x = r.get("https://embed.settlar.io/api/embed/session?t=TEST", impersonate="chrome", timeout=15)
+          print("t=TEST status:", x.status_code, "body:", x.text[:200])
+
+          print("=== 2. Full ani.pm -> settlar walk (151807 ep 1 sub) ===")
+          embed_url = "https://ani.pm/embed/ani/151807/1/sub?autonext=0&episodes=0"
+          e = r.get(embed_url, headers={"Referer": "https://ani.pm/"}, impersonate="chrome", timeout=15)
+          print("embed status:", e.status_code)
+          m = re.search(r'<script[^>]*>(\{\s*"v":1[\s\S]*?)</script>', e.text)
+          nonce = json.loads(m.group(1)).get("nonce") if m else ""
+          print("nonce found:", bool(nonce))
+          if nonce:
+              s = r.get(
+                  "https://ani.pm/api/partner/v1/session",
+                  params={"n": nonce, "id": "151807", "adult": "1", "ep": "1", "lang": "sub", "hardsub": "0"},
+                  headers={"Referer": embed_url, "Accept": "application/json"},
+                  impersonate="chrome",
+                  timeout=15,
+              )
+              print("partner status:", s.status_code, "body:", s.text[:200])
+              tok = s.json().get("token") if s.ok else None
+              if tok:
+                  st = r.get(
+                      "https://embed.settlar.io/api/embed/session",
+                      params={"t": tok},
+                      headers={"Referer": "https://embed.settlar.io/", "Accept": "application/json"},
+                      impersonate="chrome",
+                      timeout=15,
+                  )
+                  print("settlar real status:", st.status_code, "body:", st.text[:300])
+          EOF
