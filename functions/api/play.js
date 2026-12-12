@@ -988,39 +988,41 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
         resolveAniPmBetaDirect({
           anilistId: targetAnilist,
           ep,
+          audio: isDub ? 'dub' : 'sub',
           title: resolvedTitle || animeRow?.title,
           slug: animeRow?.slug || animeRow?.id || id,
         }),
         resolveSkipTimes(env.ANIHUB, resolvedMalId, ep, durationSeconds, rawEpisodeMarkers, id).catch(() => null),
       ]);
-        if (betaRes?.status === 'ready' && betaRes?.streamUrl) {
-          const primaryServer = {
-            id: serverId,
-            name: serverName,
-            provider: 'anipm',
-            status: 'ready',
-            streamUrl: betaRes.streamUrl,
-            referrerPolicy: 'no-referrer',
-            type: 'hls',
-            quality: '1080p',
-            audio: isDub ? 'dub' : 'sub',
-            audioTracks: betaRes.audioTracks || [],
-            subtitles: betaRes.subtitles || [],
-          };
-          const allServers = [primaryServer, ...defaultServers.filter((s) => s.id !== serverId)];
-          return ok({
-            server: primaryServer,
-            servers: allServers,
-            providers: buildProviderRegistryBuckets(allServers),
-            allServers,
-            availableProviders: getAvailableProvidersList(),
-            subtitles: betaRes.subtitles || [],
-            audioTracks: betaRes.audioTracks || [],
-            audio: isDub ? 'dub' : 'sub',
-            skip: aniskipData,
-            thumbnails: null,
-          });
-        }
+      const betaSrc = betaRes?.streamUrl || betaRes?.url || betaRes?.embedUrl;
+      if (betaRes?.status === 'ready' && betaSrc) {
+        const primaryServer = {
+          id: serverId,
+          name: serverName,
+          provider: 'anipm',
+          status: 'ready',
+          streamUrl: betaSrc,
+          referrerPolicy: betaRes.referrerPolicy || 'origin',
+          type: betaRes.type || 'hls',
+          quality: '1080p',
+          audio: isDub ? 'dub' : 'sub',
+          audioTracks: betaRes.audioTracks || [],
+          subtitles: betaRes.subtitles || [],
+        };
+        const allServers = [primaryServer, ...defaultServers.filter((s) => s.id !== serverId)];
+        return ok({
+          server: primaryServer,
+          servers: allServers,
+          providers: buildProviderRegistryBuckets(allServers),
+          allServers,
+          availableProviders: getAvailableProvidersList(),
+          subtitles: betaRes.subtitles || [],
+          audioTracks: betaRes.audioTracks || [],
+          audio: isDub ? 'dub' : 'sub',
+          skip: aniskipData,
+          thumbnails: null,
+        }, { cache: 'no-store, no-cache, must-revalidate' });
+      }
 
         const unavailableServer = {
           id: serverId,
@@ -1412,6 +1414,7 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
             const betaRes = await resolveAniPmBetaDirect({
               anilistId: targetAnilist,
               ep,
+              audio: audio === 'dub' ? 'dub' : 'sub',
               title: resolvedTitle || animeRow?.title,
               slug: animeRow?.slug || animeRow?.id || id,
             });
@@ -1503,10 +1506,11 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
               const betaRes = await resolveAniPmBetaDirect({
                 anilistId: resolvedAnilistId,
                 ep,
+                audio: audio === 'dub' ? 'dub' : 'sub',
                 title: resolvedTitle || animeRow?.title,
                 slug: animeRow?.slug || animeRow?.id || id,
               });
-              if (betaRes?.streamUrl) direct = betaRes;
+              if (betaRes?.type === 'hls' && betaRes?.streamUrl) direct = betaRes;
             } catch {}
           }
           if (!direct && (requested === 'hdrezka' || availableSlugs.hdrezka)) {
