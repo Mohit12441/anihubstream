@@ -88,10 +88,8 @@ export function resolveProxyUrl(targetUrl: string, referer = 'https://megaplay.b
   // Avoid re-wrapping URLs that are already routed through any local proxy endpoint
   if (
     targetUrl.startsWith('/api/proxy') ||
-    targetUrl.startsWith('/api/test-proxy') ||
     targetUrl.startsWith('/api/aw/proxy') ||
     targetUrl.includes('/api/proxy?url=') ||
-    targetUrl.includes('/api/test-proxy?u=') ||
     targetUrl.includes('/api/aw/proxy?u=')
   ) {
     return targetUrl;
@@ -100,7 +98,6 @@ export function resolveProxyUrl(targetUrl: string, referer = 'https://megaplay.b
     const parsed = new URL(targetUrl, typeof window !== 'undefined' ? window.location.origin : 'http://localhost');
     if (
       parsed.pathname.startsWith('/api/proxy') ||
-      parsed.pathname.startsWith('/api/test-proxy') ||
       parsed.pathname.startsWith('/api/aw/proxy')
     ) {
       return parsed.pathname + parsed.search;

@@ -2,7 +2,6 @@
 import * as anikoto from '../anikoto.mjs';
 import * as hianime from '../hianime.mjs';
 import * as aniwatch from '../aniwatch.mjs';
-import * as anipm from '../anipm.mjs';
 import * as hdrezka from './hdrezka.mjs';
 import * as hindiflix from './hindiflix.mjs';
 
@@ -65,18 +64,6 @@ registerAdapter({
   details: (slug, opts) => aniwatch.details(slug, opts),
   sources: (epId, opts) => aniwatch.sources(epId, opts),
   resolve: (embed, opts) => aniwatch.resolve(embed, opts),
-});
-
-registerAdapter({
-  id: 'anipm',
-  name: 'AniPM',
-  supportedAudio: ['sub', 'dub'],
-  defaultType: 'hls',
-  priority: 115,
-  search: (q, opts) => anipm.search(q, opts),
-  details: (slug, opts) => anipm.details(slug, opts),
-  sources: (epId, opts) => anipm.sources(epId, opts),
-  resolve: (embed, opts) => anipm.resolve(embed, opts),
 });
 
 registerAdapter({

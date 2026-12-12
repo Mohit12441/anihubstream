@@ -45,9 +45,6 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
             .first();
 
           var nativeSlug = mappingRow?.provider_slug || null;
-          if (!nativeSlug && provider.toLowerCase() === 'anipm' && animeRow?.anilist_id) {
-            nativeSlug = String(animeRow.anilist_id);
-          }
         }
 
         // 2. Call Stream Bridge on port 8795

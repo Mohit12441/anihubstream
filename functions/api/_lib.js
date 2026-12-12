@@ -630,7 +630,7 @@ export async function resolveFranchiseSeasons(db, card) {
   return items;
 }
 
-export const KNOWN_PROVIDER_REGEX = /^(?:hianime|anikoto|aniwatch|watchanimeworld|animewave|animekai|anipm|anidisk|animeflv|hdrezka|jkanime|animedubhindi|desidubanime|torrent):/i;
+export const KNOWN_PROVIDER_REGEX = /^(?:hianime|anikoto|aniwatch|watchanimeworld|animewave|animekai|anidisk|animeflv|hdrezka|jkanime|animedubhindi|desidubanime|torrent):/i;
 
 const stripHashToken = (s) => {
   const m = s.match(/-([a-z0-9]{4,8})$/i);
@@ -895,7 +895,6 @@ export function formatServerName(provider, serverId) {
     anikoto: 'AniKoto',
     hianime: 'HiAnime',
     aniwatch: 'AniWatch',
-    anipm: 'AniPM',
     hdrezka: 'HDRezka',
     torrent: 'P2P Swarm',
   };

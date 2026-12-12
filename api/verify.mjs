@@ -19,7 +19,6 @@
 //                                                        MKV and reads its track list
 import { readFile, rm, stat } from "node:fs/promises";
 import * as anikoto from "./anikoto.mjs";
-import * as anipm from "./anipm.mjs";
 import * as aniwatch from "./aniwatch.mjs";
 import * as hianime from "./hianime.mjs";
 
@@ -33,7 +32,6 @@ const positional = argv.find((a) => !a.startsWith("--"));
 const providerId = opt("provider", "anikoto");
 const PROVIDERS = {
   anikoto: { api: anikoto, referer: anikoto.defaultAniKotoReferer, slug: "anikoto:solo-leveling-ilh08" },
-  anipm: { api: anipm, referer: "https://ani.pm/", slug: "anipm:21" },
   aniwatch: { api: aniwatch, referer: aniwatch.defaultAniWatchReferer, slug: "aniwatch:solo-leveling-season-2-arise-from-the-shadow" },
   hianime: { api: hianime, referer: hianime.defaultHiAnimeReferer, slug: "hianime:solo-leveling-e5tfvj" },
 };

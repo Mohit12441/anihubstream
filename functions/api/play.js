@@ -3,7 +3,6 @@ import { HttpError, buildAudioTracks, cleanDisplayTitle, deriveSlugCandidates, e
 import { resolveMegaplayDirect, isMegaplayTokenValid } from './_megaplay.js';
 import { resolveZokoEmbedEdge } from './hianime/_zoko.js';
 import { resolveHiAnimeV2Direct } from './hianime/_hianime_v2.js';
-import { resolveAniPmBetaDirect } from './_anipm.js';
 import { resolveAniWatchDirect } from './_aniwatch.js';
 import { resolveAnimeSaltDirect } from './_animesalt.js';
 import { resolveKaaEpisode } from './_kaa.js';
@@ -465,33 +464,6 @@ function buildDefaultServers(resolveUrl, { resolvedAnilistId, animeRow, resolved
     } catch {}
   }
 
-  if (anilistId || resolvedTitle) {
-    servers.push({
-      id: 'anipm:beta',
-      provider: 'anipm',
-      name: 'AniPM · Beta',
-      audio: 'sub',
-      status: 'ready',
-      unavailableReason: null,
-      streamUrl: resolveUrl({ audio: 'sub', provider: 'anipm', server: 'beta' }),
-      audioTracks: [],
-      subtitles: [],
-      quality: '1080p',
-    });
-    servers.push({
-      id: 'anipm:beta-dub',
-      provider: 'anipm',
-      name: 'AniPM · Beta (DUB)',
-      audio: 'dub',
-      status: 'ready',
-      unavailableReason: null,
-      streamUrl: resolveUrl({ audio: 'dub', provider: 'anipm', server: 'beta' }),
-      audioTracks: [],
-      subtitles: [],
-      quality: '1080p',
-    });
-  }
-
   servers.push(
     makeServer({
       id: 'hdrezka:1080p',
@@ -704,7 +676,6 @@ function buildProviderRegistryBuckets(serversList) {
         normalizedKey === 'anikoto' ? 'AniKoto' :
         normalizedKey === 'hianime' ? 'HiAnime' :
         normalizedKey === 'aniwatch' ? 'AniWatch' :
-        normalizedKey === 'anipm' ? 'AniPM' :
         normalizedKey === 'hdrezka' ? 'HDRezka' :
         normalizedKey === 'p2p' ? 'P2P Swarm' :
         normalizedKey.toUpperCase();
@@ -818,7 +789,6 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
       anikoto: { status: 'healthy', latencyMs: 85 },
       hianime: { status: 'healthy', latencyMs: 140 },
       aniwatch: { status: 'healthy', latencyMs: 210 },
-      anipm: { status: 'healthy', latencyMs: 70 },
       torrent: { status: 'healthy', latencyMs: 45, peers: 12 },
     };
 
@@ -847,7 +817,7 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
 
     if (env?.STREAM_KV) {
       try {
-        const cdProvs = ['anikoto', 'hianime', 'aniwatch', 'anipm', 'hdrezka', 'animesalt', 'kaa'];
+        const cdProvs = ['anikoto', 'hianime', 'aniwatch', 'hdrezka', 'animesalt', 'kaa'];
         const cdVals = await Promise.all(
           cdProvs.map((p) => env.STREAM_KV.get(`cooldown:${p}`, 'json').catch(() => null)),
         );
@@ -865,7 +835,6 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
       anikoto: animeRow?.anikoto_slug || pmRows.find((p) => p.provider_id === 'anikoto')?.provider_slug || (id || null),
       hianime: animeRow?.hianime_slug || pmRows.find((p) => p.provider_id === 'hianime')?.provider_slug || (resolvedMalId > 0 ? String(resolvedMalId) : (id || null)),
       aniwatch: animeRow?.aniwatch_slug || pmRows.find((p) => p.provider_id === 'aniwatch')?.provider_slug || (resolvedMalId > 0 ? String(resolvedMalId) : null),
-      anipm: resolvedAnilistId ? String(resolvedAnilistId) : (animeRow?.anilist_id ? String(animeRow.anilist_id) : null),
       hdrezka: pmRows.find((p) => p.provider_id === 'hdrezka')?.provider_slug || (hasRezkaBridge ? (id || 'available') : null),
       kaa: pmRows.find((p) => p.provider_id === 'kaa')?.provider_slug || null,
     };
@@ -877,7 +846,6 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
       { id: 'anikoto', name: 'AniKoto', available: Boolean(availableSlugs.anikoto), ...(providerHealth.anikoto || {}) },
       { id: 'hianime', name: 'HiAnime', available: Boolean(availableSlugs.hianime), ...(providerHealth.hianime || {}) },
       { id: 'aniwatch', name: 'AniWatch', available: Boolean(availableSlugs.aniwatch), ...(providerHealth.aniwatch || {}) },
-      { id: 'anipm', name: 'AniPM', available: Boolean(availableSlugs.anipm), ...(providerHealth.anipm || { status: 'healthy', latencyMs: 70 }) },
       { id: 'hdrezka', name: 'HDRezka', available: hasRezkaBridge, unavailableReason: hasRezkaBridge ? null : 'Proxy Required', ...(providerHealth.hdrezka || { status: hasRezkaBridge ? 'healthy' : 'offline', latencyMs: 85 }) },
       { id: 'hindiflix', name: 'HindiFlix', available: true, unavailableReason: null, status: 'healthy', latencyMs: 65, hasDub: true },
       { id: 'animesalt', name: 'AnimeSalt', available: true, unavailableReason: null, status: 'healthy', latencyMs: 55, hasDub: true },
@@ -890,7 +858,7 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
     // Primary Provider Selection: AniKoto is always the primary server when an anime is opened, EXCEPT when navigating from schedule
     if (!requested || requested === 'auto') {
       if (isFromSchedule) {
-        const provCandidate = ['anikoto', 'hianime', 'aniwatch', 'anipm', 'hdrezka'].find((p) => availableSlugs[p]);
+        const provCandidate = ['anikoto', 'hianime', 'aniwatch', 'hdrezka'].find((p) => availableSlugs[p]);
         requested = provCandidate || 'anikoto';
       } else {
         requested = 'anikoto';
@@ -899,7 +867,7 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
 
     if (!resolvedTitle && id) {
       resolvedTitle = id
-        .replace(/^(?:hianime|anikoto|aniwatch|watchanimeworld|animewave|animekai|anipm|anidisk|animeflv|hdrezka|jkanime|animedubhindi|desidubanime|torrent):/i, '')
+        .replace(/^(?:hianime|anikoto|aniwatch|watchanimeworld|animewave|animekai|anidisk|animeflv|hdrezka|jkanime|animedubhindi|desidubanime|torrent):/i, '')
         .replace(/-[a-z0-9]{5,8}$/i, '')
         .replace(/[-_:]+/g, ' ')
         .trim()
@@ -976,85 +944,6 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
           skipTimes: aniskipData,
         }, { cache: 'public, max-age=180, s-maxage=300' });
       }
-    }
-
-    // FAST ROUTE FOR ANIPM: Never call stream bridge, resolve directly in Edge Worker!
-    if (requested === 'anipm' || serverParam?.toLowerCase() === 'beta' || serverParam?.toLowerCase() === 'beta-dub') {
-      const targetAnilist = resolvedAnilistId || animeRow?.anilist_id || (Number(id) ? Number(id) : 0);
-      const isDub = audio === 'dub' || serverParam?.toLowerCase().includes('dub');
-      const serverId = isDub ? 'anipm:beta-dub' : 'anipm:beta';
-      const serverName = isDub ? 'AniPM · Beta (DUB)' : 'AniPM · Beta';
-      const [betaRes, aniskipData] = await Promise.all([
-        resolveAniPmBetaDirect({
-          anilistId: targetAnilist,
-          ep,
-          audio: isDub ? 'dub' : 'sub',
-          title: resolvedTitle || animeRow?.title,
-          slug: animeRow?.slug || animeRow?.id || id,
-          jinaKey: env?.JINA_KEY || '',
-        }),
-        resolveSkipTimes(env.ANIHUB, resolvedMalId, ep, durationSeconds, rawEpisodeMarkers, id).catch(() => null),
-      ]);
-      const betaSrc = betaRes?.streamUrl || betaRes?.url || betaRes?.embedUrl;
-      if (betaRes?.status === 'ready' && betaSrc) {
-        const primaryServer = {
-          id: serverId,
-          name: serverName,
-          provider: 'anipm',
-          status: 'ready',
-          streamUrl: betaSrc,
-          referrerPolicy: betaRes.referrerPolicy || 'origin',
-          type: betaRes.type || 'hls',
-          quality: '1080p',
-          audio: isDub ? 'dub' : 'sub',
-          audioTracks: betaRes.audioTracks || [],
-          subtitles: betaRes.subtitles || [],
-          fallbackReason: betaRes.fallbackReason || null,
-        };
-        const allServers = [primaryServer, ...defaultServers.filter((s) => s.id !== serverId)];
-        return ok({
-          server: primaryServer,
-          servers: allServers,
-          providers: buildProviderRegistryBuckets(allServers),
-          allServers,
-          availableProviders: getAvailableProvidersList(),
-          subtitles: betaRes.subtitles || [],
-          audioTracks: betaRes.audioTracks || [],
-          audio: isDub ? 'dub' : 'sub',
-          skip: aniskipData,
-          thumbnails: null,
-        }, { cache: 'no-store, no-cache, must-revalidate' });
-      }
-
-        const unavailableServer = {
-          id: serverId,
-          name: serverName,
-          provider: 'anipm',
-          status: 'unavailable',
-          unavailableReason: betaRes?.unavailableReason || 'Could not resolve AniPM Beta stream for this episode.',
-          streamUrl: null,
-          referrerPolicy: 'no-referrer',
-          type: 'hls',
-          quality: '1080p',
-          audio: isDub ? 'dub' : 'sub',
-          audioTracks: [],
-          subtitles: [],
-        };
-        const allServers = [unavailableServer, ...defaultServers.filter((s) => s.id !== serverId)];
-        return ok({
-          server: unavailableServer,
-          servers: allServers,
-          providers: buildProviderRegistryBuckets(allServers),
-          allServers,
-          scopedProvider: 'anipm',
-          scopedProviderUnavailable: true,
-          availableProviders: getAvailableProvidersList(),
-          subtitles: [],
-          audioTracks: [],
-          audio: isDub ? 'dub' : 'sub',
-          skip: aniskipData,
-          thumbnails: null,
-        });
     }
 
     // FAST ROUTE FOR ANIWATCH: Strict isolation — never call stream bridge or fallback to AniKoto/Megaplay!
@@ -1411,20 +1300,6 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
         }
         try {
           let direct = null;
-          if (requested === 'anipm' || serverParam?.toLowerCase() === 'beta') {
-            const targetAnilist = resolvedAnilistId || animeRow?.anilist_id || (Number(id) ? Number(id) : 0);
-            const betaRes = await resolveAniPmBetaDirect({
-              anilistId: targetAnilist,
-              ep,
-              audio: audio === 'dub' ? 'dub' : 'sub',
-              title: resolvedTitle || animeRow?.title,
-              slug: animeRow?.slug || animeRow?.id || id,
-              jinaKey: env?.JINA_KEY || '',
-            });
-            if (betaRes?.streamUrl) {
-              direct = betaRes;
-            }
-          }
           if (!direct && requested === 'hianime') {
             const requestedHiServer = (serverParam || 'HD-3').replace(/-dub$/i, '').replace(/\[.*?\]/g, '').trim().toUpperCase();
             if (requestedHiServer === 'HD-3' && resolvedMalId > 0) {
@@ -1484,11 +1359,11 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
               server: serverParam || 'MGCLD',
             });
           }
-          if (!direct && requested !== 'hdrezka' && requested !== 'hianime' && requested !== 'aniwatch' && requested !== 'anipm') {
+          if (!direct && requested !== 'hdrezka' && requested !== 'hianime' && requested !== 'aniwatch') {
             direct = await resolveMegaplayDirect({ malId: resolvedMalId, ep, audio, server: serverParam, provider: requested });
           }
           // Multi-provider direct fallback if primary provider has not uploaded the episode yet
-          if (!direct && availableSlugs.hianime && requested !== 'hianime' && requested !== 'aniwatch' && requested !== 'anipm') {
+          if (!direct && availableSlugs.hianime && requested !== 'hianime' && requested !== 'aniwatch') {
             try {
               const zokoDirectUrl = `https://zokoanime.video/stream/mal/${resolvedMalId}/${ep}/${audio}`;
               const zokoRes = await resolveZokoEmbedEdge(zokoDirectUrl, { signal: AbortSignal.timeout(3500) });
@@ -1502,19 +1377,6 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
                   skip: zokoRes.skip,
                 };
               }
-            } catch {}
-          }
-          if (!direct && resolvedAnilistId && requested !== 'anipm' && requested !== 'aniwatch') {
-            try {
-              const betaRes = await resolveAniPmBetaDirect({
-                anilistId: resolvedAnilistId,
-                ep,
-                audio: audio === 'dub' ? 'dub' : 'sub',
-                title: resolvedTitle || animeRow?.title,
-                slug: animeRow?.slug || animeRow?.id || id,
-                jinaKey: env?.JINA_KEY || '',
-              });
-              if (betaRes?.type === 'hls' && betaRes?.streamUrl) direct = betaRes;
             } catch {}
           }
           if (!direct && (requested === 'hdrezka' || availableSlugs.hdrezka)) {
@@ -1647,7 +1509,7 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
         }
       })(),
       (async () => {
-        if (!bridgeBase || requested === 'anipm' || requested === 'aniwatch') return null;
+        if (!bridgeBase || requested === 'aniwatch') return null;
         if (requested === 'hdrezka' && !hasRezkaBridge) return null;
         try {
           const resolveBridgeUrl = new URL(`${bridgeBase}/resolve`);
@@ -1700,8 +1562,8 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
       if (directRes?.streamUrl) {
         const proxyBase = `${url.origin}/api/proxy`;
         const isEmbedDirect = directRes.type === 'embed' || directRes.kind === 'embed';
-        const isDirectNoReferrer = directRes.referrerPolicy === 'no-referrer' || directRes.provider === 'anipm';
-        const activeReferer = directRes.referer || (directRes.provider === 'anipm' ? 'https://beta.cno.to/' : (directRes.provider === 'aniwatch' ? 'https://aniwatch.one/' : 'https://megaplay.buzz/'));
+        const isDirectNoReferrer = directRes.referrerPolicy === 'no-referrer';
+        const activeReferer = directRes.referer || (directRes.provider === 'aniwatch' ? 'https://aniwatch.one/' : 'https://megaplay.buzz/');
         const finalStreamUrl = isEmbedDirect ? directRes.streamUrl : (isDirectNoReferrer ? directRes.streamUrl : `${proxyBase}?url=${encodeURIComponent(directRes.streamUrl)}&referer=${encodeURIComponent(activeReferer)}`);
 
         const subtitles = (directRes.subtitles || []).map((sub) => ({
@@ -1742,7 +1604,7 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
             ? directRes.audioTracks
             : (Array.isArray(directRes?.audio) && directRes.audio.length > 0)
               ? directRes.audio
-              : (effectiveProvider === 'anipm' ? [] : buildAudioTracks(audio)),
+              : buildAudioTracks(audio),
           subtitles,
           thumbnails: directRes.thumbnails?.url ? { url: `${proxyBase}?url=${encodeURIComponent(directRes.thumbnails.url)}&referer=${encodeURIComponent(activeReferer)}` } : null,
           downloads: [],
@@ -1778,7 +1640,7 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
               if (p === 'hianime' && !hianimeHasDub) {
                 return { ...s, status: 'unavailable', unavailableReason: 'Dub not available on HiAnime' };
               }
-              if ((p === 'aniwatch' || p === 'anipm') && !anyEnglishDub && directRes?.provider !== p) {
+              if (p === 'aniwatch' && !anyEnglishDub && directRes?.provider !== p) {
                 return { ...s, status: 'unavailable', unavailableReason: 'Dub not available for this episode' };
               }
             } else if (s.audio === 'sub') {

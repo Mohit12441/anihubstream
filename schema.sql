@@ -250,7 +250,7 @@ CREATE INDEX IF NOT EXISTS idx_afr_related ON anime_franchise_relation(related_i
 CREATE TABLE IF NOT EXISTS provider_route (
   anime_id         TEXT NOT NULL,
   provider_id      TEXT NOT NULL,
-  server           TEXT NOT NULL,                          -- 'beta' | 'settlar'
+  server           TEXT NOT NULL,                          -- 'HD-1' | 'HD-2' | 'MGCLD'
   path             TEXT,                                   -- '113415-jujutsu-kaisen'
   status           TEXT NOT NULL DEFAULT 'unresolved',      -- unresolved | ok | missing | ambiguous
   checked_ep       INTEGER,

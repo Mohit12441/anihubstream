@@ -33,9 +33,7 @@ describe('HLS Downloader Unit Tests & Format Detection', () => {
     const fullOrigin = 'http://127.0.0.1:8899/api/proxy?url=https%3A%2F%2Fcdn.example.com';
     assert.equal(resolveProxyUrl(fullOrigin), fullOrigin);
 
-    // AniPM and AniWatch proxy paths should not be double-wrapped
-    const anipmProxy = '/api/test-proxy?u=https%3A%2F%2Fbeta.cno.to%2Fhls%2Fmaster.m3u8';
-    assert.equal(resolveProxyUrl(anipmProxy), anipmProxy);
+    // AniWatch proxy paths should not be double-wrapped
     const awProxy = '/api/aw/proxy?u=https%3A%2F%2Fmfw09.org%2Fseg1.ts';
     assert.equal(resolveProxyUrl(awProxy), awProxy);
   });
@@ -96,15 +94,14 @@ seg-3.ts`;
     assert.ok(typeof body.data.error === 'string' && body.data.error.includes('not currently available'));
   });
 
-  test('api/download exposes all 6 major providers in availableProviders list', async () => {
+  test('api/download exposes all major providers in availableProviders list', async () => {
     const { onRequestGet } = await import('../functions/api/download.js');
-    const req = new Request('http://127.0.0.1:8899/api/download?id=solo-leveling&provider=anipm&ep=1');
+    const req = new Request('http://127.0.0.1:8899/api/download?id=solo-leveling&provider=anikoto&ep=1');
     const res = await onRequestGet({ request: req, env: {} });
     assert.equal(res.status, 200);
     const body = await res.json();
     assert.equal(body.ok, true);
     const providers = body.data.availableProviders;
-    assert.ok(providers.includes('anipm'));
     assert.ok(providers.includes('aniwatch'));
     assert.ok(providers.includes('anikoto'));
     assert.ok(providers.includes('hianime'));

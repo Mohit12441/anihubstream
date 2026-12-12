@@ -50,8 +50,6 @@ const ALLOWED_STREAMING_DOMAINS = [
   'dokicloud.one',
   'rapid-cloud.co',
   'vidstream.pro',
-  'ani.pm',
-  'settlar.io',
   'cno.to',
   'beta.cno.to',
   'beamcube.top',
@@ -138,7 +136,7 @@ export function isHostAllowed(hostname, targetUrl = '', customReferer = '', prov
   // 3. Verified stream CDN pattern:
   // Upstream extractors (like Megaplay, AniKoto, HiAnime) dynamically rotate domain names for CDN video chunks.
   // Any public non-private domain requested with a trusted streaming Referer and anime media asset path/extension is authorized.
-  const trustedReferers = ['megaplay.buzz', 'megavid.buzz', 'megavid.se', 'anikoto.cz', 'abyssplayer.com', 'aniwatchtv.to', 'aniwatch.co.at', 'hianime.to', 'hianimex.com.in', 'zokoanime.video', 'dramahot.top', 'animehot.cc', 'beta.cno.to', 'cno.to', 'ani.pm', 'settlar.io', 'vidnest.fun', 'rezka.ag', 'player.nekomux.com', 'animesalttv.to', 'ravok.buzz', 'mypikpak.com', 'allanime.day', 'kaa.lt', 'krussdomi.com'];
+  const trustedReferers = ['megaplay.buzz', 'megavid.buzz', 'megavid.se', 'anikoto.cz', 'abyssplayer.com', 'aniwatchtv.to', 'aniwatch.co.at', 'hianime.to', 'hianimex.com.in', 'zokoanime.video', 'dramahot.top', 'animehot.cc', 'beta.cno.to', 'cno.to', 'vidnest.fun', 'rezka.ag', 'player.nekomux.com', 'animesalttv.to', 'ravok.buzz', 'mypikpak.com', 'allanime.day', 'kaa.lt', 'krussdomi.com'];
   let refererHost = '';
   if (customReferer) {
     try {
@@ -409,11 +407,11 @@ export const onRequest = async (context) => {
       }
     }
 
-    // Bridge forwarder for Settlar, Beta, and HDRezka (bypasses Cloudflare JA3 bot fingerprinting via native transport)
+    // Bridge forwarder for Beta and HDRezka (bypasses Cloudflare JA3 bot fingerprinting via native transport)
     const bridgeBase = env?.STREAM_BRIDGE_URL || 'http://127.0.0.1:8795';
-    if (parsedTarget.hostname.includes('settlar.io') || provParam === 'settlar' || parsedTarget.hostname.includes('cno.to') || provParam === 'beta' || parsedTarget.hostname.includes('beamcube.top') || provParam === 'hdrezka' || parsedTarget.hostname.includes('voidboost') || parsedTarget.hostname.includes('streamguard')) {
+    if (parsedTarget.hostname.includes('cno.to') || provParam === 'beta' || parsedTarget.hostname.includes('beamcube.top') || provParam === 'hdrezka' || parsedTarget.hostname.includes('voidboost') || parsedTarget.hostname.includes('streamguard')) {
       try {
-        const effectiveP = provParam || (parsedTarget.hostname.includes('settlar.io') ? 'settlar' : (parsedTarget.hostname.includes('voidboost') || parsedTarget.hostname.includes('streamguard')) ? 'hdrezka' : 'beta');
+        const effectiveP = provParam || ((parsedTarget.hostname.includes('voidboost') || parsedTarget.hostname.includes('streamguard')) ? 'hdrezka' : 'beta');
         const bridgeProxyUrl = `${bridgeBase}/api/proxy?u=${encodeURIComponent(targetUrl)}&p=${effectiveP}`;
         const fwdHeaders = new Headers();
         if (rangeHeader) fwdHeaders.set('range', rangeHeader);
@@ -540,7 +538,7 @@ export const onRequest = async (context) => {
       const text = await upstreamRes.text();
       const proxyBase = `${reqUrl.origin}/api/proxy`;
       const filterAds = reqUrl.searchParams.get('filterAds') === '1';
-      const provider = provParam || (targetUrl.includes('cno.to') ? 'beta' : (targetUrl.includes('settlar.io') ? 'settlar' : ''));
+      const provider = provParam || (targetUrl.includes('cno.to') ? 'beta' : '');
       const rewritten = rewriteM3u8(text, targetUrl, referer, proxyBase, { filterAds, provider });
 
       const playlistRes = new Response(rewritten, {

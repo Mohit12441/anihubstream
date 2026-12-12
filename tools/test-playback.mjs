@@ -3,7 +3,7 @@
  * tools/test-playback.mjs
  *
  * Comprehensive Playback Diagnostic CLI:
- * Tests stream availability and diagnostics across providers (HDRezka, AniKoto, HiAnime, AniWatch, AniPM).
+ * Tests stream availability and diagnostics across providers (HDRezka, AniKoto, HiAnime, AniWatch).
  *
  * Usage:
  *   node tools/test-playback.mjs                       # Runs full diagnostic for HDRezka & AniKoto

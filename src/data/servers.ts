@@ -96,22 +96,6 @@ export const LIVE_SERVER: StreamServer = {
   note: 'Full-featured AniKoto integration with intro/outro timestamps and 9 subtitle tracks.',
 };
 
-export const ANIPM_SERVER: StreamServer = {
-  id: 'anipm-live',
-  name: 'AniPM',
-  region: 'Settlar High-Speed HLS',
-  status: 'online',
-  capabilities: {
-    qualities: ['auto', '1080p', '720p'],
-    subtitleLanguages: [],
-    subtitleType: 'selectable',
-    audioLanguages: ['Japanese (original)', 'English (dub)'],
-  },
-  sourceUrl: 'http://127.0.0.1:8795',
-  responseMs: 0,
-  note: 'Open partner Settlar session stream with precise skip intervals.',
-};
-
 export const HDREZKA_SERVER: StreamServer = {
   id: 'hdrezka-live',
   name: 'HDRezka',
@@ -164,7 +148,6 @@ export const SERVERS: StreamServer[] = [
   LIVE_SERVER,
   ANIWATCH_SERVER,
   HIANIME_SERVER,
-  ANIPM_SERVER,
   HDREZKA_SERVER,
   HINDIFLIX_SERVER,
   ANIMESALT_SERVER,
@@ -174,7 +157,6 @@ const ALL_PROVIDER_IDS = [
   'aniwatch',
   'hianime',
   'anikoto',
-  'anipm',
   'hdrezka',
   'hindiflix',
   'animesalt',
@@ -219,7 +201,6 @@ export function serverIdFromProvider(provider?: string, audio?: string): string 
   if (norm === 'hianime') return isDub ? 'hianime:HD-3-dub' : 'hianime:HD-3';
   if (norm === 'anikoto') return isDub ? 'anikoto:HD-1-dub' : 'anikoto:HD-1';
   if (norm === 'aniwatch') return isDub ? 'aniwatch:MGCLD-dub' : 'aniwatch:MGCLD';
-  if (norm === 'anipm') return isDub ? 'anipm:beta-dub' : 'anipm:beta';
   if (norm === 'hdrezka') return isDub ? 'hdrezka:studioband-dub' : 'hdrezka:1080p';
   if (norm === 'hindiflix') return 'hindiflix:hindi-dub';
   if (norm === 'animesalt') return 'animesalt:nekomux';

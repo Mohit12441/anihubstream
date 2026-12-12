@@ -3,7 +3,6 @@ import { HttpError, buildAudioTracks, cleanDisplayTitle, deriveSlugCandidates, e
 import { resolveMegaplayDirect, isMegaplayTokenValid } from '../_megaplay.js';
 import { resolveZokoEmbedEdge } from '../hianime/_zoko.js';
 import { resolveHiAnimeV2Direct } from '../hianime/_hianime_v2.js';
-import { resolveAniPmBetaDirect } from '../_anipm.js';
 import { resolveAniWatchDirect } from '../_aniwatch.js';
 import { hdrezkaMeta, rezkaFetch, parseStreams, searchRezka } from '../../_lib/hdrezka.js';
 import { resolveHindiFlixStream } from '../../_lib/hindiflix.js';
@@ -145,54 +144,6 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
 
         if (meta.status === 'Upcoming' || meta.status === 'NOT_YET_RELEASED') {
           throw new HttpError(404, 'not_found', 'Anime not yet released');
-        }
-
-        if (provider === 'anipm' && (!serverParam || serverParam.toLowerCase() === 'beta' || serverParam.toLowerCase() === 'beta-dub')) {
-          const targetAnilist = resolvedAnilistId || meta?.anilist_id || (Number(animeIdParam) ? Number(animeIdParam) : 0);
-          const isDub = audio === 'dub' || serverParam?.toLowerCase().includes('dub');
-          const serverId = isDub ? 'anipm:beta-dub' : 'anipm:beta';
-          const serverName = isDub ? 'AniPM · Beta (DUB)' : 'AniPM · Beta';
-          const betaRes = await resolveAniPmBetaDirect({
-            anilistId: targetAnilist,
-            ep,
-            audio: isDub ? 'dub' : 'sub',
-            title: resolvedTitle || meta?.title,
-            slug: meta?.provider_slug || animeIdParam,
-            jinaKey: env?.JINA_KEY || '',
-          });
-          if (betaRes?.status === 'ready' && betaRes?.streamUrl) {
-            return ok({
-              server: {
-                id: serverId,
-                provider: 'anipm',
-                name: serverName,
-                status: 'ready',
-                type: betaRes.type || 'hls',
-                streamUrl: betaRes.streamUrl,
-                referrerPolicy: betaRes.referrerPolicy || 'origin',
-                audio: isDub ? 'dub' : 'sub',
-                audioTracks: betaRes.audioTracks || [],
-                subtitles: betaRes.subtitles || [],
-                fallbackReason: betaRes.fallbackReason || null,
-                quality: '1080p',
-              }
-            }, { cache: 'no-store, no-cache, must-revalidate' });
-          }
-
-          return ok({
-            server: {
-              id: serverId,
-              provider: 'anipm',
-              name: serverName,
-              status: 'unavailable',
-              unavailableReason: betaRes?.unavailableReason || 'AniPM Beta server is currently unavailable.',
-              streamUrl: null,
-              audio: isDub ? 'dub' : 'sub',
-              audioTracks: [],
-              subtitles: [],
-              quality: '1080p',
-            }
-          });
         }
 
         if (provider === 'hdrezka') {
@@ -1044,7 +995,7 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
     return runResolve();
   }
   const provParam = (reqUrl.searchParams.get('provider') || '').toLowerCase();
-  if (provParam === 'anipm' || provParam === 'hdrezka' || provParam === 'hindiflix' || provParam === 'kaa') {
+  if (provParam === 'hdrezka' || provParam === 'hindiflix' || provParam === 'kaa') {
     const bustUrl = new URL(request.url);
     bustUrl.searchParams.set('_cv', '5');
     const bustReq = new Request(bustUrl.toString(), request);

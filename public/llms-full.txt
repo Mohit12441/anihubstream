@@ -19,7 +19,7 @@ AniHubStream indexes television series, theatrical films, OVAs, ONAs, and specia
 
 ## 3. Streaming & Player Architecture
 - **Protocol:** HTTP Live Streaming (HLS) with adaptive bitrate ladder (360p, 480p, 720p, 1080p).
-- **Multi-Server Redundancy:** Edge streaming bridges resolve active streams across AniKoto, HiAnime, AniWatch, and AniPM.
+- **Multi-Server Redundancy:** Edge streaming bridges resolve active streams across AniKoto, HiAnime, AniWatch, and HDRezka.
 - **Opening/Ending Automation:** Automated intro/outro skipping powered by AniSkip timestamps (Opening `op`, Ending `ed`, Recap `recap`).
 - **Edge Deployment:** Hosted globally on Cloudflare Pages and D1 SQLite edge database, delivering sub-100ms API response times.
 

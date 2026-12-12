@@ -6,7 +6,6 @@ const KNOWN_PROVIDERS = {
   anikoto: { name: 'AniKoto', badge: 'HLS 1080p', color: '#6366f1', icon: '⚡' },
   hianime: { name: 'HiAnime', badge: 'Multi-Quality', color: '#ec4899', icon: '🌸' },
   aniwatch: { name: 'AniWatch', badge: 'Megaplay', color: '#3b82f6', icon: '🛡️' },
-  anipm: { name: 'AniPM', badge: 'Settlar HLS', color: '#8b5cf6', icon: '⚡' },
   hdrezka: { name: 'HDRezka', badge: 'Ultra MP4', color: '#f59e0b', icon: '🎬' },
 };
 
@@ -69,7 +68,6 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
           anikoto: [],
           hianime: [],
           aniwatch: [],
-          anipm: [],
         };
         const results = [];
         let source = 'd1';
@@ -210,7 +208,7 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
           const bridgeBase = env.STREAM_BRIDGE_URL || '';
 
           if (bridgeBase) {
-            const bridgeSearches = ['aniwatch', 'hianime', 'anikoto', 'anipm'].map(async (provider) => {
+            const bridgeSearches = ['aniwatch', 'hianime', 'anikoto'].map(async (provider) => {
               try {
                 const searchUrl = new URL(`${bridgeBase}/search`);
                 searchUrl.searchParams.set('q', acronymExpanded);

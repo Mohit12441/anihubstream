@@ -79,12 +79,6 @@ describe('Bridge & Edge Gap Verification Suite', () => {
     assert.ok(Array.isArray(provs));
     assert.ok(provs.length >= 5);
 
-    // Verify AniPM and HiAnime provider metadata
-    const anipm = provs.find((p) => p.id === 'anipm');
-    assert.ok(anipm, 'anipm should be registered');
-    assert.equal(anipm.defaultType, 'hls');
-    assert.ok(anipm.supportedAudio.includes('sub'));
-
     // Verify AniKoto and AniWatch
     assert.ok(provs.some((p) => p.id === 'anikoto'));
     assert.ok(provs.some((p) => p.id === 'aniwatch'));

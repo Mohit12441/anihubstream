@@ -27,8 +27,8 @@ describe('Task 3: Playback Startup Latency & Stream Caching', () => {
         'stream:demon-slayer:1:hindi:watchanimeworld',
       );
       assert.equal(
-        streamCacheKey('One Piece', 1, 'sub', 'anipm', 'beta'),
-        'stream:one-piece:1:sub:anipm:beta',
+        streamCacheKey('One Piece', 1, 'sub', 'anikoto', 'HD-1'),
+        'stream:one-piece:1:sub:anikoto:HD-1',
       );
     });
   });
@@ -152,29 +152,29 @@ describe('Task 3: Playback Startup Latency & Stream Caching', () => {
       assert.equal(hindiGetJson.data.provider, 'watchanimeworld');
 
       // Multi-suffix stream cache POST & GET (e.g. provider + server)
-      const betaKey = 'stream:21:1:sub:anipm:beta';
-      const betaData = {
-        master: 'https://beta.cno.to/hls/21-one-piece/E0001/master.m3u8',
+      const hdKey = 'stream:21:1:sub:anikoto:hd-1';
+      const hdData = {
+        master: 'https://megaplay.buzz/hls/21-one-piece/E0001/master.m3u8',
         quality: 1080,
         audio: 'sub',
-        provider: 'anipm',
+        provider: 'anikoto',
       };
-      const betaPostReq = new Request('https://anihubstream.com/api/stream/cache', {
+      const hdPostReq = new Request('https://anihubstream.com/api/stream/cache', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ key: betaKey, data: betaData, ttlSeconds: 1200 }),
+        body: JSON.stringify({ key: hdKey, data: hdData, ttlSeconds: 1200 }),
       });
-      const betaPostRes = await onRequestPost({ request: betaPostReq, env });
-      assert.equal(betaPostRes.status, 200);
-      const betaPostJson = await betaPostRes.json();
-      assert.equal(betaPostJson.ok, true);
+      const hdPostRes = await onRequestPost({ request: hdPostReq, env });
+      assert.equal(hdPostRes.status, 200);
+      const hdPostJson = await hdPostRes.json();
+      assert.equal(hdPostJson.ok, true);
 
-      const betaGetReq = new Request(`https://anihubstream.com/api/stream/cache?key=${encodeURIComponent(betaKey)}`);
-      const betaGetRes = await onRequestGet({ request: betaGetReq, env });
-      assert.equal(betaGetRes.status, 200);
-      const betaGetJson = await betaGetRes.json();
-      assert.equal(betaGetJson.hit, true);
-      assert.equal(betaGetJson.data.provider, 'anipm');
+      const hdGetReq = new Request(`https://anihubstream.com/api/stream/cache?key=${encodeURIComponent(hdKey)}`);
+      const hdGetRes = await onRequestGet({ request: hdGetReq, env });
+      assert.equal(hdGetRes.status, 200);
+      const hdGetJson = await hdGetRes.json();
+      assert.equal(hdGetJson.hit, true);
+      assert.equal(hdGetJson.data.provider, 'anikoto');
     });
 
     it('rejects invalid key formats with 400', async () => {

@@ -116,7 +116,7 @@ describe('Federated Architecture: Edge Services & Proxy Tests', () => {
       assert.ok(data.message.includes('not authorized'));
     });
 
-    it('authorizes AniPM Beta stream CDN domains and provider patterns', () => {
+    it('authorizes Beta stream CDN domains and provider patterns', () => {
       assert.strictEqual(isHostAllowed('beamcube.top', 'https://beamcube.top/hls/test/0000.mp4'), true);
       assert.strictEqual(isHostAllowed('sub.beamcube.top', 'https://sub.beamcube.top/hls/test/0000.mp4'), true);
       assert.strictEqual(isHostAllowed('rotated-node.top', 'https://rotated-node.top/hls/test/0001.webp', '', 'beta'), true);
@@ -382,11 +382,10 @@ describe('Federated Architecture: Edge Services & Proxy Tests', () => {
 
         const data = await res.json();
         assert.strictEqual(data.query, 'naruto');
-        assert.ok(data.count >= 4);
+        assert.ok(data.count >= 3);
         assert.ok(data.providers.anikoto);
         assert.ok(data.providers.hianime);
         assert.ok(data.providers.aniwatch);
-        assert.ok(data.providers.anipm);
         assert.strictEqual(data.providers.anikoto[0].title, 'Naruto (anikoto)');
       } finally {
         globalThis.fetch = originalFetch;

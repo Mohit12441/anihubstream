@@ -76,8 +76,6 @@ export const DEFAULT_PLAY_SERVERS: PlayServer[] = [
   { id: 'aniwatch:MGCLD-dub', name: 'AniWatch · MGCLD [MegaCloud] (DUB)', provider: 'aniwatch', quality: '1080p', audio: 'dub', status: 'ready', streamUrl: '', type: 'native-extract' },
   { id: 'aniwatch:BYFMS-dub', name: 'AniWatch · BYFMS [Filemoon] (DUB)', provider: 'aniwatch', quality: '1080p', audio: 'dub', status: 'ready', streamUrl: '', type: 'native-extract' },
   { id: 'aniwatch:DGHG-dub', name: 'AniWatch · DGHG [DokiCloud] (DUB)', provider: 'aniwatch', quality: '1080p', audio: 'dub', status: 'ready', streamUrl: '', type: 'native-extract' },
-  { id: 'anipm:beta', name: 'AniPM · Beta', provider: 'anipm', quality: '1080p', audio: 'sub', status: 'ready', streamUrl: '', type: 'hls' },
-  { id: 'anipm:beta-dub', name: 'AniPM · Beta (DUB)', provider: 'anipm', quality: '1080p', audio: 'dub', status: 'ready', streamUrl: '', type: 'hls' },
   { id: 'hdrezka:1080p', name: 'HDRezka · Original (Japanese)', provider: 'hdrezka', quality: '1080p', audio: 'sub', status: 'ready', streamUrl: '', type: 'mp4' },
   { id: 'hdrezka:studioband-dub', name: 'HDRezka · Studio Band (RU Dub)', provider: 'hdrezka', quality: '1080p', audio: 'dub', status: 'ready', streamUrl: '', type: 'mp4' },
   { id: 'hdrezka:anilibria-dub', name: 'HDRezka · AniLibria (RU Dub)', provider: 'hdrezka', quality: '1080p', audio: 'dub', status: 'ready', streamUrl: '', type: 'mp4' },
@@ -112,7 +110,6 @@ export function buildProviderRegistry(servers: PlayServer[]): ProviderRegistry {
         key === 'anikoto' ? 'AniKoto' :
         key === 'hianime' ? 'HiAnime' :
         key === 'aniwatch' ? 'AniWatch' :
-        key === 'anipm' ? 'AniPM' :
         key === 'hdrezka' ? 'HDRezka' :
         key === 'animesalt' ? 'AnimeSalt' :
         key === 'kaa' ? 'KAA' :
@@ -393,7 +390,7 @@ export function Watch() {
     params.get('provider') ||
     (isFromSchedule
       ? ''
-      : (id?.startsWith('hianime:') ? 'hianime' : id?.startsWith('anikoto:') ? 'anikoto' : id?.startsWith('aniwatch:') ? 'aniwatch' : id?.startsWith('anipm:') ? 'anipm' : id?.startsWith('hdrezka:') ? 'hdrezka' : id?.startsWith('animesalt:') ? 'animesalt' : id?.startsWith('kaa:') ? 'kaa' : ''))
+      : (id?.startsWith('hianime:') ? 'hianime' : id?.startsWith('anikoto:') ? 'anikoto' : id?.startsWith('aniwatch:') ? 'aniwatch' : id?.startsWith('hdrezka:') ? 'hdrezka' : id?.startsWith('animesalt:') ? 'animesalt' : id?.startsWith('kaa:') ? 'kaa' : ''))
   ).toLowerCase();
   const [activeServerId, setActiveServerId] = useState<string>(() => {
     const rawSrv = params.get('server');
@@ -422,7 +419,6 @@ export function Watch() {
       { id: 'hdrezka', name: 'HDRezka', available: true },
       { id: 'hianime', name: 'HiAnime', available: true },
       { id: 'aniwatch', name: 'AniWatch', available: true },
-      { id: 'anipm', name: 'AniPM', available: true },
       { id: 'hindiflix', name: 'HindiFlix', available: true },
       { id: 'animesalt', name: 'AnimeSalt', available: true },
       { id: 'kaa', name: 'KAA', available: true },
@@ -442,7 +438,6 @@ export function Watch() {
   const activeProvider = useMemo(() => {
     if (activeProviderBundle) return activeProviderBundle.name;
     const raw = activeProviderKey;
-    if (raw === 'anipm') return 'AniPM';
     if (raw === 'anikoto') return 'AniKoto';
     if (raw === 'hianime') return 'HiAnime';
     if (raw === 'aniwatch') return 'AniWatch';

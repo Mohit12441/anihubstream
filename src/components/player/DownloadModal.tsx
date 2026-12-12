@@ -52,12 +52,6 @@ const PROVIDER_METAS: Record<string, { name: string; color: string; badge: strin
     badge: 'HLS Stream Downloader',
     description: 'Direct in-browser HLS stream-to-MP4 video downloader and IDM/VLC link generator.',
   },
-  anipm: {
-    name: 'AniPM',
-    color: '#8b5cf6',
-    badge: 'Settlar HLS Downloader',
-    description: 'Settlar session stream-to-video assembler with skip timestamps.',
-  },
   hdrezka: {
     name: 'HDRezka',
     color: '#f59e0b',
@@ -117,7 +111,6 @@ export function DownloadModal({
     const clean = raw.toLowerCase().trim();
     if (clean.includes('hianime')) return 'hianime';
     if (clean.includes('aniwatch')) return 'aniwatch';
-    if (clean.includes('anipm')) return 'anipm';
     if (clean.includes('hdrezka')) return 'hdrezka';
     if (clean.includes('hindiflix')) return 'hindiflix';
     if (clean.includes('animehindidub')) return 'animehindidub';
@@ -137,7 +130,6 @@ export function DownloadModal({
     'anikoto',
     'aniwatch',
     'hianime',
-    'anipm',
     'hdrezka',
     'hindiflix',
     'animehindidub',

@@ -203,7 +203,7 @@ export function useLiveStream(o: Options) {
           }
         }
 
-        if (o.provider !== 'anipm' && o.provider !== 'aniwatch' && o.provider !== 'hdrezka' && o.provider !== 'hindiflix' && o.provider !== 'animesalt' && o.provider !== 'pikpak') {
+        if (o.provider !== 'aniwatch' && o.provider !== 'hdrezka' && o.provider !== 'hindiflix' && o.provider !== 'animesalt' && o.provider !== 'pikpak') {
           const up = await bridgeHealth(fresh);
           if (cancel) return;
           if (!up) {
@@ -593,7 +593,7 @@ export function useLiveStream(o: Options) {
           console.warn('[HLS Event Error]', data.details, data.type, 'fatal:', data.fatal, data);
           if (cancelled || !data.fatal) return;
           if ((data as any).response?.code === 403) {
-            // Expired token (e.g. Settlar): trigger fresh re-resolve
+            // Expired upstream token: trigger fresh re-resolve
             setNonce((n) => n + 1);
             return;
           }

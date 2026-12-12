@@ -18,7 +18,6 @@ Official portal: [https://anihubstream.com](https://anihubstream.com) | RSS Feed
 - **CDN Video Delivery:** Browser-direct streaming from source CDNs (Voidboost, MegaPlay, etc.) with `referrerPolicy: 'no-referrer'`, bypassing edge proxies and saving bandwidth.
 - **Providers:**
   - **AniKoto / MegaPlay:** Multi-server high-speed Japanese audio with English subtitles.
-  - **AniPM Beta:** Direct edge-extracted multi-audio streams (English Dub + Japanese Sub).
   - **HiAnime / AniWatch:** Fast failover mirrors.
   - **HDRezka:** 1080p Ultra MP4 streams with Russian dubbing (Studio Band, AniLibria) and Russian subtitles.
   - **P2P Swarm:** WebTorrent peer-to-peer fallback.
@@ -33,7 +32,7 @@ HDRezka streams are resolved and served serverless with zero-latency edge cachin
 
 1. **Edge Cache First:** The player checks `STREAM_KV` for `hdrezka:meta:<id>` (6-hour TTL). On hit, 1080p Ultra MP4 streams are served immediately.
 2. **Scheduled CI Prefetch:** A GitHub Actions workflow (`.github/workflows/hdrezka.yml`) runs on schedule (`7 */2 * * *`) and runs `npm run rezka:auto` to prefetch metadata for watchlist titles and write them into `STREAM_KV`. The script obtains its own session cookie first: `scripts/anubis.mjs` parses the Anubis proof-of-work challenge, solves it, exchanges it for the `anubis-auth` cookie, and `rezka-auto.mjs` writes that cookie plus its timestamp back to `STREAM_KV` for the edge to reuse. No human step is involved.
-3. **Async Dispatch on Miss:** When an uncached title is requested, the edge worker triggers a background `workflow_dispatch` (rate-limited to once every 120s per title) and immediately serves AniKoto or AniPM streams so playback never stalls.
+3. **Async Dispatch on Miss:** When an uncached title is requested, the edge worker triggers a background `workflow_dispatch` (rate-limited to once every 120s per title) and immediately serves AniKoto or HiAnime streams so playback never stalls.
 4. **Direct Browser Streaming:** Video bytes stream directly from `stream.voidboost.one` to the user's browser with `206 Partial Content`, bypassing worker bandwidth limits.
 
 ---

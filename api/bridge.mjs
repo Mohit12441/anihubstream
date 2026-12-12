@@ -4,8 +4,6 @@ import http from 'node:http';
 import { URL } from 'node:url';
 import { getAdapter, listAdapters } from './adapters/registry.mjs';
 import * as anikoto from './anikoto.mjs';
-import anipmHandler, { resolveTracks as anipmResolveTracks } from './anipm.mjs';
-import tracksHandler from './tracks.mjs';
 import { attachPartyRelay, getRoom, getRooms } from './party-relay.mjs';
 import { comparePair } from './dubAudio.mjs';
 import { curlOpen } from '../lib/tls.mjs';
@@ -50,7 +48,7 @@ function cors(res) {
 export async function handleProxy(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || `127.0.0.1:${PORT}`}`);
   const target = url.searchParams.get('u') || url.searchParams.get('url');
-  const key = url.searchParams.get('p') || url.searchParams.get('provider') || 'settlar';
+  const key = url.searchParams.get('p') || url.searchParams.get('provider') || 'beta';
 
   if (!target || !/^https?:\/\//.test(target)) {
     cors(res);
@@ -80,7 +78,7 @@ export async function handleProxy(req, res) {
 
   cors(res);
 
-  // 403 = expired Settlar token. Tell the player to re-resolve.
+  // 403 = expired upstream token. Tell the player to re-resolve.
   if (up.status === 403) {
     try { up.stream.destroy(); } catch {}
     res.setHeader('x-stream-expired', '1');
@@ -165,14 +163,6 @@ const server = http.createServer(async (req, res) => {
 
   if (pathname === '/api/proxy' || pathname === '/proxy') {
     return handleProxy(req, res);
-  }
-
-  if (pathname === '/api/anipm' || pathname === '/anipm') {
-    return anipmHandler(req, res);
-  }
-
-  if (pathname === '/api/tracks' || pathname === '/tracks') {
-    return tracksHandler(req, res);
   }
 
   if (pathname === '/health' || pathname === '/') {
@@ -417,16 +407,6 @@ const server = http.createServer(async (req, res) => {
         description: 'Direct multi-mirror download',
       },
       {
-        provider: 'anipm',
-        name: 'AniPM · Settlar HLS (1080p)',
-        badge: '1080p HLS',
-        format: 'MP4',
-        quality: '1080p',
-        type: 'stream',
-        audio: 'sub',
-        description: 'High-speed Settlar session download with skip marks',
-      },
-      {
         provider: 'anidisk',
         name: 'AniDisk · Regional Dub (1080p)',
         badge: '1080p MP4',
@@ -533,65 +513,6 @@ const server = http.createServer(async (req, res) => {
       let resolved = null;
       let effectiveAudio = audio;
       let effectiveProvider = provider;
-
-      // 0. Dedicated Native HLS Resolution for AniPM
-      if (provider === 'anipm') {
-        if (anilist && Number.isFinite(anilist) && anilist > 0) {
-          const explicitServer = serverParam && serverParam !== 'default' && serverParam !== 'HD-1' ? serverParam : null;
-          let tracks = null;
-
-          // 1. Try explicit server if the client asked for one
-          if (explicitServer) {
-            tracks = await anipmResolveTracks({
-              anilistId: anilist, ep, lang: audio, server: explicitServer, slug: slug || undefined,
-            }).catch(() => null);
-          }
-
-          // 2. Try beta (preferred — 11 audios)
-          if (!tracks?.proxiedMaster && (!explicitServer || explicitServer === 'beta')) {
-            tracks = await anipmResolveTracks({
-              anilistId: anilist, ep, lang: audio, server: 'beta', slug: slug || undefined,
-            }).catch(() => null);
-          }
-
-          // 3. Fallback to settlar (more reliable, 16 subs)
-          if (!tracks?.proxiedMaster && (!explicitServer || explicitServer === 'beta' || explicitServer === 'settlar')) {
-            console.log(`[bridge] anipm beta failed for anilist=${anilist} ep=${ep}, trying settlar`);
-            tracks = await anipmResolveTracks({
-              anilistId: anilist, ep, lang: audio, server: 'settlar', slug: slug || undefined,
-            }).catch(() => null);
-          }
-
-          if (tracks?.proxiedMaster) {
-            resolved = {
-              master: { url: tracks.proxiedMaster },
-              streamUrl: tracks.proxiedMaster,
-              quality: '1080p',
-              variants: (tracks.qualities || []).map((q) => `${q.height}p`),
-              audioTracks: Array.isArray(tracks.audio) ? tracks.audio.map((a) => ({
-                id: a.id !== undefined ? String(a.id) : (a.lang || 'ja'),
-                language: a.lang || 'ja',
-                label: a.label || a.name || a.lang,
-                default: Boolean(a.default),
-              })) : undefined,
-              subtitles: (tracks.subtitles || []).map((s) => ({
-                language: s.lang || s.language || 'en',
-                name: s.label || s.name || 'Subtitle',
-                url: s.proxyUrl || s.uri || s.url || '',
-                default: Boolean(s.default),
-              })),
-              skip: tracks.skip,
-              type: 'hls',
-              kind: 'hls',
-            };
-            effectiveProvider = 'anipm';
-          } else {
-            console.warn(`[bridge] anipm exhausted all servers for anilist=${anilist} ep=${ep}`);
-          }
-        } else {
-          console.warn(`[bridge] anipm skipped — no anilist_id for title="${title}" mal_id=${mal}`);
-        }
-      }
 
       // 1. Direct MAL Gate Resolution (Ultra-fast MegaPlay token derivation)
       if (!resolved && mal && mal > 0 && (provider === 'anikoto' || provider === 'auto')) {

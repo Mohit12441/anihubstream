@@ -13,7 +13,6 @@ import {
 import { resolveMegaplayDirect } from './_megaplay.js';
 import { resolveZokoEmbedEdge } from './hianime/_zoko.js';
 import { resolveHiAnimeV2Direct } from './hianime/_hianime_v2.js';
-import { resolveAniPmBetaDirect } from './_anipm.js';
 import { resolveAniWatchDirect } from './_aniwatch.js';
 import { searchRezka, hdrezkaMeta } from '../_lib/hdrezka.js';
 import { resolveHindiFlixStream } from '../_lib/hindiflix.js';
@@ -360,7 +359,6 @@ export const onRequestGet = async ({ request, env }) => {
       if (rawId.startsWith('hianime:')) provider = 'hianime';
       else if (rawId.startsWith('anikoto:')) provider = 'anikoto';
       else if (rawId.startsWith('aniwatch:')) provider = 'aniwatch';
-      else if (rawId.startsWith('anipm:')) provider = 'anipm';
       else if (rawId.startsWith('hdrezka:')) provider = 'hdrezka';
       else if (rawId.startsWith('hindiflix:')) provider = 'hindiflix';
       else if (rawId.startsWith('kaa:')) provider = 'kaa';
@@ -393,7 +391,6 @@ export const onRequestGet = async ({ request, env }) => {
       'anikoto',
       'aniwatch',
       'hianime',
-      'anipm',
       'hdrezka',
       'hindiflix',
       'animehindidub',
@@ -477,50 +474,7 @@ export const onRequestGet = async ({ request, env }) => {
     let pipeReferer = 'https://megaplay.buzz/';
 
     // --- STEP 3: Provider-Specific Download Extraction ---
-    if (provider === 'anipm') {
-      const betaRes = await resolveAniPmBetaDirect({
-        anilistId: anilistId || 0,
-        ep,
-        title: animeTitle,
-        slug: cleanSlug,
-      }).catch(() => null);
-
-      if (betaRes?.streamUrl) {
-        masterUrlToPipe = betaRes.masterUrl || betaRes.streamUrl;
-        pipeReferer = 'https://beta.cno.to/';
-        streamUrl = betaRes.streamUrl;
-        downloads = [
-          {
-            name: 'AniPM · 1080p (Stream to Video)',
-            label: '1080p',
-            quality: '1080p',
-            url: betaRes.streamUrl,
-            proxiedUrl: betaRes.streamUrl,
-            pipeUrl: `${url.origin}/api/download?mode=pipe&id=${encodeURIComponent(cleanSlug)}&ep=${ep}&provider=anipm&audio=${audio}&quality=1080p`,
-            provider: 'anipm',
-            audio,
-            type: 'stream-download',
-            format: 'TS / MP4',
-            referer: 'https://beta.cno.to/',
-          },
-          {
-            name: 'AniPM · 720p (Stream to Video)',
-            label: '720p',
-            quality: '720p',
-            url: betaRes.streamUrl,
-            proxiedUrl: betaRes.streamUrl,
-            pipeUrl: `${url.origin}/api/download?mode=pipe&id=${encodeURIComponent(cleanSlug)}&ep=${ep}&provider=anipm&audio=${audio}&quality=720p`,
-            provider: 'anipm',
-            audio,
-            type: 'stream-download',
-            format: 'TS / MP4',
-            referer: 'https://beta.cno.to/',
-          },
-        ];
-      }
-      downloadPage = 'https://ani.pm/';
-
-    } else if (provider === 'aniwatch') {
+    if (provider === 'aniwatch') {
       const aniwatchRes = await resolveAniWatchDirect({
         slug: match?.aniwatch_slug || cleanSlug,
         title: animeTitle,
@@ -959,40 +913,10 @@ export const onRequestGet = async ({ request, env }) => {
     }
 
     // --- Resilient Multi-Provider Fallback Cascade ---
-    // If the requested provider produced 0 downloads, check AniPM or MegaPlay so the user gets valid download options
+    // If the requested provider produced 0 downloads, check MegaPlay so the user gets valid download options
     // (Explicit AnimeHindiDub and AnimeSalt requests remain strictly scoped to their respective catalogs)
     if (downloads.length === 0 && provider !== 'animehindidub' && provider !== 'animesalt' && provider !== 'kaa') {
-      // Fallback attempt A: AniPM Beta
-      try {
-        const betaFallback = await resolveAniPmBetaDirect({
-          anilistId: anilistId || 0,
-          ep,
-          title: animeTitle,
-          slug: cleanSlug,
-        });
-        if (betaFallback?.streamUrl) {
-          if (!masterUrlToPipe) {
-            masterUrlToPipe = betaFallback.masterUrl || betaFallback.streamUrl;
-            pipeReferer = 'https://beta.cno.to/';
-          }
-          if (!streamUrl) streamUrl = betaFallback.streamUrl;
-          downloads.push({
-            name: 'AniPM Mirror · 1080p (Stream to Video)',
-            label: '1080p',
-            quality: '1080p',
-            url: betaFallback.streamUrl,
-            proxiedUrl: betaRes?.streamUrl || betaFallback.streamUrl,
-            pipeUrl: `${url.origin}/api/download?mode=pipe&id=${encodeURIComponent(cleanSlug)}&ep=${ep}&provider=anipm&audio=${audio}&quality=1080p`,
-            provider: 'anipm',
-            audio,
-            type: 'stream-download',
-            format: 'TS / MP4',
-            referer: 'https://beta.cno.to/',
-          });
-        }
-      } catch {}
-
-      // Fallback attempt B: MegaPlay
+      // Fallback attempt: MegaPlay
       if (downloads.length === 0 && malId) {
         try {
           const directFallback = await resolveMegaplayDirect({ malId, ep, audio });
