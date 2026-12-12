@@ -190,45 +190,71 @@ async function probeBetaMasterDirect(targetAnilist, paddedEp, slug = '', title =
   };
 }
 
-async function viaJinaText(url) {
+async function viaJina(url, format = 'text', jinaKey = '') {
   try {
+    const headers = {
+      'User-Agent': DESKTOP_UA,
+      'X-Return-Format': format,
+      'X-Timeout': '15',
+    };
+    if (jinaKey) headers['Authorization'] = `Bearer ${jinaKey}`;
     const r = await fetch(`https://r.jina.ai/${url}`, {
-      headers: {
-        'User-Agent': DESKTOP_UA,
-        'X-Return-Format': 'text',
-        'X-Timeout': '20',
-      },
-      signal: AbortSignal.timeout(20_000),
+      headers,
+      signal: AbortSignal.timeout(16_000),
     });
-    if (!r.ok) return null;
     const body = await r.text();
-    if (/Attention Required|Just a moment/i.test(body)) return null;
-    return body;
-  } catch {
-    return null;
+    if (!r.ok) return { ok: false, status: r.status, body: null };
+    if (/Attention Required|Just a moment/i.test(body)) return { ok: false, status: 'cf', body: null };
+    return { ok: true, status: 200, body };
+  } catch (e) {
+    return { ok: false, status: e?.name || 'err', body: null };
   }
 }
 
-async function resolveAniPmSettlarHls(targetAnilist, epNum, audio = 'sub') {
+async function resolveAniPmSettlarHls(targetAnilist, epNum, audio = 'sub', jinaKey = '') {
   const isDub = audio === 'dub';
   const lang = isDub ? 'dub' : 'sub';
   const cacheKey = `${targetAnilist}:${epNum}:${lang}`;
   const cached = ANIPM_SESSION_CACHE.get(cacheKey);
   if (cached && Date.now() - cached.at < ANIPM_SESSION_TTL) {
-    return cached.result;
+    return { result: cached.result, reason: null };
   }
 
+  const edgeCacheReq = typeof caches !== 'undefined' && caches?.default
+    ? new Request(`https://anihubstream.com/__anipm/${targetAnilist}/${epNum}/${lang}`)
+    : null;
+  if (edgeCacheReq) {
+    try {
+      const hit = await caches.default.match(edgeCacheReq);
+      if (hit) {
+        const data = await hit.json();
+        if (data?.streamUrl) return { result: data, reason: null };
+      }
+    } catch {}
+  }
+
+  // Step 1: Fetch embed page for nonce (direct, fallback to Jina HTML if CF-blocked)
   const embedPage = `https://ani.pm/embed/ani/${targetAnilist}/${epNum}/${lang}?autonext=0&episodes=0`;
   let html = '';
+  let embedStatus = 'init';
   try {
     const res = await fetch(embedPage, {
       headers: { 'User-Agent': DESKTOP_UA, Referer: 'https://ani.pm/' },
       signal: AbortSignal.timeout(4000),
     });
-    if (!res.ok) return null;
-    html = await res.text();
-  } catch {
-    return null;
+    embedStatus = String(res.status);
+    if (res.ok) {
+      const txt = await res.text();
+      if (!/Attention Required|Just a moment/i.test(txt)) html = txt;
+      else embedStatus = 'cf';
+    }
+  } catch (e) {
+    embedStatus = e?.name || 'err';
+  }
+  if (!html) {
+    const j = await viaJina(embedPage, 'html', jinaKey);
+    if (j.ok && j.body) html = j.body;
+    else return { result: null, reason: `anipm:embed-page:${embedStatus}/jina:${j.status}` };
   }
 
   let nonce = '';
@@ -239,8 +265,9 @@ async function resolveAniPmSettlarHls(targetAnilist, epNum, audio = 'sub') {
   if (!nonce) {
     nonce = html.match(/nonce["']?\s*[:=]\s*["']([^"']+)/)?.[1] || '';
   }
-  if (!nonce) return null;
+  if (!nonce) return { result: null, reason: 'anipm:nonce:missing' };
 
+  // Step 2: Mint session token on ani.pm (direct, fallback to Jina text if CF-blocked)
   const qs = new URLSearchParams({
     n: nonce,
     id: String(targetAnilist),
@@ -249,43 +276,69 @@ async function resolveAniPmSettlarHls(targetAnilist, epNum, audio = 'sub') {
     lang,
     hardsub: '0',
   });
+  const partnerUrl = `https://ani.pm/api/partner/v1/session?${qs}`;
   let sess = null;
+  let partnerStatus = 'init';
   try {
-    const sr = await fetch(`https://ani.pm/api/partner/v1/session?${qs}`, {
+    const sr = await fetch(partnerUrl, {
       headers: { 'User-Agent': DESKTOP_UA, Accept: 'application/json', Referer: embedPage },
       signal: AbortSignal.timeout(4000),
     });
-    if (sr.ok) sess = await sr.json();
-  } catch {}
-  if (!sess?.token) return null;
+    partnerStatus = String(sr.status);
+    if (sr.ok) {
+      const txt = await sr.text();
+      if (!/Attention Required|Just a moment/i.test(txt)) sess = JSON.parse(txt);
+      else partnerStatus = 'cf';
+    }
+  } catch (e) {
+    partnerStatus = e?.name || 'err';
+  }
+  if (!sess?.token) {
+    const j = await viaJina(partnerUrl, 'text', jinaKey);
+    if (j.ok && j.body) {
+      try {
+        const cleaned = j.body.replace(/^[\s\S]*?(\{[\s\S]*\})[\s\S]*$/, '$1');
+        sess = JSON.parse(cleaned);
+      } catch {}
+    }
+    if (!sess?.token) return { result: null, reason: `anipm:partner-session:${partnerStatus}/jina:${j.status}` };
+  }
 
+  // Step 3: Mint Settlar HLS manifest (direct, fallback to Jina text)
   const settlarApiUrl = `https://embed.settlar.io/api/embed/session?t=${encodeURIComponent(sess.token)}`;
   let sessionData = null;
+  let settlarStatus = 'init';
   try {
     const direct = await fetch(settlarApiUrl, {
       headers: { 'User-Agent': DESKTOP_UA, Accept: 'application/json', Referer: 'https://embed.settlar.io/' },
       signal: AbortSignal.timeout(3000),
     });
+    settlarStatus = String(direct.status);
     if (direct.ok) {
       const txt = await direct.text();
       if (!/Attention Required|Just a moment/i.test(txt)) sessionData = JSON.parse(txt);
+      else settlarStatus = 'cf';
     }
-  } catch {}
+  } catch (e) {
+    settlarStatus = e?.name || 'err';
+  }
 
   if (!sessionData?.source) {
-    let raw = await viaJinaText(settlarApiUrl);
-    if (!raw) {
-      await new Promise((r) => setTimeout(r, 1500));
-      raw = await viaJinaText(settlarApiUrl);
+    let j = await viaJina(settlarApiUrl, 'text', jinaKey);
+    if (!j.ok) {
+      await new Promise((r) => setTimeout(r, 1200));
+      j = await viaJina(settlarApiUrl, 'text', jinaKey);
     }
-    if (raw) {
+    if (j.ok && j.body) {
       try {
-        const cleaned = raw.replace(/^[\s\S]*?(\{[\s\S]*\})[\s\S]*$/, '$1');
+        const cleaned = j.body.replace(/^[\s\S]*?(\{[\s\S]*\})[\s\S]*$/, '$1');
         sessionData = JSON.parse(cleaned);
       } catch {}
     }
+    if (!sessionData?.source) {
+      return { result: null, reason: `anipm:settlar-session:${settlarStatus}/jina:${j.status}` };
+    }
   }
-  if (!sessionData?.source) return null;
 
   const prox = (u) => `/api/test-proxy?u=${encodeURIComponent(u)}&ref=settlar`;
   const subtitles = (Array.isArray(sessionData.subtitles) ? sessionData.subtitles : [])
@@ -318,7 +371,14 @@ async function resolveAniPmSettlarHls(targetAnilist, epNum, audio = 'sub') {
     subtitles,
   };
   ANIPM_SESSION_CACHE.set(cacheKey, { result, at: Date.now() });
-  return result;
+  if (edgeCacheReq) {
+    try {
+      await caches.default.put(edgeCacheReq, new Response(JSON.stringify(result), {
+        headers: { 'content-type': 'application/json', 'cache-control': 'max-age=1500' },
+      }));
+    } catch {}
+  }
+  return { result, reason: null };
 }
 
 /**
@@ -378,7 +438,7 @@ export async function resolveAniPmBetaDirect({ anilistId, ep = 1, audio = 'sub',
   }
 
   if (notFound || !betaMeta || !betaMeta.available || betaMeta.off || (Array.isArray(betaMeta.episodes) && betaMeta.episodes.length > 0 && !betaMeta.episodes.includes(epNum))) {
-    const settlarRes = await resolveAniPmSettlarHls(targetAnilist, epNum, audio);
+    const { result: settlarRes, reason } = await resolveAniPmSettlarHls(targetAnilist, epNum, audio);
     if (settlarRes) return settlarRes;
     const isDub = audio === 'dub';
     return {
@@ -386,7 +446,7 @@ export async function resolveAniPmBetaDirect({ anilistId, ep = 1, audio = 'sub',
       provider: 'anipm',
       name: isDub ? 'AniPM · Beta (DUB)' : 'AniPM · Beta',
       status: 'unavailable',
-      unavailableReason: 'AniPM stream is currently unavailable for this episode.',
+      unavailableReason: reason || 'anipm:settlar:unknown',
       streamUrl: null,
       audioTracks: [],
       subtitles: [],
