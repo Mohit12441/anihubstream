@@ -8,41 +8,26 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Probe Settlar full walk with curl_cffi
+      - name: Probe ani.pm Referer + Settlar 200
         run: |
           pip install -q curl_cffi
           python - <<'EOF'
           import json, re
           from curl_cffi import requests as r
 
-          embed_url = "https://anipm.pk/embed/ani/151807/1/sub?autonext=0&episodes=0"
-          e = r.get(embed_url, headers={"Referer": "https://anipm.pk/"}, impersonate="chrome", timeout=15)
-          print("embed status:", e.status_code, "len:", len(e.text))
-          m = re.search(r'<script[^>]*>(\{\s*"v":1[\s\S]*?)</script>', e.text)
-          nonce = json.loads(m.group(1)).get("nonce") if m else ""
-          if not nonce:
-              m2 = re.search(r'nonce["\']?\s*[:=]\s*["\']([^"\']+)', e.text)
-              nonce = m2.group(1) if m2 else ""
-          print("nonce found:", bool(nonce))
-          if not nonce:
-              print("snippet:", e.text[:600])
-          else:
-              s = r.get(
-                  "https://anipm.pk/api/partner/v1/session",
-                  params={"n": nonce, "id": "151807", "adult": "1", "ep": "1", "lang": "sub", "hardsub": "0"},
-                  headers={"Referer": embed_url, "Accept": "application/json"},
-                  impersonate="chrome",
-                  timeout=15,
-              )
-              print("partner status:", s.status_code, "body:", s.text[:200])
-              tok = s.json().get("token") if s.ok else None
-              if tok:
-                  st = r.get(
-                      "https://embed.settlar.io/api/embed/session",
-                      params={"t": tok},
-                      headers={"Referer": "https://embed.settlar.io/", "Accept": "application/json"},
-                      impersonate="chrome",
-                      timeout=15,
-                  )
-                  print("settlar real status:", st.status_code, "body:", st.text[:400])
+          embed_url = "https://ani.pm/embed/ani/151807/1/sub?autonext=0&episodes=0"
+          e = r.get(embed_url, headers={"Referer": "https://anihubstream.com/"}, impersonate="chrome", timeout=15)
+          print("ani.pm (Referer=anihubstream) status:", e.status_code, "len:", len(e.text))
+          m = re.search(r'"nonce":"([^"]+)"', e.text)
+          print("nonce found:", bool(m))
+
+          tok = "2.8gfthlIw8m0OFewKa9_KnLab540qYFYiHmyXSYJYlGFHQqK5wgmAHmrzg_UDHcYPl-6Khk3FIlgrZFzmK5r670Dae4SHuAv6HBiNXqOO0-NN4GZE1e1XZHPM_hudYARcO9Ju0oITClmhSU0jErczoMllJr-bnlTk_wdZmowFYd0agxR-1Ua8h0XqIdIS_i-vqSLXnieSxDseVUpOPefnPBMv5kqu_aJbupoLPlp_58D2c8qGrrLtq472w0TlLedQQtLauqvwEMsUlBHUgxGH_1AH5sMLnQ"
+          st = r.get(
+              "https://embed.settlar.io/api/embed/session",
+              params={"t": tok},
+              headers={"Referer": "https://embed.settlar.io/", "Accept": "application/json"},
+              impersonate="chrome",
+              timeout=15,
+          )
+          print("settlar real status:", st.status_code, "body:", st.text[:400])
           EOF
