@@ -1,0 +1,34 @@
+name: probe-ip
+on:
+  push:
+    paths:
+      - '.github/workflows/probe-ip.yml'
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mint source on runner
+        run: |
+          pip install -q curl_cffi
+          python - <<'EOF'
+          from curl_cffi import requests as r
+          tok = "2.-fhcafiJGTXdjytK1CigE190hoyrqonm1ZKEa8hvT2XpSxL0dnjLsteAeFjROZgKcAvforaqH8PxW2QAx7p-tChR5nVMvPbbvLNooY0dyuTb-fTKcFWOfKUGSFv1oee0AoNEU8aVLO_FItwsP-9TYgq3UYmuUbartST8dFd5paT9ObV4-Auf5vhAIfG5f84DbwFKCiEeGCHk5eoXFCxlbTqTlzz6LrNGMv6GVpgZWxhmRfDnvwksK-79LtVRCWvndKUa8Fq0kWfkdB6fa-ikasjCXvEsJQ"
+          st = r.get(
+              "https://embed.settlar.io/api/embed/session",
+              params={"t": tok},
+              headers={"Referer": "https://embed.settlar.io/", "Accept": "application/json"},
+              impersonate="chrome",
+              timeout=15,
+          )
+          print("FIRST_CALL_STATUS:", st.status_code)
+          print("FIRST_CALL_JSON:", st.text)
+          st2 = r.get(
+              "https://embed.settlar.io/api/embed/session",
+              params={"t": tok},
+              headers={"Referer": "https://embed.settlar.io/", "Accept": "application/json"},
+              impersonate="chrome",
+              timeout=15,
+          )
+          print("SECOND_CALL_STATUS:", st2.status_code, st2.text[:150])
+          EOF
