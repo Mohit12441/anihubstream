@@ -408,11 +408,26 @@ export const onRequest = async (context) => {
       }
     }
 
-    // Bridge forwarder for Beta and HDRezka (bypasses Cloudflare JA3 bot fingerprinting via native transport)
+    // Bridge forwarder for Beta, KAA, and HDRezka (bypasses Cloudflare ASN rate limits / JA3 bot fingerprinting via native transport)
     const bridgeBase = env?.STREAM_BRIDGE_URL || 'http://127.0.0.1:8795';
-    if (parsedTarget.hostname.includes('cno.to') || provParam === 'beta' || parsedTarget.hostname.includes('beamcube.top') || provParam === 'hdrezka' || parsedTarget.hostname.includes('voidboost') || parsedTarget.hostname.includes('streamguard')) {
+    if (
+      parsedTarget.hostname.includes('cno.to') ||
+      provParam === 'beta' ||
+      parsedTarget.hostname.includes('beamcube.top') ||
+      parsedTarget.hostname.includes('krussdomi.com') ||
+      provParam === 'kaa' ||
+      provParam === 'hdrezka' ||
+      parsedTarget.hostname.includes('voidboost') ||
+      parsedTarget.hostname.includes('streamguard')
+    ) {
       try {
-        const effectiveP = provParam || ((parsedTarget.hostname.includes('voidboost') || parsedTarget.hostname.includes('streamguard')) ? 'hdrezka' : 'beta');
+        const effectiveP = provParam || (
+          parsedTarget.hostname.includes('krussdomi.com')
+            ? 'kaa'
+            : (parsedTarget.hostname.includes('voidboost') || parsedTarget.hostname.includes('streamguard'))
+              ? 'hdrezka'
+              : 'beta'
+        );
         const bridgeProxyUrl = `${bridgeBase}/api/proxy?u=${encodeURIComponent(targetUrl)}&p=${effectiveP}`;
         const fwdHeaders = new Headers();
         if (rangeHeader) fwdHeaders.set('range', rangeHeader);
@@ -422,12 +437,15 @@ export const onRequest = async (context) => {
           headers: fwdHeaders,
           signal: AbortSignal.timeout(PROXY_TIMEOUT_MS),
         });
-        const bHeaders = new Headers(bRes.headers);
-        bHeaders.set('Access-Control-Allow-Origin', '*');
-        return new Response(bRes.body, {
-          status: bRes.status,
-          headers: bHeaders,
-        });
+        if (bRes.ok || bRes.status === 206 || bRes.status === 304) {
+          const bHeaders = new Headers(bRes.headers);
+          bHeaders.set('Access-Control-Allow-Origin', '*');
+          return new Response(bRes.body, {
+            status: bRes.status,
+            headers: bHeaders,
+          });
+        }
+        console.warn(`[PROXY BRIDGE FALLBACK] status=${bRes.status} for ${effectiveP}`);
       } catch (bridgeErr) {
         console.warn('[PROXY BRIDGE FALLBACK FAILED]', bridgeErr);
       }
