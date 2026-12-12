@@ -114,18 +114,36 @@ export async function searchAnimeSalt(title, signal) {
       const items = await res.json();
       if (!Array.isArray(items) || items.length === 0) continue;
 
+      const targetClean = cleanTitle(title);
+      const qClean = cleanTitle(q);
+      const expectedSlug = targetClean.replace(/\s+/g, '-');
+      let bestMatch = null;
+      let bestScore = -1;
+
       for (const item of items) {
         const rawTitle = item.title?.rendered || '';
-        if (isStrictTitleMatch(q, rawTitle) || isStrictTitleMatch(title, rawTitle)) {
-          const match = {
+        const candClean = cleanTitle(rawTitle);
+        if (!isStrictTitleMatch(q, rawTitle) && !isStrictTitleMatch(title, rawTitle)) continue;
+
+        let score = 40 - Math.abs(candClean.length - targetClean.length) * 0.1;
+        if (candClean === targetClean || candClean === qClean) score = 100;
+        else if (item.slug === expectedSlug) score = 95;
+        else if (candClean.startsWith(targetClean) || candClean.startsWith(qClean)) score = 75 - (candClean.length - targetClean.length) * 0.1;
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestMatch = {
             id: item.id,
             title: rawTitle,
             slug: item.slug,
             link: item.link || `${BASE_URL}/anime/${item.slug}/`,
           };
-          ANIMESALT_CACHE.set(cacheKey, { data: match, expires: Date.now() + CACHE_TTL_MS });
-          return match;
         }
+      }
+
+      if (bestMatch) {
+        ANIMESALT_CACHE.set(cacheKey, { data: bestMatch, expires: Date.now() + CACHE_TTL_MS });
+        return bestMatch;
       }
     } catch {
       // Continue to next candidate
