@@ -991,6 +991,7 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
           audio: isDub ? 'dub' : 'sub',
           title: resolvedTitle || animeRow?.title,
           slug: animeRow?.slug || animeRow?.id || id,
+          jinaKey: env?.JINA_KEY || '',
         }),
         resolveSkipTimes(env.ANIHUB, resolvedMalId, ep, durationSeconds, rawEpisodeMarkers, id).catch(() => null),
       ]);
@@ -1008,6 +1009,7 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
           audio: isDub ? 'dub' : 'sub',
           audioTracks: betaRes.audioTracks || [],
           subtitles: betaRes.subtitles || [],
+          fallbackReason: betaRes.fallbackReason || null,
         };
         const allServers = [primaryServer, ...defaultServers.filter((s) => s.id !== serverId)];
         return ok({
@@ -1417,6 +1419,7 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
               audio: audio === 'dub' ? 'dub' : 'sub',
               title: resolvedTitle || animeRow?.title,
               slug: animeRow?.slug || animeRow?.id || id,
+              jinaKey: env?.JINA_KEY || '',
             });
             if (betaRes?.streamUrl) {
               direct = betaRes;
@@ -1509,6 +1512,7 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
                 audio: audio === 'dub' ? 'dub' : 'sub',
                 title: resolvedTitle || animeRow?.title,
                 slug: animeRow?.slug || animeRow?.id || id,
+                jinaKey: env?.JINA_KEY || '',
               });
               if (betaRes?.type === 'hls' && betaRes?.streamUrl) direct = betaRes;
             } catch {}

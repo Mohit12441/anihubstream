@@ -158,6 +158,7 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
             audio: isDub ? 'dub' : 'sub',
             title: resolvedTitle || meta?.title,
             slug: meta?.provider_slug || animeIdParam,
+            jinaKey: env?.JINA_KEY || '',
           });
           if (betaRes?.status === 'ready' && betaRes?.streamUrl) {
             return ok({
@@ -172,9 +173,10 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
                 audio: isDub ? 'dub' : 'sub',
                 audioTracks: betaRes.audioTracks || [],
                 subtitles: betaRes.subtitles || [],
+                fallbackReason: betaRes.fallbackReason || null,
                 quality: '1080p',
               }
-            }, { cache: 'public, max-age=600, s-maxage=1800' });
+            }, { cache: 'no-store, no-cache, must-revalidate' });
           }
 
           return ok({

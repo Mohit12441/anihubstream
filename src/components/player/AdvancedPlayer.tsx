@@ -862,6 +862,7 @@ export function AdvancedPlayer(props: Props) {
       )
     )
   );
+  const resolvedEmbedUrl = isEmbed ? (live.info?.master || initialServer?.streamUrl) : null;
 
   /* ---------- caption line ---------- */
   const effectiveCueTime = Math.max(0, engine.time + (prefs.subtitles.offset || 0));
@@ -925,13 +926,32 @@ export function AdvancedPlayer(props: Props) {
         <video
           ref={live.videoRef}
           className="player__live"
-          data-on={liveReady || undefined}
+          data-on={(!isEmbed && liveReady) || undefined}
           poster={anime.key || anime.poster}
           playsInline
           crossOrigin="anonymous"
           preload="auto"
           aria-label={`Stream — ${anime.title} episode ${episode.n}`}
+          style={isEmbed ? { display: 'none' } : undefined}
         />
+        {isEmbed && resolvedEmbedUrl && (
+          <div className="player__embed-wrapper" style={{ position: 'absolute', inset: 0, zIndex: 2, overflow: 'hidden', borderRadius: 'inherit' }}>
+            <iframe
+              src={resolvedEmbedUrl}
+              className="player__embed-frame"
+              title={`${anime.title} Episode ${episode.n}`}
+              allow="autoplay; fullscreen; encrypted-media; picture-in-picture; popups"
+              allowFullScreen
+              referrerPolicy="origin"
+              loading="eager"
+              style={{
+                width: '100%',
+                height: '100%',
+                border: 'none',
+              }}
+            />
+          </div>
+        )}
         <div className="player__grade" />
 
         <div className="player__top">
