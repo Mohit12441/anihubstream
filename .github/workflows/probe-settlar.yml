@@ -1,5 +1,8 @@
 name: probe-settlar
 on:
+  push:
+    paths:
+      - '.github/workflows/probe-settlar.yml'
   workflow_dispatch:
 
 jobs:
