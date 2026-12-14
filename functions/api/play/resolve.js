@@ -749,7 +749,7 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
           } catch {}
         }
 
-        if (!bridgeRes) {
+        if (!bridgeRes || (provider === 'hdrezka' && bridgeRes.provider !== 'hdrezka')) {
           if (provider === 'hdrezka') {
             return ok({
               server: {

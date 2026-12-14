@@ -1407,7 +1407,7 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
                 let rawPayload = null;
                 let subtitleRaw = null;
                 let resolvedTranslator = null;
-                if (kvMeta?.ok && kvMeta.payload) {
+                if (kvMeta?.ok && kvMeta.payload && audio !== 'dub' && (!serverParam || serverParam === '1080p')) {
                   rawPayload = kvMeta.payload;
                 } else {
                   const srvLower = String(serverParam || '').toLowerCase();
@@ -1730,7 +1730,7 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
       : (meta.referer || (prov === 'hianime' ? (masterPath.includes('zoko') ? 'https://zokoanime.video/' : 'https://megaplay.buzz/') : (prov === 'aniwatch' ? 'https://aniwatch.one/' : (prov === 'anikoto' ? 'https://megaplay.buzz/' : ''))));
     let streamUrl;
     if (isDirectVoidboost && masterPath.startsWith('http')) {
-      streamUrl = masterPath;
+      streamUrl = `${proxyBase}?url=${encodeURIComponent(masterPath)}&p=hdrezka`;
     } else if (masterPath.includes('/api/proxy')) {
       streamUrl = masterPath.startsWith('http') ? masterPath : `${url.origin}${masterPath}`;
     } else if (masterPath.startsWith('http')) {
