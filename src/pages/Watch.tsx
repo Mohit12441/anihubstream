@@ -488,16 +488,26 @@ export function Watch() {
   }, [providerRegistry]);
 
   const canPlaySub = useMemo(() => {
+    if (activeProviderKey === 'animesalt') return true;
     return providerScopedServers.sub.some(
       (s) => s.status !== 'unavailable' && !failedServerIds.has(s.id),
+    ) || Boolean(
+      activeServer?.audioTracks?.some(
+        (t) => /^(ja|jpn)/i.test(t.language || '') || /japanese|original/i.test(t.label || ''),
+      ),
     );
-  }, [providerScopedServers.sub, failedServerIds]);
+  }, [activeProviderKey, providerScopedServers.sub, failedServerIds, activeServer]);
 
   const canPlayDub = useMemo(() => {
+    if (activeProviderKey === 'animesalt') return true;
     return providerScopedServers.dub.some(
       (s) => s.status !== 'unavailable' && !failedServerIds.has(s.id),
+    ) || Boolean(
+      activeServer?.audioTracks?.some(
+        (t) => /^(en|eng)/i.test(t.language || '') || /^english(?:\b|\s|\()/i.test(t.label || ''),
+      ),
     );
-  }, [providerScopedServers.dub, failedServerIds]);
+  }, [activeProviderKey, providerScopedServers.dub, failedServerIds, activeServer]);
 
   const switchAudioMode = (targetAudio: 'sub' | 'dub') => {
     if (prefs.audio === targetAudio) return;

@@ -1098,7 +1098,7 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
           availableProviders: getAvailableProvidersList(),
           subtitles: [],
           audioTracks: primaryServer.audioTracks,
-          audio: 'dub',
+          audio: primaryServer.audio,
           skip: aniskipData,
           thumbnails: null,
         }, {
