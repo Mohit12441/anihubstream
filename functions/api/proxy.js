@@ -12,6 +12,7 @@ const ALLOWED_STREAMING_DOMAINS = [
   'nexabloom.top',
   'nekotube.cc',
   'emeralddrift.world',
+  'advancedairesearchlab.xyz',
   'whereismyloot.site',
   'whereismyloot.com',
   'whereismyloot.world',
@@ -419,6 +420,7 @@ export const onRequest = async (context) => {
         provParam === 'beta' ||
         parsedTarget.hostname.includes('beamcube.top') ||
         parsedTarget.hostname.includes('krussdomi.com') ||
+        parsedTarget.hostname.includes('advancedairesearchlab.xyz') ||
         provParam === 'kaa' ||
         provParam === 'hdrezka' ||
         provParam === 'anikoto' ||
@@ -431,7 +433,7 @@ export const onRequest = async (context) => {
         const effectiveP = provParam || (
           parsedTarget.hostname.includes('nekotube.cc')
             ? 'anikoto'
-            : parsedTarget.hostname.includes('krussdomi.com')
+            : (parsedTarget.hostname.includes('krussdomi.com') || parsedTarget.hostname.includes('advancedairesearchlab.xyz'))
             ? 'kaa'
             : (parsedTarget.hostname.includes('voidboost') || parsedTarget.hostname.includes('streamguard'))
               ? 'hdrezka'
@@ -460,7 +462,13 @@ export const onRequest = async (context) => {
       }
     }
 
-    const referer = customReferer || (provParam === 'anikoto' || parsedTarget.hostname.includes('nekotube.cc') ? 'https://megaplay.buzz/' : `${parsedTarget.origin}/`);
+    const referer = customReferer || (
+      provParam === 'anikoto' || parsedTarget.hostname.includes('nekotube.cc')
+        ? 'https://megaplay.buzz/'
+        : (provParam === 'kaa' || parsedTarget.hostname.includes('krussdomi.com') || parsedTarget.hostname.includes('advancedairesearchlab.xyz'))
+          ? 'https://krussdomi.com/'
+          : `${parsedTarget.origin}/`
+    );
     let origin = `${parsedTarget.origin}`;
     try {
       if (referer) origin = new URL(referer).origin;

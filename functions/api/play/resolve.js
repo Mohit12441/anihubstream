@@ -417,15 +417,22 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
             });
             if (kaaRes?.streamUrl) {
               let kaaReachable = false;
+              const kaaBridge = env?.STREAM_BRIDGE_URL || '';
               try {
-                const probe = await fetch(kaaRes.streamUrl, {
-                  headers: {
-                    Referer: kaaRes.referer || 'https://krussdomi.com/',
-                    Origin: 'https://krussdomi.com',
-                  },
-                  signal: AbortSignal.timeout(2500),
-                });
-                kaaReachable = probe.ok;
+                if (kaaBridge) {
+                  const bridgeProbeUrl = `${kaaBridge}/api/proxy?u=${encodeURIComponent(kaaRes.streamUrl)}&p=kaa`;
+                  const probe = await fetch(bridgeProbeUrl, { signal: AbortSignal.timeout(4000) });
+                  kaaReachable = probe.ok;
+                } else {
+                  const probe = await fetch(kaaRes.streamUrl, {
+                    headers: {
+                      Referer: kaaRes.referer || 'https://krussdomi.com/',
+                      Origin: 'https://krussdomi.com',
+                    },
+                    signal: AbortSignal.timeout(2500),
+                  });
+                  kaaReachable = probe.ok;
+                }
               } catch {}
               if (!kaaReachable) {
                 return ok({
