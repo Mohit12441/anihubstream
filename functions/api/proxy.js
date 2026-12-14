@@ -10,6 +10,8 @@ const PROXY_TIMEOUT_MS = 25_000;
 const ALLOWED_STREAMING_DOMAINS = [
   'megaplay.buzz',
   'nexabloom.top',
+  'nekotube.cc',
+  'emeralddrift.world',
   'whereismyloot.site',
   'whereismyloot.com',
   'whereismyloot.world',
@@ -419,13 +421,17 @@ export const onRequest = async (context) => {
         parsedTarget.hostname.includes('krussdomi.com') ||
         provParam === 'kaa' ||
         provParam === 'hdrezka' ||
+        provParam === 'anikoto' ||
+        parsedTarget.hostname.includes('nekotube.cc') ||
         parsedTarget.hostname.includes('voidboost') ||
         parsedTarget.hostname.includes('streamguard')
       )
     ) {
       try {
         const effectiveP = provParam || (
-          parsedTarget.hostname.includes('krussdomi.com')
+          parsedTarget.hostname.includes('nekotube.cc')
+            ? 'anikoto'
+            : parsedTarget.hostname.includes('krussdomi.com')
             ? 'kaa'
             : (parsedTarget.hostname.includes('voidboost') || parsedTarget.hostname.includes('streamguard'))
               ? 'hdrezka'
@@ -454,7 +460,7 @@ export const onRequest = async (context) => {
       }
     }
 
-    const referer = customReferer || `${parsedTarget.origin}/`;
+    const referer = customReferer || (provParam === 'anikoto' || parsedTarget.hostname.includes('nekotube.cc') ? 'https://megaplay.buzz/' : `${parsedTarget.origin}/`);
     let origin = `${parsedTarget.origin}`;
     try {
       if (referer) origin = new URL(referer).origin;
