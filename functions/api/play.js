@@ -1261,8 +1261,9 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
       });
     }
 
-    // Determine Stream Bridge base (fallback to local bridge on 8795)
-    const bridgeBase = env.STREAM_BRIDGE_URL || 'http://127.0.0.1:8795';
+    // Determine Stream Bridge base (fallback to local bridge on 8795 only on localhost)
+    const isLocalPlay = url.hostname === '127.0.0.1' || url.hostname === 'localhost';
+    const bridgeBase = env.STREAM_BRIDGE_URL || (isLocalPlay ? 'http://127.0.0.1:8795' : '');
 
     const canUseEdgeDirect =
       requested === 'anikoto' ||

@@ -713,7 +713,8 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
           throw new HttpError(404, 'not_found', 'AniWatch mirrors currently unavailable for this episode');
         }
 
-        const bridgeBase = env.STREAM_BRIDGE_URL || 'http://127.0.0.1:8795';
+        const isLocalhost = url.hostname === '127.0.0.1' || url.hostname === 'localhost';
+        const bridgeBase = env.STREAM_BRIDGE_URL || (isLocalhost ? 'http://127.0.0.1:8795' : '');
 
         let bridgeRes = null;
         if (bridgeBase) {

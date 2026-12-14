@@ -409,16 +409,19 @@ export const onRequest = async (context) => {
     }
 
     // Bridge forwarder for Beta, KAA, and HDRezka (bypasses Cloudflare ASN rate limits / JA3 bot fingerprinting via native transport)
-    const bridgeBase = env?.STREAM_BRIDGE_URL || 'http://127.0.0.1:8795';
+    const isLocalProxy = reqUrl.hostname === '127.0.0.1' || reqUrl.hostname === 'localhost';
+    const bridgeBase = env?.STREAM_BRIDGE_URL || (isLocalProxy ? 'http://127.0.0.1:8795' : '');
     if (
-      parsedTarget.hostname.includes('cno.to') ||
-      provParam === 'beta' ||
-      parsedTarget.hostname.includes('beamcube.top') ||
-      parsedTarget.hostname.includes('krussdomi.com') ||
-      provParam === 'kaa' ||
-      provParam === 'hdrezka' ||
-      parsedTarget.hostname.includes('voidboost') ||
-      parsedTarget.hostname.includes('streamguard')
+      bridgeBase && (
+        parsedTarget.hostname.includes('cno.to') ||
+        provParam === 'beta' ||
+        parsedTarget.hostname.includes('beamcube.top') ||
+        parsedTarget.hostname.includes('krussdomi.com') ||
+        provParam === 'kaa' ||
+        provParam === 'hdrezka' ||
+        parsedTarget.hostname.includes('voidboost') ||
+        parsedTarget.hostname.includes('streamguard')
+      )
     ) {
       try {
         const effectiveP = provParam || (
@@ -495,13 +498,41 @@ export const onRequest = async (context) => {
     });
 
     if (upstreamRes.status === 429 && request.method === 'GET') {
-      await new Promise((r) => setTimeout(r, 900));
+      await new Promise((r) => setTimeout(r, 700 + Math.floor(Math.random() * 500)));
       upstreamRes = await fetch(targetUrl, {
         method: request.method,
         headers: upstreamHeaders,
         redirect: 'follow',
         signal: AbortSignal.timeout(PROXY_TIMEOUT_MS),
       });
+    }
+
+    // If upstream still rate-limits (429) or blocks (403) CF egress (e.g. nekotube.cc for AniKoto), try non-CF bridge when configured
+    if ((upstreamRes.status === 429 || upstreamRes.status === 403) && bridgeBase) {
+      const isAniKotoHost =
+        parsedTarget.hostname.includes('nekotube.cc') ||
+        parsedTarget.hostname.includes('nexabloom.top') ||
+        parsedTarget.hostname.includes('emeralddrift.world') ||
+        parsedTarget.hostname.includes('mysubsplay.com') ||
+        provParam === 'anikoto';
+      if (isAniKotoHost) {
+        try {
+          const bridgeProxyUrl = `${bridgeBase}/api/proxy?u=${encodeURIComponent(targetUrl)}&p=anikoto`;
+          const fwdHeaders = new Headers();
+          if (rangeHeader) fwdHeaders.set('range', rangeHeader);
+          if (request.headers.get('if-none-match')) fwdHeaders.set('if-none-match', request.headers.get('if-none-match'));
+          const bRes = await fetch(bridgeProxyUrl, {
+            method: request.method,
+            headers: fwdHeaders,
+            signal: AbortSignal.timeout(PROXY_TIMEOUT_MS),
+          });
+          if (bRes.ok || bRes.status === 206 || bRes.status === 304) {
+            const bHeaders = new Headers(bRes.headers);
+            bHeaders.set('Access-Control-Allow-Origin', '*');
+            return new Response(bRes.body, { status: bRes.status, headers: bHeaders });
+          }
+        } catch {}
+      }
     }
 
     if (!upstreamRes.ok) {
@@ -619,12 +650,13 @@ export const onRequest = async (context) => {
       contentType = 'video/mp2t';
     }
     responseHeaders.set('Content-Type', contentType);
-    responseHeaders.set('Cache-Control', 'public, max-age=31536000, s-maxage=31536000, immutable');
-    responseHeaders.set('X-Edge-Cache', rangeHeader ? 'BYPASS' : 'MISS');
-
     if (upstreamRes.status >= 400) {
+      responseHeaders.set('Cache-Control', 'no-store');
+      responseHeaders.set('X-Edge-Cache', 'BYPASS');
       return new Response(null, { status: upstreamRes.status, headers: responseHeaders });
     }
+    responseHeaders.set('Cache-Control', 'public, max-age=31536000, s-maxage=31536000, immutable');
+    responseHeaders.set('X-Edge-Cache', rangeHeader ? 'BYPASS' : 'MISS');
 
     const finalResponse = new Response(upstreamRes.body, {
       status: upstreamRes.status,
