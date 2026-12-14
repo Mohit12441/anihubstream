@@ -135,6 +135,9 @@ export function isHostAllowed(hostname, targetUrl = '', customReferer = '', prov
   if ((provider === 'animesalt' || host.startsWith('as-cdn')) && host.endsWith('.top')) {
     return true;
   }
+  if (provider === 'kaa' && host.endsWith('.xyz') && /\.(?:m3u8|m3u|ts|m4s|mp4|webm|vtt|srt|key|jpg|jpeg|png|webp|aac)(?:\?|$)/i.test(targetUrl)) {
+    return true;
+  }
 
   // 3. Verified stream CDN pattern:
   // Upstream extractors (like Megaplay, AniKoto, HiAnime) dynamically rotate domain names for CDN video chunks.
