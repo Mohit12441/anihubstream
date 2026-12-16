@@ -594,13 +594,63 @@
     "format": "Anime",
     "category": "Anime News",
     "imageUrl": "https://cdn.myanimelist.net/s/common/uploaded_files/1797413336-31f401857de3df591a1e985ed4b37a1b.jpeg",
-    "studio": null,
-    "staff": [],
-    "voiceCast": [],
-    "sourceMaterial": null,
+    "studio": "Sunrise",
+    "staff": [
+      {
+        "role": "Original Creator",
+        "name": "Ichirou Ookouchi"
+      },
+      {
+        "role": "Original Creator",
+        "name": "Gorou Taniguchi"
+      },
+      {
+        "role": "Original Character Design",
+        "name": "CLAMP"
+      },
+      {
+        "role": "Director",
+        "name": "Yoshimitsu Oohashi"
+      },
+      {
+        "role": "Series Composition",
+        "name": "Noboru Kimura"
+      },
+      {
+        "role": "Character Design",
+        "name": "Takahiro Kimura"
+      }
+    ],
+    "voiceCast": [
+      {
+        "character": "Rozé",
+        "actor": "Kouhei Amasaki",
+        "voiceActor": "Kouhei Amasaki",
+        "name": "Kouhei Amasaki"
+      },
+      {
+        "character": "Ash",
+        "actor": "Makoto Furukawa",
+        "voiceActor": "Makoto Furukawa",
+        "name": "Makoto Furukawa"
+      },
+      {
+        "character": "Cornelia li Britannia",
+        "actor": "Junko Minagawa",
+        "voiceActor": "Junko Minagawa",
+        "name": "Junko Minagawa"
+      },
+      {
+        "character": "Nina Einstein",
+        "actor": "Saeko Chiba",
+        "voiceActor": "Saeko Chiba",
+        "name": "Saeko Chiba"
+      }
+    ],
+    "sourceMaterial": "ORIGINAL",
     "matchedAnime": null,
-    "editorialSummary": "Official production announcements have confirmed key details regarding 'Code Geass: Hoshi Oi no Aspal' Reveals Additional Cast, First Promo. As the anime industry continues its global expansion, developments regarding production committees, streaming licensing, animation studio workflows, and seasonal schedules offer valuable foresight into upcoming programming trends. AniHubStream monitors ongoing Japanese broadcast updates to ensure international audiences have access to synchronized episode schedules, official streaming metadata, and timely announcements across all major seasonal titles with zero disruptive takeovers. Primary reporting, production credits, and official artwork verified via MyAnimeList.",
-    "wordCount": 87
+    "editorialSummary": "Official production announcements have confirmed key details regarding 'Code Geass: Hoshi Oi no Aspal' Reveals Additional Cast, First Promo. Animation production is spearheaded by Sunrise, featuring key leadership under Original Creator Ichirou Ookouchi, originating from ORIGINAL, holding a strong 6.4/10 community rating. As the anime industry continues its global expansion, developments regarding production committees, streaming licensing, animation studio workflows, and seasonal schedules offer valuable foresight into upcoming programming trends. AniHubStream monitors ongoing Japanese broadcast updates to ensure international audiences have access to synchronized episode schedules, official streaming metadata, and timely announcements across all major seasonal titles with zero disruptive takeovers. Primary reporting, production credits, and official artwork verified via MyAnimeList.",
+    "wordCount": 110
   },
   {
     "id": "145c1490b66e",
@@ -1391,13 +1441,38 @@
     "format": "Anime",
     "category": "Anime News",
     "imageUrl": "https://cdn.myanimelist.net/s/common/uploaded_files/1797351660-e9d3218890bf86dfbfd5fcb4859cb631.jpeg",
-    "studio": null,
-    "staff": [],
+    "studio": "Studio LAN",
+    "staff": [
+      {
+        "role": "Original Creator",
+        "name": "Haoling Li"
+      },
+      {
+        "role": "Director",
+        "name": "Haoling Li"
+      },
+      {
+        "role": "Planning",
+        "name": "Ni Li"
+      },
+      {
+        "role": "Chief Producer",
+        "name": "Haoling Li"
+      },
+      {
+        "role": "Chief Producer",
+        "name": "Shengyan Zhang"
+      },
+      {
+        "role": "Producer",
+        "name": "Yunkang Tang"
+      }
+    ],
     "voiceCast": [],
-    "sourceMaterial": null,
+    "sourceMaterial": "ORIGINAL",
     "matchedAnime": null,
-    "editorialSummary": "Broadcasters and industry partners have announced major news regarding 'Bai Ri Cheng Wang' Unveils Additional Japanese Dub Cast, Theme Songs, Main Promo. Broadcast schedules for upcoming seasons highlight an exciting convergence of celebrated auteur directors, returning blockbuster series, and inventive original productions. Anime fans looking for current seasonal broadcasts can explore AniHubStream's searchable index featuring verified episode countdowns, HD releases, and subtitle tracks. Verified reporting and initial broadcast schedules confirmed through MyAnimeList.",
-    "wordCount": 72
+    "editorialSummary": "Broadcasters and industry partners have announced major news regarding 'Bai Ri Cheng Wang' Unveils Additional Japanese Dub Cast, Theme Songs, Main Promo. Animation production is spearheaded by Studio LAN, featuring key leadership under Original Creator Haoling Li, originating from ORIGINAL, holding a strong 6.8/10 community rating. Broadcast schedules for upcoming seasons highlight an exciting convergence of celebrated auteur directors, returning blockbuster series, and inventive original productions. Anime fans looking for current seasonal broadcasts can explore AniHubStream's searchable index featuring verified episode countdowns, HD releases, and subtitle tracks. Verified reporting and initial broadcast schedules confirmed through MyAnimeList.",
+    "wordCount": 96
   },
   {
     "id": "12dbf9c754c8",
