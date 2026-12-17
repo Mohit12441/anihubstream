@@ -72,7 +72,7 @@ export async function onRequestGet(context) {
   if (env.ANIHUB) {
     try {
       const { results } = await env.ANIHUB.prepare(
-        `SELECT id, added_at, episode_total FROM anime ORDER BY id ASC`
+        `SELECT id, added_at FROM anime ORDER BY trend_rank IS NULL, trend_rank ASC, rating DESC, added_at DESC LIMIT 115`
       ).all();
 
       const RETIRED_SLUGS = new Set([
@@ -87,21 +87,14 @@ export async function onRequestGet(context) {
 
       for (const row of results || []) {
         if (RETIRED_SLUGS.has(row.id)) continue;
+        if (animeUrls.length >= 100) break;
         const lastmod = row.added_at ? String(row.added_at).slice(0, 10) : now;
 
-        // 1. Primary canonical Anime Overview & SEO Landing Page
+        // Primary canonical Anime Overview & SEO Landing Page (Top 100 Trending)
         animeUrls.push({
           loc: `${origin}/anime/${row.id}`,
           lastmod,
         });
-
-        // 2. Canonical Episode 1 Watch Page (for "watch <anime> episode 1" queries)
-        if (row.episode_total === null || row.episode_total === undefined || row.episode_total > 0) {
-          animeUrls.push({
-            loc: `${origin}/watch/${row.id}/1`,
-            lastmod,
-          });
-        }
       }
     } catch (e) {
       console.error('Failed to generate dynamic sitemap entries:', e);
