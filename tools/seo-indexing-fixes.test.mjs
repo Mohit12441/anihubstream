@@ -108,7 +108,7 @@ function makeMockDb() {
           return null;
         },
         async all() {
-          if (sql.includes('FROM anime ORDER BY id ASC')) {
+          if (sql.includes('FROM anime ORDER BY')) {
             return { results: [{ id: 'aho-girl', added_at: '2026-11-30', episode_total: 12 }] };
           }
           return { results: [] };

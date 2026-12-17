@@ -6,8 +6,9 @@ import { withEdgeCache } from './api/_lib.js';
 export async function onRequestGet(context) {
   const { request, env } = context;
   const origin = request?.url ? new URL(request.url).origin : 'https://anihubstream.com';
+  const cacheReq = request?.url ? new Request(`${origin}/sitemap.xml?v=top100`, request) : request;
 
-  return withEdgeCache(request, env, 86400, async () => {
+  return withEdgeCache(cacheReq, env, 3600, async () => {
     const now = new Date().toISOString().slice(0, 10);
 
   const staticUrls = [
