@@ -2,6 +2,30 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://anihubstream.com/news/manga-hoshi-tabi-shounen-gets-tv-anime-in-2027</loc>
+    <lastmod>2026-12-17</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-17T09:43:37.000Z</news:publication_date>
+      <news:title>Manga 'Hoshi Tabi Shounen' Gets TV Anime in 2027</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/mygo-and-ave-mujica-anime-sequel-reveals-main-trailer-key-visual</loc>
+    <lastmod>2026-12-17</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-17T09:20:53.000Z</news:publication_date>
+      <news:title>MyGO and Ave Mujica Anime Sequel Reveals Main Trailer, Key Visual</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://anihubstream.com/news/makoto-shinkais-next-film-is-window-between-us-will-premiere-in-2027</loc>
     <lastmod>2026-12-17</lastmod>
     <news:news>
@@ -851,30 +875,6 @@
       </news:publication>
       <news:publication_date>2026-12-15T10:45:41.000Z</news:publication_date>
       <news:title>Heavily Armed High School Girls Anime Gets April 2027 Start and Other</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/digimon-crest-azul-anime-about-students-at-a-tamer-academy-to-begin</loc>
-    <lastmod>2026-12-15</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-15T09:56:31.000Z</news:publication_date>
-      <news:title>Digimon Crest Azul Anime, About Students at a Tamer Academy, to Begin</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/new-digimon-crest-azul-anime-reveals-first-trailer-visual-staff</loc>
-    <lastmod>2026-12-15</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-15T09:13:37.000Z</news:publication_date>
-      <news:title>New Digimon: Crest Azul Anime  Reveals First Trailer, Visual, Staff</news:title>
     </news:news>
   </url>
 </urlset>
