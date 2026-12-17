@@ -2,6 +2,54 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://anihubstream.com/news/say-hello-to-the-next-5-big-anime</loc>
+    <lastmod>2026-12-17</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-17T16:00:12.000Z</news:publication_date>
+      <news:title>Say Hello to the Next 5 Big Anime</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/10-anime-movies-that-are-1010-no-notes</loc>
+    <lastmod>2026-12-17</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-17T15:15:12.000Z</news:publication_date>
+      <news:title>10 Anime Movies That Are 10/10, No Notes</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/legendary-54-year-old-mecha-anime-is-1-step-closer-to-getting-a</loc>
+    <lastmod>2026-12-17</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-17T15:00:12.000Z</news:publication_date>
+      <news:title>Legendary 54-Year-Old Mecha Anime Is 1 Step Closer to Getting a</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/most-unwatchable-isekai-anime-of-all-time-ranked</loc>
+    <lastmod>2026-12-17</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-17T14:15:12.000Z</news:publication_date>
+      <news:title>Most Unwatchable Isekai Anime of All Time, Ranked</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://anihubstream.com/news/star-tripper-manga-gets-anime-in-2027</loc>
     <lastmod>2026-12-17</lastmod>
     <news:news>
@@ -851,42 +899,6 @@
       </news:publication>
       <news:publication_date>2026-12-15T17:00:12.000Z</news:publication_date>
       <news:title>Legendary Gundam Manga Artist Kazuhisa Kondo Dies at 67</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/bai-ri-cheng-wang-unveils-additional-japanese-dub-cast-theme</loc>
-    <lastmod>2026-12-15</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-15T16:24:23.000Z</news:publication_date>
-      <news:title>'Bai Ri Cheng Wang' Unveils Additional Japanese Dub Cast, Theme</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/gakuen-idolmaster-releases-ocean-lullaby-animated-music-video</loc>
-    <lastmod>2026-12-15</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-15T15:56:15.000Z</news:publication_date>
-      <news:title>Gakuen Idolmaster Releases “Ocean Lullaby” Animated Music Video</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/sakamoto-days-creator-draws-ichigo-deku-asta-and-yuji-for-new</loc>
-    <lastmod>2026-12-15</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-15T15:29:47.000Z</news:publication_date>
-      <news:title>Sakamoto Days Creator Draws Ichigo, Deku, Asta and Yuji for New</news:title>
     </news:news>
   </url>
 </urlset>
