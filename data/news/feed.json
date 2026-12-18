@@ -2129,13 +2129,63 @@
     "format": "Light Novel",
     "category": "Light Novel News",
     "imageUrl": "https://cdn.myanimelist.net/s/common/uploaded_files/1797507360-643fbcb3baeb9386f74db30d38d7a6cc.jpeg",
-    "studio": null,
-    "staff": [],
-    "voiceCast": [],
-    "sourceMaterial": null,
+    "studio": "TBA",
+    "staff": [
+      {
+        "role": "Original Story",
+        "name": "Kurokata"
+      },
+      {
+        "role": "Original Character Design",
+        "name": "KeG"
+      },
+      {
+        "role": "Music",
+        "name": "Hitoshi Fujima"
+      },
+      {
+        "role": "Character Design",
+        "name": "Kenji Tanabe"
+      },
+      {
+        "role": "Series Composition",
+        "name": "Shougo Yasukawa"
+      },
+      {
+        "role": "Director",
+        "name": "Takahide Ogata"
+      }
+    ],
+    "voiceCast": [
+      {
+        "character": "Ken Usato",
+        "actor": "Shougo Sakata",
+        "voiceActor": "Shougo Sakata",
+        "name": "Shougo Sakata"
+      },
+      {
+        "character": "Amako",
+        "actor": "Saya Aizawa",
+        "voiceActor": "Saya Aizawa",
+        "name": "Saya Aizawa"
+      },
+      {
+        "character": "Kazuki Ryuusen",
+        "actor": "Kengo Takanashi",
+        "voiceActor": "Kengo Takanashi",
+        "name": "Kengo Takanashi"
+      },
+      {
+        "character": "Suzune Inukami",
+        "actor": "Ayaka Nanase",
+        "voiceActor": "Ayaka Nanase",
+        "name": "Ayaka Nanase"
+      }
+    ],
+    "sourceMaterial": "LIGHT NOVEL",
     "matchedAnime": null,
-    "editorialSummary": "Production updates surrounding 'Chiyu Mahou no Machigatta Tsukaikata 2nd Season' Reveals New Cast, Staff, Teaser Promo, Summer 2027 have been officially unveiled. Broadcast schedules for upcoming seasons highlight an exciting convergence of celebrated auteur directors, returning blockbuster series, and inventive original productions. Anime fans looking for current seasonal broadcasts can explore AniHubStream's searchable index featuring verified episode countdowns, HD releases, and subtitle tracks. Official promotional materials, cast details, and coverage sourced from MyAnimeList.",
-    "wordCount": 73
+    "editorialSummary": "Production updates surrounding 'Chiyu Mahou no Machigatta Tsukaikata 2nd Season' Reveals New Cast, Staff, Teaser Promo, Summer 2027 have been officially unveiled. Featuring key leadership under Original Story Kurokata, originating from LIGHT NOVEL. Broadcast schedules for upcoming seasons highlight an exciting convergence of celebrated auteur directors, returning blockbuster series, and inventive original productions. Anime fans looking for current seasonal broadcasts can explore AniHubStream's searchable index featuring verified episode countdowns, HD releases, and subtitle tracks. Official promotional materials, cast details, and coverage sourced from MyAnimeList.",
+    "wordCount": 84
   },
   {
     "id": "2106c99e4741",
