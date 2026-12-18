@@ -2,6 +2,42 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://anihubstream.com/news/kekkaishi-no-ichirinka-reveals-supporting-cast-ending-theme</loc>
+    <lastmod>2026-12-18</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-18T09:46:52.000Z</news:publication_date>
+      <news:title>'Kekkaishi no Ichirinka' Reveals Supporting Cast, Ending Theme</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/witch-on-the-holy-night-movie-unveils-new-key-visual</loc>
+    <lastmod>2026-12-18</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-18T09:43:44.000Z</news:publication_date>
+      <news:title>Witch on the Holy Night Movie Unveils New Key Visual</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/bride-of-the-barrier-master-anime-unveils-key-visual-trailer</loc>
+    <lastmod>2026-12-18</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-18T09:18:06.000Z</news:publication_date>
+      <news:title>Bride of the Barrier Master Anime Unveils Key Visual, Trailer</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://anihubstream.com/news/yu-yu-hakusho-announces-new-mobile-game-burning-spirit</loc>
     <lastmod>2026-12-18</lastmod>
     <news:news>
@@ -899,30 +935,6 @@
       </news:publication>
       <news:publication_date>2026-12-16T10:19:38.000Z</news:publication_date>
       <news:title>Code Geass: Star Chaser Aspal Unveils Trailer</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/manga-ochikobore-eishi-minarai-no-shounen-jitsu-wa-saikyou-saiaku</loc>
-    <lastmod>2026-12-16</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-16T09:32:39.000Z</news:publication_date>
-      <news:title>Manga 'Ochikobore Eishi Minarai no Shounen. (Jitsu wa) Saikyou Saiaku</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/code-geass-hoshi-oi-no-aspal-reveals-additional-cast-first-promo</loc>
-    <lastmod>2026-12-16</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-16T09:31:16.000Z</news:publication_date>
-      <news:title>'Code Geass: Hoshi Oi no Aspal' Reveals Additional Cast, First Promo</news:title>
     </news:news>
   </url>
 </urlset>
