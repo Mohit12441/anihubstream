@@ -856,9 +856,26 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
 
     const isFromSchedule = url.searchParams.get('from') === 'schedule' || url.searchParams.get('source') === 'schedule';
 
-    // Primary Provider Selection: AniKoto when a non-CF bridge is configured; otherwise prefer native CF providers (HiAnime / AniWatch / AnimeSalt)
+    // Primary Provider Selection: AniKoto when bridge or direct segment probe succeeds; otherwise prefer native CF providers (HiAnime / AniWatch / AnimeSalt)
     if (!requested || requested === 'auto') {
-      if (!hasRezkaBridge) {
+      let anikotoHealthy = hasRezkaBridge;
+      if (!anikotoHealthy) {
+        for (let i = 0; i < 3; i++) {
+          try {
+            const pRes = await fetch('https://fetch1.nexabloom.top/', {
+              headers: { Referer: 'https://megaplay.buzz/' },
+              signal: AbortSignal.timeout(1500),
+              // @ts-ignore
+              cf: { cacheTtl: 0 },
+            });
+            if (pRes.status !== 429) {
+              anikotoHealthy = true;
+              break;
+            }
+          } catch {}
+        }
+      }
+      if (!anikotoHealthy) {
         const nativeCandidate = ['hianime', 'aniwatch', 'animesalt'].find((p) => availableSlugs[p] || p === 'animesalt');
         requested = nativeCandidate || 'hianime';
       } else if (isFromSchedule) {

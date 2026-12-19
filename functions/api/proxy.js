@@ -3,6 +3,67 @@ import { HttpError, errorResponse } from './_lib.js';
 
 const PROXY_TIMEOUT_MS = 25_000;
 
+function sliceBuffer(buf, hdr) {
+  const m = /bytes=(\d*)-(\d*)/.exec(hdr || '');
+  if (!m) return null;
+  const total = buf.byteLength;
+  const start = m[1] ? parseInt(m[1], 10) : 0;
+  let end = m[2] ? parseInt(m[2], 10) : total - 1;
+  if (Number.isNaN(start) || Number.isNaN(end) || start > end) return null;
+  end = Math.min(end, total - 1);
+  return { body: buf.slice(start, end + 1), start, end, total };
+}
+
+async function fetchWithRetry(targetUrl, method, headers, timeoutMs, tries = 6) {
+  let lastRes = null;
+  for (let i = 0; i < tries; i++) {
+    const res = await fetch(targetUrl, {
+      method,
+      headers,
+      redirect: 'follow',
+      signal: AbortSignal.timeout(timeoutMs),
+      // @ts-ignore Cloudflare Workers cf cache hint
+      cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 604800, '404': 60, '429': 0, '500-599': 0 } },
+    });
+    if (res.status !== 429 && res.status < 500) return res;
+    lastRes = res;
+    if (i < tries - 1 && method === 'GET') {
+      try { await res.body?.cancel(); } catch {}
+      await new Promise((r) => setTimeout(r, 40 + Math.random() * 120 * (i + 1)));
+    } else {
+      break;
+    }
+  }
+  return lastRes;
+}
+
+async function prefetchSegments(segUrls, upstreamHeaders, origin, edgeCache, conc = 4) {
+  if (!edgeCache || !segUrls.length) return;
+  let idx = 0;
+  const worker = async () => {
+    while (idx < segUrls.length) {
+      const segUrl = segUrls[idx++];
+      try {
+        const cacheKey = new Request(`${origin}/api/proxy?url=${encodeURIComponent(segUrl)}`);
+        if (await edgeCache.match(cacheKey)) continue;
+        const r = await fetchWithRetry(segUrl, 'GET', upstreamHeaders, 12_000, 2);
+        if (r && r.ok) {
+          await edgeCache.put(
+            cacheKey,
+            new Response(r.body, {
+              headers: {
+                'Content-Type': 'video/mp2t',
+                'Cache-Control': 'public, max-age=31536000, s-maxage=31536000, immutable',
+              },
+            }),
+          );
+        }
+      } catch {}
+    }
+  };
+  await Promise.all(Array.from({ length: conc }, worker));
+}
+
 /**
  * Verified upstream domains permitted for proxying (video streams, playlists, subtitles, and catalog CDNs).
  * Arbitrary destination domains and private/internal networks are strictly forbidden.
@@ -396,7 +457,7 @@ export const onRequest = async (context) => {
     const edgeCache = typeof caches !== 'undefined' && caches.default ? caches.default : null;
     const rangeHeader = request.headers.get('range');
 
-    if (edgeCache && !isPlaylist && request.method === 'GET' && !rangeHeader) {
+    if (edgeCache && !isPlaylist && request.method === 'GET') {
       const cachedRes = await edgeCache.match(request).catch(() => null);
       if (cachedRes) {
         const hitHeaders = new Headers(cachedRes.headers);
@@ -406,6 +467,16 @@ export const onRequest = async (context) => {
           const isM4s = parsedTarget.pathname.endsWith('.m4s') || parsedTarget.pathname.endsWith('.mp4');
           const isWebm = parsedTarget.pathname.endsWith('.webm');
           hitHeaders.set('Content-Type', isM4s ? 'video/mp4' : isWebm ? 'video/webm' : 'video/mp2t');
+        }
+        if (rangeHeader) {
+          const buf = await cachedRes.arrayBuffer();
+          const s = sliceBuffer(buf, rangeHeader);
+          if (s) {
+            hitHeaders.set('Content-Range', `bytes ${s.start}-${s.end}/${s.total}`);
+            hitHeaders.set('Accept-Ranges', 'bytes');
+            hitHeaders.set('Content-Length', String(s.body.byteLength));
+            return new Response(s.body, { status: 206, headers: hitHeaders });
+          }
         }
         return new Response(cachedRes.body, {
           status: cachedRes.status,
@@ -516,22 +587,13 @@ export const onRequest = async (context) => {
       } catch {}
     }
 
-    let upstreamRes = await fetch(targetUrl, {
-      method: request.method,
-      headers: upstreamHeaders,
-      redirect: 'follow',
-      signal: AbortSignal.timeout(PROXY_TIMEOUT_MS),
-    });
-
-    if (upstreamRes.status === 429 && request.method === 'GET') {
-      await new Promise((r) => setTimeout(r, 700 + Math.floor(Math.random() * 500)));
-      upstreamRes = await fetch(targetUrl, {
-        method: request.method,
-        headers: upstreamHeaders,
-        redirect: 'follow',
-        signal: AbortSignal.timeout(PROXY_TIMEOUT_MS),
-      });
-    }
+    let upstreamRes = await fetchWithRetry(
+      targetUrl,
+      request.method,
+      upstreamHeaders,
+      PROXY_TIMEOUT_MS,
+      request.method === 'GET' ? 6 : 2,
+    );
 
     // If upstream still rate-limits (429) or blocks (403) CF egress (e.g. nekotube.cc for AniKoto), rotate through bridges
     if ((upstreamRes.status === 429 || upstreamRes.status === 403) && shuffledBridges.length > 0) {
@@ -631,6 +693,18 @@ export const onRequest = async (context) => {
       if (request.method === 'GET' && waitUntil) {
         try {
           waitUntil(caches.default.put(cacheReq, playlistRes.clone()));
+          const segLines = text
+            .split('\n')
+            .map((l) => l.trim())
+            .filter((l) => l && !l.startsWith('#') && !/\.m3u8(\?|$)/i.test(l))
+            .slice(0, 24)
+            .map((l) => {
+              try { return new URL(l, targetUrl).href; } catch { return ''; }
+            })
+            .filter(Boolean);
+          if (segLines.length > 0 && edgeCache) {
+            waitUntil(prefetchSegments(segLines, upstreamHeaders, reqUrl.origin, edgeCache));
+          }
         } catch {}
       }
 

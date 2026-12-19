@@ -54,6 +54,17 @@ export function attachSource(
     maxBufferLength: 30,
     maxMaxBufferLength: 90,
     backBufferLength: 60,
+    manifestLoadingMaxRetry: 8,
+    manifestLoadingRetryDelay: 500,
+    manifestLoadingMaxRetryTimeout: 12000,
+    levelLoadingMaxRetry: 8,
+    levelLoadingRetryDelay: 500,
+    levelLoadingMaxRetryTimeout: 12000,
+    fragLoadingMaxRetry: 10,
+    fragLoadingRetryDelay: 400,
+    fragLoadingMaxRetryTimeout: 20000,
+    startLevel: -1,
+    lowLatencyMode: false,
   });
   hls.loadSource(plan.src);
   hls.attachMedia(video);
