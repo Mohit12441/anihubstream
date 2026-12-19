@@ -2,6 +2,18 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://anihubstream.com/news/yen-press-licenses-the-level-999-villager-manga-this-is-the-end</loc>
+    <lastmod>2026-12-19</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-19T19:07:26.000Z</news:publication_date>
+      <news:title>Yen Press Licenses The Level 999 Villager Manga, This Is the End</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://anihubstream.com/news/rezero-loses-to-mushoku-tensei-in-official-2026-isekai-rankings</loc>
     <lastmod>2026-12-19</lastmod>
     <news:news>
@@ -1175,18 +1187,6 @@
       </news:publication>
       <news:publication_date>2026-12-17T19:15:11.000Z</news:publication_date>
       <news:title>10 Unwatchable Anime Filler Arcs Worth Skipping Entirely</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/yu-gi-oh-brings-back-yugi-muto-with-2-fan-favorite-christmas-releases</loc>
-    <lastmod>2026-12-17</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-17T19:01:13.000Z</news:publication_date>
-      <news:title>Yu-Gi-Oh! Brings Back Yugi Muto With 2 Fan-Favorite Christmas Releases</news:title>
     </news:news>
   </url>
 </urlset>
