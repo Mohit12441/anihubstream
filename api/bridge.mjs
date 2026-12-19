@@ -11,6 +11,7 @@ import { PROVIDERS, upstreamHeaders, assertAllowed } from '../lib/providers.mjs'
 
 const PORT = Number(process.env.ANIKOTO_BRIDGE_PORT || process.env.PORT || 8795);
 const HOST = process.env.ANIKOTO_BRIDGE_HOST || '0.0.0.0';
+const BRIDGE_TOKEN = process.env.BRIDGE_TOKEN || '';
 const TAG_URI_RE = /(URI=")([^"]+)(")/g;
 
 function inferType(url) {
@@ -47,6 +48,14 @@ function cors(res) {
 
 export async function handleProxy(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || `127.0.0.1:${PORT}`}`);
+  if (BRIDGE_TOKEN) {
+    const reqToken = url.searchParams.get('token') || req.headers['x-bridge-token'] || '';
+    if (reqToken !== BRIDGE_TOKEN) {
+      cors(res);
+      res.writeHead(401, { 'content-type': 'text/plain' });
+      return res.end('unauthorized');
+    }
+  }
   const target = url.searchParams.get('u') || url.searchParams.get('url');
   const key = url.searchParams.get('p') || url.searchParams.get('provider') || 'beta';
 
@@ -161,7 +170,7 @@ const server = http.createServer(async (req, res) => {
   const reqUrl = new URL(req.url || '/', `http://${req.headers.host || '127.0.0.1'}`);
   const pathname = reqUrl.pathname;
 
-  if (pathname === '/api/proxy' || pathname === '/proxy') {
+  if (pathname === '/api/proxy' || pathname === '/proxy' || (pathname === '/' && (reqUrl.searchParams.has('url') || reqUrl.searchParams.has('u')))) {
     return handleProxy(req, res);
   }
 

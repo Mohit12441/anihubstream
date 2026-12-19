@@ -829,7 +829,8 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
       } catch {}
     }
 
-    const hasRezkaBridge = Boolean(env?.STREAM_BRIDGE_URL);
+    const rawBridgeEnv = env?.STREAM_BRIDGE_URLS || env?.STREAM_BRIDGE_URL || '';
+    const hasRezkaBridge = Boolean(rawBridgeEnv);
 
     const availableSlugs = {
       anikoto: animeRow?.anikoto_slug || pmRows.find((p) => p.provider_id === 'anikoto')?.provider_slug || (id || null),
@@ -855,9 +856,12 @@ export const onRequestGet = async ({ request, env, waitUntil }) => {
 
     const isFromSchedule = url.searchParams.get('from') === 'schedule' || url.searchParams.get('source') === 'schedule';
 
-    // Primary Provider Selection: AniKoto is always the primary server when an anime is opened, EXCEPT when navigating from schedule
+    // Primary Provider Selection: AniKoto when a non-CF bridge is configured; otherwise prefer native CF providers (HiAnime / AniWatch / AnimeSalt)
     if (!requested || requested === 'auto') {
-      if (isFromSchedule) {
+      if (!hasRezkaBridge) {
+        const nativeCandidate = ['hianime', 'aniwatch', 'animesalt'].find((p) => availableSlugs[p] || p === 'animesalt');
+        requested = nativeCandidate || 'hianime';
+      } else if (isFromSchedule) {
         const provCandidate = ['anikoto', 'hianime', 'aniwatch', 'hdrezka'].find((p) => availableSlugs[p]);
         requested = provCandidate || 'anikoto';
       } else {

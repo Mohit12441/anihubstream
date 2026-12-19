@@ -414,11 +414,18 @@ export const onRequest = async (context) => {
       }
     }
 
-    // Bridge forwarder for Beta, KAA, and HDRezka (bypasses Cloudflare ASN rate limits / JA3 bot fingerprinting via native transport)
+    // Bridge forwarder for Beta, KAA, AniKoto, and HDRezka (rotates across STREAM_BRIDGE_URLS / STREAM_BRIDGE_URL)
     const isLocalProxy = reqUrl.hostname === '127.0.0.1' || reqUrl.hostname === 'localhost';
-    const bridgeBase = env?.STREAM_BRIDGE_URL || (isLocalProxy ? 'http://127.0.0.1:8795' : '');
+    const rawBridges = env?.STREAM_BRIDGE_URLS || env?.STREAM_BRIDGE_URL || (isLocalProxy ? 'http://127.0.0.1:8795' : '');
+    const bridgeList = rawBridges.split(',').map((s) => s.trim().replace(/\/+$/, '')).filter(Boolean);
+    const bridgeToken = env?.BRIDGE_TOKEN || '';
+    const tokenQs = bridgeToken ? `&token=${encodeURIComponent(bridgeToken)}` : '';
+    const shuffledBridges = bridgeList.length > 1
+      ? bridgeList.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map((p) => p[1])
+      : bridgeList;
+
     if (
-      bridgeBase && (
+      shuffledBridges.length > 0 && (
         parsedTarget.hostname.includes('cno.to') ||
         provParam === 'beta' ||
         parsedTarget.hostname.includes('beamcube.top') ||
@@ -432,36 +439,38 @@ export const onRequest = async (context) => {
         parsedTarget.hostname.includes('streamguard')
       )
     ) {
-      try {
-        const effectiveP = provParam || (
-          parsedTarget.hostname.includes('nekotube.cc')
-            ? 'anikoto'
-            : (parsedTarget.hostname.includes('krussdomi.com') || parsedTarget.hostname.includes('advancedairesearchlab.xyz'))
-            ? 'kaa'
-            : (parsedTarget.hostname.includes('voidboost') || parsedTarget.hostname.includes('streamguard'))
-              ? 'hdrezka'
-              : 'beta'
-        );
-        const bridgeProxyUrl = `${bridgeBase}/api/proxy?u=${encodeURIComponent(targetUrl)}&p=${effectiveP}`;
-        const fwdHeaders = new Headers();
-        if (rangeHeader) fwdHeaders.set('range', rangeHeader);
-        if (request.headers.get('if-none-match')) fwdHeaders.set('if-none-match', request.headers.get('if-none-match'));
-        const bRes = await fetch(bridgeProxyUrl, {
-          method: request.method,
-          headers: fwdHeaders,
-          signal: AbortSignal.timeout(PROXY_TIMEOUT_MS),
-        });
-        if (bRes.ok || bRes.status === 206 || bRes.status === 304) {
-          const bHeaders = new Headers(bRes.headers);
-          bHeaders.set('Access-Control-Allow-Origin', '*');
-          return new Response(bRes.body, {
-            status: bRes.status,
-            headers: bHeaders,
+      const effectiveP = provParam || (
+        parsedTarget.hostname.includes('nekotube.cc')
+          ? 'anikoto'
+          : (parsedTarget.hostname.includes('krussdomi.com') || parsedTarget.hostname.includes('advancedairesearchlab.xyz'))
+          ? 'kaa'
+          : (parsedTarget.hostname.includes('voidboost') || parsedTarget.hostname.includes('streamguard'))
+            ? 'hdrezka'
+            : 'beta'
+      );
+      const fwdHeaders = new Headers();
+      if (rangeHeader) fwdHeaders.set('range', rangeHeader);
+      if (request.headers.get('if-none-match')) fwdHeaders.set('if-none-match', request.headers.get('if-none-match'));
+      for (const bridgeBase of shuffledBridges) {
+        try {
+          const bridgeProxyUrl = `${bridgeBase}/api/proxy?u=${encodeURIComponent(targetUrl)}&p=${effectiveP}${tokenQs}`;
+          const bRes = await fetch(bridgeProxyUrl, {
+            method: request.method,
+            headers: fwdHeaders,
+            signal: AbortSignal.timeout(PROXY_TIMEOUT_MS),
           });
+          if (bRes.ok || bRes.status === 206 || bRes.status === 304) {
+            const bHeaders = new Headers(bRes.headers);
+            bHeaders.set('Access-Control-Allow-Origin', '*');
+            return new Response(bRes.body, {
+              status: bRes.status,
+              headers: bHeaders,
+            });
+          }
+          console.warn(`[PROXY BRIDGE FALLBACK] status=${bRes.status} for ${effectiveP} on ${bridgeBase}`);
+        } catch (bridgeErr) {
+          console.warn('[PROXY BRIDGE FALLBACK FAILED]', bridgeErr);
         }
-        console.warn(`[PROXY BRIDGE FALLBACK] status=${bRes.status} for ${effectiveP}`);
-      } catch (bridgeErr) {
-        console.warn('[PROXY BRIDGE FALLBACK FAILED]', bridgeErr);
       }
     }
 
@@ -524,8 +533,8 @@ export const onRequest = async (context) => {
       });
     }
 
-    // If upstream still rate-limits (429) or blocks (403) CF egress (e.g. nekotube.cc for AniKoto), try non-CF bridge when configured
-    if ((upstreamRes.status === 429 || upstreamRes.status === 403) && bridgeBase) {
+    // If upstream still rate-limits (429) or blocks (403) CF egress (e.g. nekotube.cc for AniKoto), rotate through bridges
+    if ((upstreamRes.status === 429 || upstreamRes.status === 403) && shuffledBridges.length > 0) {
       const isAniKotoHost =
         parsedTarget.hostname.includes('nekotube.cc') ||
         parsedTarget.hostname.includes('nexabloom.top') ||
@@ -533,22 +542,24 @@ export const onRequest = async (context) => {
         parsedTarget.hostname.includes('mysubsplay.com') ||
         provParam === 'anikoto';
       if (isAniKotoHost) {
-        try {
-          const bridgeProxyUrl = `${bridgeBase}/api/proxy?u=${encodeURIComponent(targetUrl)}&p=anikoto`;
-          const fwdHeaders = new Headers();
-          if (rangeHeader) fwdHeaders.set('range', rangeHeader);
-          if (request.headers.get('if-none-match')) fwdHeaders.set('if-none-match', request.headers.get('if-none-match'));
-          const bRes = await fetch(bridgeProxyUrl, {
-            method: request.method,
-            headers: fwdHeaders,
-            signal: AbortSignal.timeout(PROXY_TIMEOUT_MS),
-          });
-          if (bRes.ok || bRes.status === 206 || bRes.status === 304) {
-            const bHeaders = new Headers(bRes.headers);
-            bHeaders.set('Access-Control-Allow-Origin', '*');
-            return new Response(bRes.body, { status: bRes.status, headers: bHeaders });
-          }
-        } catch {}
+        const fwdHeaders = new Headers();
+        if (rangeHeader) fwdHeaders.set('range', rangeHeader);
+        if (request.headers.get('if-none-match')) fwdHeaders.set('if-none-match', request.headers.get('if-none-match'));
+        for (const bridgeBase of shuffledBridges) {
+          try {
+            const bridgeProxyUrl = `${bridgeBase}/api/proxy?u=${encodeURIComponent(targetUrl)}&p=anikoto${tokenQs}`;
+            const bRes = await fetch(bridgeProxyUrl, {
+              method: request.method,
+              headers: fwdHeaders,
+              signal: AbortSignal.timeout(PROXY_TIMEOUT_MS),
+            });
+            if (bRes.ok || bRes.status === 206 || bRes.status === 304) {
+              const bHeaders = new Headers(bRes.headers);
+              bHeaders.set('Access-Control-Allow-Origin', '*');
+              return new Response(bRes.body, { status: bRes.status, headers: bHeaders });
+            }
+          } catch {}
+        }
       }
     }
 
