@@ -2,6 +2,42 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://anihubstream.com/news/naruto-shadow-rising-new-manga-begins-in-2027</loc>
+    <lastmod>2026-12-19</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-19T09:14:55.000Z</news:publication_date>
+      <news:title>Naruto: Shadow Rising New Manga Begins in 2027</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/naruto-officially-returns-in-2027-with-new-series-by-masashi-kishimoto</loc>
+    <lastmod>2026-12-19</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-19T08:50:40.000Z</news:publication_date>
+      <news:title>Naruto Officially Returns in 2027 With New Series by Masashi Kishimoto</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/my-hero-academia-officially-returns-with-first-look-at-brand-new</loc>
+    <lastmod>2026-12-19</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-19T08:00:54.000Z</news:publication_date>
+      <news:title>My Hero Academia Officially Returns With First Look at Brand-New</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://anihubstream.com/news/my-hero-academia-movie-announced</loc>
     <lastmod>2026-12-19</lastmod>
     <news:news>
@@ -254,7 +290,7 @@
     </news:news>
   </url>
   <url>
-    <loc>https://anihubstream.com/news/live-jump-festa-2027-all-announcements-and-highlights</loc>
+    <loc>https://anihubstream.com/news/jump-festa-2027-day-1-all-announcements-and-highlights</loc>
     <lastmod>2026-12-19</lastmod>
     <news:news>
       <news:publication>
@@ -262,7 +298,7 @@
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>2026-12-19T02:24:58.000Z</news:publication_date>
-      <news:title>🔴LIVE Jump Festa 2027: All Announcements and Highlights</news:title>
+      <news:title>Jump Festa 2027: Day 1 All Announcements and Highlights</news:title>
     </news:news>
   </url>
   <url>
@@ -1199,18 +1235,6 @@
       </news:publication>
       <news:publication_date>2026-12-17T09:43:37.000Z</news:publication_date>
       <news:title>Manga 'Hoshi Tabi Shounen' Gets TV Anime in 2027</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/mygo-and-ave-mujica-anime-sequel-reveals-main-trailer-key-visual</loc>
-    <lastmod>2026-12-17</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-17T09:20:53.000Z</news:publication_date>
-      <news:title>MyGO and Ave Mujica Anime Sequel Reveals Main Trailer, Key Visual</news:title>
     </news:news>
   </url>
 </urlset>
