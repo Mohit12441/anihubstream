@@ -2,6 +2,42 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://anihubstream.com/news/one-piece-creator-officially-confirms-the-beginning-of-the-end-after</loc>
+    <lastmod>2026-12-20</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-20T09:02:30.000Z</news:publication_date>
+      <news:title>One Piece Creator Officially Confirms the Beginning of the End After</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/one-piece-film-god-valley-reveals-teaser-trailer-august-6-2027</loc>
+    <lastmod>2026-12-20</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-20T08:54:17.000Z</news:publication_date>
+      <news:title>One Piece Film God Valley Reveals Teaser Trailer, August 6, 2027</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/dark-gathering-kyoto-shiigyaku-kikyou-hen-reveals-additional</loc>
+    <lastmod>2026-12-20</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-20T08:18:19.000Z</news:publication_date>
+      <news:title>'Dark Gathering: Kyoto - Shiigyaku Kikyou-hen' Reveals Additional</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://anihubstream.com/news/bleach-officially-returns-with-new-spinoff-series-in-spring-2027</loc>
     <lastmod>2026-12-20</lastmod>
     <news:news>
@@ -1367,18 +1403,6 @@
       </news:publication>
       <news:publication_date>2026-12-18T09:43:44.000Z</news:publication_date>
       <news:title>Witch on the Holy Night Movie Unveils New Key Visual</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/bride-of-the-barrier-master-anime-unveils-key-visual-trailer</loc>
-    <lastmod>2026-12-18</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-18T09:18:06.000Z</news:publication_date>
-      <news:title>Bride of the Barrier Master Anime Unveils Key Visual, Trailer</news:title>
     </news:news>
   </url>
 </urlset>
