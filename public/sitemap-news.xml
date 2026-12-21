@@ -2,6 +2,30 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://anihubstream.com/news/mygo-and-ave-mujica-anime-sequel-releases-two-commercials</loc>
+    <lastmod>2026-12-21</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-21T10:41:17.000Z</news:publication_date>
+      <news:title>MyGO and Ave Mujica Anime Sequel Releases Two Commercials</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/sudachi-no-maoujou-reveals-additional-cast</loc>
+    <lastmod>2026-12-21</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-21T09:30:50.000Z</news:publication_date>
+      <news:title>'Sudachi no Maoujou' Reveals Additional Cast</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://anihubstream.com/news/5-masterpiece-complete-anime-series-without-a-single-flaw</loc>
     <lastmod>2026-12-21</lastmod>
     <news:news>
@@ -1079,42 +1103,6 @@
       </news:publication>
       <news:publication_date>2026-12-19T11:58:32.000Z</news:publication_date>
       <news:title>Seven Sleeping Beauties Reveals Teaser Visual and Trailer</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/good-day-to-you-how-about-a-game-anime-reveals-teaser-visual</loc>
-    <lastmod>2026-12-19</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-19T09:33:29.000Z</news:publication_date>
-      <news:title>Good Day to You, How About a Game? Anime Reveals Teaser Visual</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/gokigen-you-ikkyoku-ikaga-reveals-main-cast-pair-staff-teaser</loc>
-    <lastmod>2026-12-19</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-19T09:22:56.000Z</news:publication_date>
-      <news:title>'Gokigen You, Ikkyoku Ikaga?' Reveals Main Cast Pair, Staff, Teaser</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/naruto-shadow-rising-new-manga-begins-in-2027</loc>
-    <lastmod>2026-12-19</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-19T09:14:55.000Z</news:publication_date>
-      <news:title>Naruto: Shadow Rising New Manga Begins in 2027</news:title>
     </news:news>
   </url>
 </urlset>
