@@ -4115,60 +4115,10 @@
     "format": "Manga",
     "category": "Manga Franchise Update",
     "imageUrl": "https://cdn.myanimelist.net/s/common/uploaded_files/1797742984-61b44fbcfd55597b0a9977199e25eaf6.jpeg",
-    "studio": "Science SARU",
-    "staff": [
-      {
-        "role": "Original Creator",
-        "name": "Yukinobu Tatsu"
-      },
-      {
-        "role": "Director",
-        "name": "Fuuga Yamashiro"
-      },
-      {
-        "role": "Assistant Director",
-        "name": "Moko-chan"
-      },
-      {
-        "role": "Series Composition",
-        "name": "Hiroshi Seko"
-      },
-      {
-        "role": "Character Design",
-        "name": "Naoyuki Onda"
-      },
-      {
-        "role": "Title Logo Design",
-        "name": "Youhei Okashita"
-      }
-    ],
-    "voiceCast": [
-      {
-        "character": "Ken Takakura",
-        "actor": "Natsuki Hanae",
-        "voiceActor": "Natsuki Hanae",
-        "name": "Natsuki Hanae"
-      },
-      {
-        "character": "Momo Ayase",
-        "actor": "Shion Wakayama",
-        "voiceActor": "Shion Wakayama",
-        "name": "Shion Wakayama"
-      },
-      {
-        "character": "Seiko Ayase",
-        "actor": "Nana Mizuki",
-        "voiceActor": "Nana Mizuki",
-        "name": "Nana Mizuki"
-      },
-      {
-        "character": "Turbo Babaa",
-        "actor": "Mayumi Tanaka",
-        "voiceActor": "Mayumi Tanaka",
-        "name": "Mayumi Tanaka"
-      }
-    ],
-    "sourceMaterial": "MANGA",
+    "studio": null,
+    "staff": [],
+    "voiceCast": [],
+    "sourceMaterial": null,
     "matchedAnime": {
       "title": "DanDaDan",
       "slug": "dandadan",
@@ -4181,8 +4131,8 @@
         "Supernatural"
       ]
     },
-    "editorialSummary": "The creative team behind DanDaDan has shared fresh details. Animation production is spearheaded by Science SARU, featuring key leadership under Original Creator Yukinobu Tatsu, originating from MANGA, holding a strong 8.3/10 community rating. This announcement directly impacts the global community following DanDaDan. Production timelines, voice cast reprisals, and international simulcast arrangements remain focal points for fans eager to see key story arcs animated with cinematic fidelity. With anticipation building for this next chapter, fans can stream the complete animated series in full 1080p high definition—featuring dual audio options and accurate subtitles—over on AniHubStream's dedicated episode hub for DanDaDan. Full reporting and official production announcements originally published by MyAnimeList.",
-    "wordCount": 108
+    "editorialSummary": "The creative team behind DanDaDan has shared fresh details. This announcement directly impacts the global community following DanDaDan. Production timelines, voice cast reprisals, and international simulcast arrangements remain focal points for fans eager to see key story arcs animated with cinematic fidelity. With anticipation building for this next chapter, fans can stream the complete animated series in full 1080p high definition—featuring dual audio options and accurate subtitles—over on AniHubStream's dedicated episode hub for DanDaDan. Full reporting and official production announcements originally published by MyAnimeList.",
+    "wordCount": 84
   },
   {
     "id": "216bef84ae88",
@@ -4812,50 +4762,12 @@
     "format": "Anime",
     "category": "Anime News",
     "imageUrl": "https://cdn.myanimelist.net/s/common/uploaded_files/1797737064-67d0b51e847ece802115686bbc379895.jpeg",
-    "studio": "Production I.G",
-    "staff": [
-      {
-        "role": "Original Creator",
-        "name": "Haruichi Furudate"
-      },
-      {
-        "role": "Director",
-        "name": "Susumu Mitsunaka"
-      },
-      {
-        "role": "Script",
-        "name": "Susumu Mitsunaka"
-      }
-    ],
-    "voiceCast": [
-      {
-        "character": "Koutarou Bokuto",
-        "actor": "Ryouhei Kimura",
-        "voiceActor": "Ryouhei Kimura",
-        "name": "Ryouhei Kimura"
-      },
-      {
-        "character": "Keiji Akaashi",
-        "actor": "Ryouta Oosaka",
-        "voiceActor": "Ryouta Oosaka",
-        "name": "Ryouta Oosaka"
-      },
-      {
-        "character": "Michiru Usuri",
-        "actor": "Yuuma Uchida",
-        "voiceActor": "Yuuma Uchida",
-        "name": "Yuuma Uchida"
-      },
-      {
-        "character": "Wakatsu Kiryuu",
-        "actor": "Fukushi Ochiai",
-        "voiceActor": "Fukushi Ochiai",
-        "name": "Fukushi Ochiai"
-      }
-    ],
-    "sourceMaterial": "MANGA",
+    "studio": null,
+    "staff": [],
+    "voiceCast": [],
+    "sourceMaterial": null,
     "matchedAnime": null,
-    "editorialSummary": "Broadcasters and industry partners have announced major news regarding 'Haikyuu!! Bakemono-tachi no Iku Tokoro' Reveals Cast Pair, Teaser Promo. Animation production is spearheaded by Production I.G, featuring key leadership under Original Creator Haruichi Furudate, originating from MANGA. Broadcast schedules for upcoming seasons highlight an exciting convergence of celebrated auteur directors, returning blockbuster series, and inventive original productions. Anime fans looking for current seasonal broadcasts can explore AniHubStream's searchable index featuring verified episode countdowns, HD releases, and subtitle tracks. Verified reporting and initial broadcast schedules confirmed through MyAnimeList.",
-    "wordCount": 87
+    "editorialSummary": "Broadcasters and industry partners have announced major news regarding 'Haikyuu!! Bakemono-tachi no Iku Tokoro' Reveals Cast Pair, Teaser Promo. Broadcast schedules for upcoming seasons highlight an exciting convergence of celebrated auteur directors, returning blockbuster series, and inventive original productions. Anime fans looking for current seasonal broadcasts can explore AniHubStream's searchable index featuring verified episode countdowns, HD releases, and subtitle tracks. Verified reporting and initial broadcast schedules confirmed through MyAnimeList.",
+    "wordCount": 69
   }
 ]
