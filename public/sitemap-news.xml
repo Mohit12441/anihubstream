@@ -2,6 +2,30 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://anihubstream.com/news/studio-trigger-new-original-anime-movie-in-development-targets</loc>
+    <lastmod>2026-12-23</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-23T20:44:40.000Z</news:publication_date>
+      <news:title>Studio Trigger New Original Anime Movie in Development, Targets</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/naruto-officially-brings-back-jiraiya-for-a-brand-new-adventure-in</loc>
+    <lastmod>2026-12-23</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-23T20:20:12.000Z</news:publication_date>
+      <news:title>Naruto Officially Brings Back Jiraiya for a Brand-New Adventure in</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://anihubstream.com/news/from-far-away-previews-new-theme-songs-for-2nd-cour-in-latest-trailer</loc>
     <lastmod>2026-12-23</lastmod>
     <news:news>
@@ -971,18 +995,6 @@
       </news:publication>
       <news:publication_date>2026-12-21T21:15:12.000Z</news:publication_date>
       <news:title>10 Best Crunchyroll Anime of Winter 2027, Ranked</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/black-clover-season-2-says-goodbye-this-week-with-a-major-time-skip</loc>
-    <lastmod>2026-12-21</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-21T20:20:12.000Z</news:publication_date>
-      <news:title>Black Clover Season 2 Says Goodbye This Week with a Major Time Skip</news:title>
     </news:news>
   </url>
 </urlset>
