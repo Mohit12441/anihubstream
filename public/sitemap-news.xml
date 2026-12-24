@@ -2,6 +2,30 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://anihubstream.com/news/new-arcanadea-trailer-highlights-opening-ending-theme-songs</loc>
+    <lastmod>2026-12-24</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-24T20:40:59.000Z</news:publication_date>
+      <news:title>New Arcanadea Trailer Highlights Opening &amp; Ending Theme Songs</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/tamagotchi-meets-animal-crossing-in-new-cozy-steam-game-coming-this</loc>
+    <lastmod>2026-12-24</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-24T20:20:11.000Z</news:publication_date>
+      <news:title>Tamagotchi Meets Animal Crossing in New Cozy Steam Game Coming This</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://anihubstream.com/news/baki-publisher-officially-allows-fans-to-post-manga-panels-and</loc>
     <lastmod>2026-12-24</lastmod>
     <news:news>
@@ -947,18 +971,6 @@
       </news:publication>
       <news:publication_date>2026-12-22T21:15:12.000Z</news:publication_date>
       <news:title>10 Anime Series With 10/10 Storytelling, No Notes</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/jojos-bizarre-adventure-celebrates-15-years-with-4-new</loc>
-    <lastmod>2026-12-22</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-22T20:20:12.000Z</news:publication_date>
-      <news:title>JoJo's Bizarre Adventure Celebrates 15 Years With 4 New</news:title>
     </news:news>
   </url>
 </urlset>
