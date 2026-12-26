@@ -2,6 +2,30 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://anihubstream.com/news/tokyopop-licenses-set-my-heart-on-fire-more-manga-announces-kilala</loc>
+    <lastmod>2026-12-26</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-26T19:23:24.000Z</news:publication_date>
+      <news:title>Tokyopop Licenses Set My Heart On Fire &amp; More Manga, Announces Kilala</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/7-classic-fox-kids-anime-that-are-nearly-impossible-to-watch-today</loc>
+    <lastmod>2026-12-26</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-26T19:15:11.000Z</news:publication_date>
+      <news:title>7 Classic Fox Kids Anime That Are Nearly Impossible to Watch Today</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://anihubstream.com/news/artist-in-releases-anime-short-film-astigmatism</loc>
     <lastmod>2026-12-26</lastmod>
     <news:news>
@@ -1043,18 +1067,6 @@
       </news:publication>
       <news:publication_date>2026-12-24T19:41:55.000Z</news:publication_date>
       <news:title>Baki Publisher Officially Allows Fans to Post Manga Panels and</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/10-long-running-anime-series-with-virtually-no-filler</loc>
-    <lastmod>2026-12-24</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-24T19:15:11.000Z</news:publication_date>
-      <news:title>10 Long-Running Anime Series With Virtually No Filler</news:title>
     </news:news>
   </url>
 </urlset>
