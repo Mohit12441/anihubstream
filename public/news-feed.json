@@ -1809,35 +1809,44 @@
     "format": "Anime",
     "category": "Anime Franchise Update",
     "imageUrl": "https://static.animecorner.me/2026/12/1798197102-60f291a64c3b11d112c41af5fe2cd524.png",
-    "studio": "Point Five Creations",
+    "studio": "Graphinica",
     "staff": [
       {
-        "role": "Original Creator",
-        "name": "Naka Saijou"
-      },
-      {
         "role": "Director",
-        "name": "Ng-kai Chung"
-      },
-      {
-        "role": "Assistant Director",
-        "name": "Fei-pang Wong"
+        "name": "Tomohiko Itou"
       },
       {
         "role": "Character Design",
-        "name": "Ng-kai Chung"
-      },
-      {
-        "role": "Script",
-        "name": "Polly Yeung"
-      },
-      {
-        "role": "Storyboard",
-        "name": "Ng-kai Chung"
+        "name": "Yukiko Horiguchi"
       }
     ],
-    "voiceCast": [],
-    "sourceMaterial": "OTHER",
+    "voiceCast": [
+      {
+        "character": "Naomi Katagaki",
+        "actor": "Touri Matsuzaka",
+        "voiceActor": "Touri Matsuzaka",
+        "name": "Touri Matsuzaka"
+      },
+      {
+        "character": "Ruri Ichigyou",
+        "actor": "Minami Hamabe",
+        "voiceActor": "Minami Hamabe",
+        "name": "Minami Hamabe"
+      },
+      {
+        "character": "Naomi Katagaki",
+        "actor": "Takumi Kitamura",
+        "voiceActor": "Takumi Kitamura",
+        "name": "Takumi Kitamura"
+      },
+      {
+        "character": "Karasu",
+        "actor": "Rie Kugimiya",
+        "voiceActor": "Rie Kugimiya",
+        "name": "Rie Kugimiya"
+      }
+    ],
+    "sourceMaterial": "ORIGINAL",
     "matchedAnime": {
       "title": "Another World",
       "slug": "another-world",
@@ -1848,8 +1857,8 @@
         "sci-fi"
       ]
     },
-    "editorialSummary": "A notable production bulletin has arrived for Another World, outlining key releases and scheduling. Animation production is spearheaded by Point Five Creations, featuring key leadership under Original Creator Naka Saijou, originating from OTHER, holding a strong 7.3/10 community rating. Expectations remain high for Another World as production committees harmonize seasonal schedules with worldwide streaming releases, ensuring seamless access across global territories. Viewers eager to catch up on earlier seasons before the upcoming release can tune in to the high-quality Japanese broadcast and English dub streams directly on AniHubStream. Original announcements, visual assets, and full coverage courtesy of Anime Corner.",
-    "wordCount": 99
+    "editorialSummary": "A notable production bulletin has arrived for Another World, outlining key releases and scheduling. Animation production is spearheaded by Graphinica, featuring key leadership under Director Tomohiko Itou, originating from ORIGINAL, holding a strong 6.9/10 community rating. Expectations remain high for Another World as production committees harmonize seasonal schedules with worldwide streaming releases, ensuring seamless access across global territories. Viewers eager to catch up on earlier seasons before the upcoming release can tune in to the high-quality Japanese broadcast and English dub streams directly on AniHubStream. Original announcements, visual assets, and full coverage courtesy of Anime Corner.",
+    "wordCount": 96
   },
   {
     "id": "eb8bf46dd7c2",
