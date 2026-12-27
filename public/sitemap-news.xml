@@ -2,6 +2,30 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://anihubstream.com/news/millennium-family-anime-reveals-first-trailer-april-2027-premiere</loc>
+    <lastmod>2026-12-27</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-27T09:54:10.000Z</news:publication_date>
+      <news:title>Millennium Family Anime Reveals First Trailer, April 2027 Premiere</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/odoru-sennen-kazoku-reveals-additional-staff-first-promo-spring</loc>
+    <lastmod>2026-12-27</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-27T09:27:32.000Z</news:publication_date>
+      <news:title>'Odoru Sennen Kazoku' Reveals Additional Staff, First Promo, Spring</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://anihubstream.com/news/ao-no-hako-season-3-announced</loc>
     <lastmod>2026-12-27</lastmod>
     <news:news>
@@ -1043,18 +1067,6 @@
       </news:publication>
       <news:publication_date>2026-12-25T11:12:55.000Z</news:publication_date>
       <news:title>I Got a Cheat Skill in Another World (Iseleve) Season 2 Reveals</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/a-1-pictures-bless-anime-gets-same-day-english-dub-on-crunchyroll</loc>
-    <lastmod>2026-12-25</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-25T09:30:36.000Z</news:publication_date>
-      <news:title>A-1 Pictures' BLESS Anime Gets Same-Day English Dub on Crunchyroll</news:title>
     </news:news>
   </url>
 </urlset>
