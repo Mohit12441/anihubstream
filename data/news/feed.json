@@ -1,5 +1,96 @@
 [
   {
+    "id": "28566aec4990",
+    "title": "10 Longest Anime Arcs of All Time, Ranked",
+    "originalTitle": "10 Longest Anime Arcs of All Time, Ranked",
+    "slug": "10-longest-anime-arcs-of-all-time-ranked",
+    "source": "CBR Anime",
+    "sourceUrl": "https://www.cbr.com/longest-anime-arcs-of-all-time-ranked/",
+    "publishedAt": "2026-12-27T22:15:11.000Z",
+    "timestamp": 1798409711000,
+    "format": "Anime",
+    "category": "Anime News",
+    "imageUrl": "https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/05/perfected_ultra_instinct_goku_dbs-1.jpg",
+    "studio": null,
+    "staff": [],
+    "voiceCast": [],
+    "sourceMaterial": null,
+    "matchedAnime": null,
+    "editorialSummary": "Industry sources have confirmed new developments concerning 10 Longest Anime Arcs of All Time, Ranked. Industry observers note that sustained collaboration between animation studios and international distribution partners continues to elevate seasonal broadcast quality worldwide. Whether discovering new seasonal releases or revisiting classic series, AniHubStream's streaming platform delivers fast, uninterrupted playback with high-definition multi-source streams. Original announcements, visual assets, and full coverage courtesy of CBR Anime.",
+    "wordCount": 66
+  },
+  {
+    "id": "cdab72297c93",
+    "title": "7 Action Anime With Better Fights Than Solo Leveling",
+    "originalTitle": "7 Action Anime With Better Fights Than Solo Leveling",
+    "slug": "7-action-anime-with-better-fights-than-solo-leveling",
+    "source": "CBR Anime",
+    "sourceUrl": "https://www.cbr.com/action-anime-like-solo-leveling-better-fights/",
+    "publishedAt": "2026-12-27T21:15:11.000Z",
+    "timestamp": 1798406111000,
+    "format": "Anime",
+    "category": "Anime Franchise Update",
+    "imageUrl": "https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/12/30051402.jpg",
+    "studio": null,
+    "staff": [],
+    "voiceCast": [],
+    "sourceMaterial": null,
+    "matchedAnime": {
+      "title": "Solo Leveling",
+      "slug": "solo-leveling",
+      "streamUrl": "/anime/solo-leveling",
+      "art": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx151807-it355ZgzquUd.png",
+      "rating": 8,
+      "genres": [
+        "action",
+        "adventure",
+        "fantasy"
+      ]
+    },
+    "editorialSummary": "Production updates surrounding 7 Action Anime With Better Fights Than Solo Leveling have been officially unveiled. The continued trajectory of Solo Leveling reflects the franchise's formidable staying power, combining rigorous visual craftsmanship with deeply compelling storytelling. Ahead of the announced premiere, anime enthusiasts looking to revisit pivotal franchise moments can enjoy ad-light, uninterrupted playback across every episode of Solo Leveling on AniHubStream. Official promotional materials, cast details, and coverage sourced from CBR Anime.",
+    "wordCount": 73
+  },
+  {
+    "id": "7bb5825a0885",
+    "title": "The 10 Greatest Anime Series of 2026, Ranked by CBR's News Team",
+    "originalTitle": "The 10 Greatest Anime Series of 2026, Ranked by CBR's News Team",
+    "slug": "the-10-greatest-anime-series-of-2026-ranked-by-cbrs-news-team",
+    "source": "CBR Anime",
+    "sourceUrl": "https://www.cbr.com/best-anime-series-2026-ranked-cbr-news/",
+    "publishedAt": "2026-12-27T21:00:12.000Z",
+    "timestamp": 1798405212000,
+    "format": "Anime",
+    "category": "Anime News",
+    "imageUrl": "https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/07/frieren-jujutsu-kaisen-daemons-of-the-shadow-realm.jpg",
+    "studio": null,
+    "staff": [],
+    "voiceCast": [],
+    "sourceMaterial": null,
+    "matchedAnime": null,
+    "editorialSummary": "Broadcasters and industry partners have announced major news regarding The 10 Greatest Anime Series of 2026, Ranked by CBR's News Team. Broadcast schedules for upcoming seasons highlight an exciting convergence of celebrated auteur directors, returning blockbuster series, and inventive original productions. Anime fans looking for current seasonal broadcasts can explore AniHubStream's searchable index featuring verified episode countdowns, HD releases, and subtitle tracks. Verified reporting and initial broadcast schedules confirmed through CBR Anime.",
+    "wordCount": 72
+  },
+  {
+    "id": "c6544d5d19d4",
+    "title": "5 Underrated Anime Worth Watching This Winter",
+    "originalTitle": "5 Underrated Anime Worth Watching This Winter",
+    "slug": "5-underrated-anime-worth-watching-this-winter",
+    "source": "CBR Anime",
+    "sourceUrl": "https://www.cbr.com/underrated-anime-worth-watching-winter-2027/",
+    "publishedAt": "2026-12-27T20:15:12.000Z",
+    "timestamp": 1798402512000,
+    "format": "Anime",
+    "category": "Anime News",
+    "imageUrl": "https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/01/untitled2-5.jpg",
+    "studio": null,
+    "staff": [],
+    "voiceCast": [],
+    "sourceMaterial": null,
+    "matchedAnime": null,
+    "editorialSummary": "Fresh coverage on 5 Underrated Anime Worth Watching This Winter confirms upcoming plans across Japanese television and international streaming platforms. Broadcast schedules for upcoming seasons highlight an exciting convergence of celebrated auteur directors, returning blockbuster series, and inventive original productions. Anime fans looking for current seasonal broadcasts can explore AniHubStream's searchable index featuring verified episode countdowns, HD releases, and subtitle tracks. Verified reporting and initial broadcast schedules confirmed through CBR Anime.",
+    "wordCount": 71
+  },
+  {
     "id": "c5a11f64d78f",
     "title": "5 Most Original Isekai Anime Ever, Ranked",
     "originalTitle": "5 Most Original Isekai Anime Ever, Ranked",
@@ -2039,13 +2130,18 @@
     "format": "Manga",
     "category": "Manga News",
     "imageUrl": "https://cdn.myanimelist.net/s/common/uploaded_files/1798292548-bc0536d6e9b990b534c8d2ead33640ea.jpeg",
-    "studio": null,
-    "staff": [],
+    "studio": "TBA",
+    "staff": [
+      {
+        "role": "Director",
+        "name": "Nobuhiro Aihara"
+      }
+    ],
     "voiceCast": [],
-    "sourceMaterial": null,
+    "sourceMaterial": "ORIGINAL",
     "matchedAnime": null,
-    "editorialSummary": "Production updates surrounding Spin-off Manga 'Chou Kaguya Meshi!' Gets Anime Adaptation have been officially unveiled. As a standout title in the Manga sphere, this development has drawn significant praise from fans and critics tracking its creative arc. While no direct television anime has aired yet, the franchise's trajectory mirrors successful titles that transitioned to full broadcast adaptations. Check out AniHubStream's curated anime catalog for similar titles spanning fantasy, action, psychological mysteries, and romance to discover comparable animated works with fast, ad-light streaming. Full reporting and official production announcements originally published by MyAnimeList.",
-    "wordCount": 92
+    "editorialSummary": "Production updates surrounding Spin-off Manga 'Chou Kaguya Meshi!' Gets Anime Adaptation have been officially unveiled. Featuring key leadership under Director Nobuhiro Aihara, originating from ORIGINAL. As a standout title in the Manga sphere, this development has drawn significant praise from fans and critics tracking its creative arc. While no direct television anime has aired yet, the franchise's trajectory mirrors successful titles that transitioned to full broadcast adaptations. Check out AniHubStream's curated anime catalog for similar titles spanning fantasy, action, psychological mysteries, and romance to discover comparable animated works with fast, ad-light streaming. Full reporting and official production announcements originally published by MyAnimeList.",
+    "wordCount": 102
   },
   {
     "id": "83bca2bad126",
@@ -2159,13 +2255,63 @@
     "format": "Anime",
     "category": "Anime News",
     "imageUrl": "https://cdn.myanimelist.net/s/common/uploaded_files/1798289286-9720fe9978d04ed8c1afc2dc520c076b.jpeg",
-    "studio": null,
-    "staff": [],
-    "voiceCast": [],
-    "sourceMaterial": null,
+    "studio": "SOLA ANIMATION",
+    "staff": [
+      {
+        "role": "Original Creator",
+        "name": "Hajime Yatate"
+      },
+      {
+        "role": "Original Creator",
+        "name": "Yoshiyuki Tomino"
+      },
+      {
+        "role": "Director ",
+        "name": "Kenji Kamiyama"
+      },
+      {
+        "role": "Original Character Design",
+        "name": "STATO"
+      },
+      {
+        "role": "Series Composition",
+        "name": "Kenji Kamiyama"
+      },
+      {
+        "role": "Gundam Design",
+        "name": "Eiichi Shimizu"
+      }
+    ],
+    "voiceCast": [
+      {
+        "character": "Ray Azumi",
+        "actor": "Takeo Ootsuka",
+        "voiceActor": "Takeo Ootsuka",
+        "name": "Takeo Ootsuka"
+      },
+      {
+        "character": "Axel Chakil",
+        "actor": "Yuuichi Nakamura",
+        "voiceActor": "Yuuichi Nakamura",
+        "name": "Yuuichi Nakamura"
+      },
+      {
+        "character": "Thea Relativ",
+        "actor": "Yui Ishikawa",
+        "voiceActor": "Yui Ishikawa",
+        "name": "Yui Ishikawa"
+      },
+      {
+        "character": "Lily Frendly",
+        "actor": "Ayane Sakura",
+        "voiceActor": "Ayane Sakura",
+        "name": "Ayane Sakura"
+      }
+    ],
+    "sourceMaterial": "ORIGINAL",
     "matchedAnime": null,
-    "editorialSummary": "New developments regarding 'Kidou Senshi Gundam RG: XARX-ZERO' Reveals Additional Cast, Second Promo highlight significant milestones for the anime calendar. Broadcast schedules for upcoming seasons highlight an exciting convergence of celebrated auteur directors, returning blockbuster series, and inventive original productions. Anime fans looking for current seasonal broadcasts can explore AniHubStream's searchable index featuring verified episode countdowns, HD releases, and subtitle tracks. Verified reporting and initial broadcast schedules confirmed through MyAnimeList.",
-    "wordCount": 70
+    "editorialSummary": "New developments regarding 'Kidou Senshi Gundam RG: XARX-ZERO' Reveals Additional Cast, Second Promo highlight significant milestones for the anime calendar. Animation production is spearheaded by SOLA ANIMATION, featuring key leadership under Original Creator Hajime Yatate, originating from ORIGINAL. Broadcast schedules for upcoming seasons highlight an exciting convergence of celebrated auteur directors, returning blockbuster series, and inventive original productions. Anime fans looking for current seasonal broadcasts can explore AniHubStream's searchable index featuring verified episode countdowns, HD releases, and subtitle tracks. Verified reporting and initial broadcast schedules confirmed through MyAnimeList.",
+    "wordCount": 88
   },
   {
     "id": "2f35e3ce11b8",
@@ -4441,109 +4587,5 @@
     "matchedAnime": null,
     "editorialSummary": "The creative team behind 10 Mecha Anime Worth Knowing, Ranked by Importance has shared fresh details. Industry observers note that sustained collaboration between animation studios and international distribution partners continues to elevate seasonal broadcast quality worldwide. Whether discovering new seasonal releases or revisiting classic series, AniHubStream's streaming platform delivers fast, uninterrupted playback with high-definition multi-source streams. Original announcements, visual assets, and full coverage courtesy of CBR Anime.",
     "wordCount": 67
-  },
-  {
-    "id": "8aa595983bc9",
-    "title": "Chainsaw Man Beats JJK and One Piece for Most-Read Manga Chapter of",
-    "originalTitle": "Chainsaw Man Beats JJK and One Piece for Most-Read Manga Chapter of 2026",
-    "slug": "chainsaw-man-beats-jjk-and-one-piece-for-most-read-manga-chapter-of",
-    "source": "CBR Anime",
-    "sourceUrl": "https://www.cbr.com/chainsaw-man-final-chapter-manga-plus-most-read-2026/",
-    "publishedAt": "2026-12-25T01:25:11.000Z",
-    "timestamp": 1798161911000,
-    "format": "Manga",
-    "category": "Manga Franchise Update",
-    "imageUrl": "https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/03/4ee7625c-29a6-4ed4-98c2-55aa4c30ab0a.jpeg",
-    "studio": null,
-    "staff": [],
-    "voiceCast": [],
-    "sourceMaterial": null,
-    "matchedAnime": {
-      "title": "Chainsaw Man",
-      "slug": "chainsaw-man",
-      "streamUrl": "/anime/chainsaw-man",
-      "art": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx127230-DdP4vAdssLoz.png",
-      "rating": 8.3,
-      "genres": [
-        "action",
-        "drama",
-        "horror",
-        "supernatural"
-      ]
-    },
-    "editorialSummary": "Broadcasters and industry partners have announced major news regarding Chainsaw Man Beats JJK and One Piece for Most-Read Manga Chapter of 2026. While this announcement specifically centers on the Manga franchise, fans can experience the ongoing animated story right now. Source publication milestones regularly coincide with new season developments and commemorative projects. Watch the anime adaptation on AniHubStream in 1080p full high definition with dual Japanese audio, synced multi-language subtitles, and skip-intro chapter markers on our dedicated Chainsaw Man watch page. Primary reporting, production credits, and official artwork verified via CBR Anime.",
-    "wordCount": 92
-  },
-  {
-    "id": "e7ee991c2d32",
-    "title": "10 Best Soccer Anime Ever Made, Ranked",
-    "originalTitle": "10 Best Soccer Anime Ever Made, Ranked",
-    "slug": "10-best-soccer-anime-ever-made-ranked",
-    "source": "CBR Anime",
-    "sourceUrl": "https://www.cbr.com/best-soccer-anime-ranked-list/",
-    "publishedAt": "2026-12-25T01:15:11.000Z",
-    "timestamp": 1798161311000,
-    "format": "Anime",
-    "category": "Anime News",
-    "imageUrl": "https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/blue-lock.jpg",
-    "studio": null,
-    "staff": [],
-    "voiceCast": [],
-    "sourceMaterial": null,
-    "matchedAnime": null,
-    "editorialSummary": "Broadcasters and industry partners have announced major news regarding 10 Best Soccer Anime Ever Made, Ranked. Industry observers note that sustained collaboration between animation studios and international distribution partners continues to elevate seasonal broadcast quality worldwide. Whether discovering new seasonal releases or revisiting classic series, AniHubStream's streaming platform delivers fast, uninterrupted playback with high-definition multi-source streams. Source verification and official Japanese press releases tracked via CBR Anime.",
-    "wordCount": 67
-  },
-  {
-    "id": "b3c39247024b",
-    "title": "5 Cartoon Network Anime Series That Are 10/10 Masterpieces",
-    "originalTitle": "5 Cartoon Network Anime Series That Are 10/10 Masterpieces",
-    "slug": "5-cartoon-network-anime-series-that-are-1010-masterpieces",
-    "source": "CBR Anime",
-    "sourceUrl": "https://www.cbr.com/cartoon-network-anime-series-flawless-masterpieces-list/",
-    "publishedAt": "2026-12-25T00:15:11.000Z",
-    "timestamp": 1798157711000,
-    "format": "Anime",
-    "category": "Anime News",
-    "imageUrl": "https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/04/the-cast-of-yu-yu-hakusho.jpg",
-    "studio": null,
-    "staff": [],
-    "voiceCast": [],
-    "sourceMaterial": null,
-    "matchedAnime": null,
-    "editorialSummary": "A notable production bulletin has arrived for 5 Cartoon Network Anime Series That Are 10/10 Masterpieces, outlining key releases and scheduling. As the anime industry continues its global expansion, developments regarding production committees, streaming licensing, animation studio workflows, and seasonal schedules offer valuable foresight into upcoming programming trends. AniHubStream monitors ongoing Japanese broadcast updates to ensure international audiences have access to synchronized episode schedules, official streaming metadata, and timely announcements across all major seasonal titles with zero disruptive takeovers. Full reporting and official production announcements originally published by CBR Anime.",
-    "wordCount": 90
-  },
-  {
-    "id": "3194ac3d4fb2",
-    "title": "Otaku Vampire's Love Bite Anime Casts Kana Ichinose as Main",
-    "originalTitle": "Otaku Vampire's Love Bite Anime Casts Kana Ichinose as Main Protagonist Hina Alucard",
-    "slug": "otaku-vampires-love-bite-anime-casts-kana-ichinose-as-main",
-    "source": "Anime Corner",
-    "sourceUrl": "https://animecorner.me/otaku-vampires-love-bite-anime-casts-kana-ichinose-as-main-protagonist-hina-alucard/",
-    "publishedAt": "2026-12-24T23:58:50.000Z",
-    "timestamp": 1798156730000,
-    "format": "Anime",
-    "category": "Anime News",
-    "imageUrl": "https://static.animecorner.me/2026/12/1798156351-2d6858e91f56248222201f98bc1edb72.jpg",
-    "studio": "TBA",
-    "staff": [
-      {
-        "role": "Original Creator",
-        "name": "Julietta Suzuki"
-      }
-    ],
-    "voiceCast": [
-      {
-        "character": "Hina Alucard",
-        "actor": "Kana Ichinose",
-        "voiceActor": "Kana Ichinose",
-        "name": "Kana Ichinose"
-      }
-    ],
-    "sourceMaterial": "MANGA",
-    "matchedAnime": null,
-    "editorialSummary": "Production updates surrounding Otaku Vampire's Love Bite Anime Casts Kana Ichinose as Main Protagonist Hina Alucard have been officially unveiled. Featuring key leadership under Original Creator Julietta Suzuki, originating from MANGA. Industry observers note that sustained collaboration between animation studios and international distribution partners continues to elevate seasonal broadcast quality worldwide. Whether discovering new seasonal releases or revisiting classic series, AniHubStream's streaming platform delivers fast, uninterrupted playback with high-definition multi-source streams. Original announcements, visual assets, and full coverage courtesy of Anime Corner.",
-    "wordCount": 82
   }
 ]
