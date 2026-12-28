@@ -2,6 +2,30 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://anihubstream.com/news/ruridragon-anime-reveals-teaser-trailer-fall-2027-premiere</loc>
+    <lastmod>2026-12-28</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-28T10:17:19.000Z</news:publication_date>
+      <news:title>RuriDragon Anime Reveals Teaser Trailer, Fall 2027 Premiere</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/kyoto-animations-ruri-dragon-anime-reveals-teaser-visual-fall-2027</loc>
+    <lastmod>2026-12-28</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-28T10:02:51.000Z</news:publication_date>
+      <news:title>Kyoto Animation's Ruri Dragon Anime Reveals Teaser Visual, Fall 2027</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://anihubstream.com/news/5-unwatchable-2000s-anime-series-that-were-once-considered</loc>
     <lastmod>2026-12-28</lastmod>
     <news:news>
@@ -959,18 +983,6 @@
       </news:publication>
       <news:publication_date>2026-12-26T12:18:27.000Z</news:publication_date>
       <news:title>Gundam-Con 2027 to Stream 3 Stages Worldwide With Live English</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/the-vermilion-mask-celebrates-first-cour-finale-with-new-illustration</loc>
-    <lastmod>2026-12-26</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-26T10:58:15.000Z</news:publication_date>
-      <news:title>The Vermilion Mask Celebrates First Cour Finale With New Illustration</news:title>
     </news:news>
   </url>
 </urlset>
