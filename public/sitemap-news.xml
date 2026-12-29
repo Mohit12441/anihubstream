@@ -2,6 +2,30 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://anihubstream.com/news/ace-of-the-diamond-act-ii-season-2-ends-brings-anime-to-203-episodes</loc>
+    <lastmod>2026-12-29</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-29T11:00:02.000Z</news:publication_date>
+      <news:title>Ace of the Diamond Act II Season 2 Ends, Brings Anime to 203 Episodes</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/kyouran-reijou-nia-liston-unveils-supporting-cast-theme-songs</loc>
+    <lastmod>2026-12-29</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-29T09:44:34.000Z</news:publication_date>
+      <news:title>'Kyouran Reijou Nia Liston' Unveils Supporting Cast, Theme Songs</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://anihubstream.com/news/black-clover-dub-stars-dallas-reid-jill-harris-on-asta-as-a-hype</loc>
     <lastmod>2026-12-29</lastmod>
     <news:news>
@@ -911,18 +935,6 @@
       </news:publication>
       <news:publication_date>2026-12-27T12:21:31.000Z</news:publication_date>
       <news:title>Additional Cast for 'Spirit Circle' Announced</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/millennium-family-anime-reveals-first-trailer-april-2027-premiere</loc>
-    <lastmod>2026-12-27</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-27T09:54:10.000Z</news:publication_date>
-      <news:title>Millennium Family Anime Reveals First Trailer, April 2027 Premiere</news:title>
     </news:news>
   </url>
 </urlset>
