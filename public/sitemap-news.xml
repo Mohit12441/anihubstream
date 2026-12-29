@@ -2,6 +2,30 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://anihubstream.com/news/gundam-seed-officially-ranks-its-top-10-characters-of-all-time-after</loc>
+    <lastmod>2026-12-29</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-29T23:35:18.000Z</news:publication_date>
+      <news:title>Gundam SEED Officially Ranks Its Top 10 Characters of All Time After</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/say-hello-to-the-next-6-big-fantasy-anime</loc>
+    <lastmod>2026-12-29</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-29T23:16:18.000Z</news:publication_date>
+      <news:title>Say Hello to the Next 6 Big Fantasy Anime</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://anihubstream.com/news/legendary-magical-girl-anime-returns-to-us-theaters-january-2-with</loc>
     <lastmod>2026-12-29</lastmod>
     <news:news>
@@ -34,7 +58,7 @@
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>2026-12-29T20:59:12.000Z</news:publication_date>
-      <news:title>HIDIVE to Stream Uncensored Version of Murciélago Anime in January</news:title>
+      <news:title>HIDIVE to Stream Uncensored Version of MURCIÉLAGO Anime in January</news:title>
     </news:news>
   </url>
   <url>
@@ -947,30 +971,6 @@
       </news:publication>
       <news:publication_date>2026-12-28T00:15:11.000Z</news:publication_date>
       <news:title>10 Greatest Manga of All Time, Ranked Once and For All</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/studio-ghibli-finally-brings-the-world-of-nausicaa-to-life-after-42</loc>
-    <lastmod>2026-12-27</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-27T23:00:11.000Z</news:publication_date>
-      <news:title>Studio Ghibli Finally Brings the World of Nausicaa to Life After 42</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/10-longest-anime-arcs-of-all-time-ranked</loc>
-    <lastmod>2026-12-27</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-27T22:15:11.000Z</news:publication_date>
-      <news:title>10 Longest Anime Arcs of All Time, Ranked</news:title>
     </news:news>
   </url>
 </urlset>

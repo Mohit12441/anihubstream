@@ -1,5 +1,45 @@
 [
   {
+    "id": "cc1d10300b99",
+    "title": "Gundam SEED Officially Ranks Its Top 10 Characters of All Time After",
+    "originalTitle": "Gundam SEED Officially Ranks Its Top 10 Characters of All Time After 300,000 Votes",
+    "slug": "gundam-seed-officially-ranks-its-top-10-characters-of-all-time-after",
+    "source": "CBR Anime",
+    "sourceUrl": "https://www.cbr.com/gundam-seed-most-popular-characters-2026-ranking/",
+    "publishedAt": "2026-12-29T23:35:18.000Z",
+    "timestamp": 1798587318000,
+    "format": "Anime",
+    "category": "Anime News",
+    "imageUrl": "https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/07/gundam-seed-s-strike-freedom-mecha.jpg",
+    "studio": null,
+    "staff": [],
+    "voiceCast": [],
+    "sourceMaterial": null,
+    "matchedAnime": null,
+    "editorialSummary": "A notable production bulletin has arrived for Gundam SEED Officially Ranks Its Top 10 Characters of All Time After 300,000 Votes, outlining key releases and scheduling. Broadcast schedules for upcoming seasons highlight an exciting convergence of celebrated auteur directors, returning blockbuster series, and inventive original productions. Anime fans looking for current seasonal broadcasts can explore AniHubStream's searchable index featuring verified episode countdowns, HD releases, and subtitle tracks. Official promotional materials, cast details, and coverage sourced from CBR Anime.",
+    "wordCount": 78
+  },
+  {
+    "id": "033ea5a0177e",
+    "title": "Say Hello to the Next 6 Big Fantasy Anime",
+    "originalTitle": "Say Hello to the Next 6 Big Fantasy Anime",
+    "slug": "say-hello-to-the-next-6-big-fantasy-anime",
+    "source": "CBR Anime",
+    "sourceUrl": "https://www.cbr.com/biggest-new-fantasy-anime-2027/",
+    "publishedAt": "2026-12-29T23:16:18.000Z",
+    "timestamp": 1798586178000,
+    "format": "Anime",
+    "category": "Anime News",
+    "imageUrl": "https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/the-eternal-fool-s-words-of-wisdom.jpg",
+    "studio": null,
+    "staff": [],
+    "voiceCast": [],
+    "sourceMaterial": null,
+    "matchedAnime": null,
+    "editorialSummary": "Fresh coverage on Say Hello to the Next 6 Big Fantasy Anime confirms upcoming plans across Japanese television and international streaming platforms. Broadcast schedules for upcoming seasons highlight an exciting convergence of celebrated auteur directors, returning blockbuster series, and inventive original productions. Anime fans looking for current seasonal broadcasts can explore AniHubStream's searchable index featuring verified episode countdowns, HD releases, and subtitle tracks. Verified reporting and initial broadcast schedules confirmed through CBR Anime.",
+    "wordCount": 73
+  },
+  {
     "id": "028a48caa8ad",
     "title": "Legendary Magical Girl Anime Returns to U.S. Theaters January 2 With",
     "originalTitle": "Legendary Magical Girl Anime Returns to U.S. Theaters January 2 With New Trailer",
@@ -41,8 +81,8 @@
   },
   {
     "id": "c9a3f4f603c9",
-    "title": "HIDIVE to Stream Uncensored Version of Murciélago Anime in January",
-    "originalTitle": "HIDIVE to Stream Uncensored Version of Murciélago Anime in January",
+    "title": "HIDIVE to Stream Uncensored Version of MURCIÉLAGO Anime in January",
+    "originalTitle": "HIDIVE to Stream Uncensored Version of MURCIÉLAGO Anime in January",
     "slug": "hidive-to-stream-uncensored-version-of-murcilago-anime-in-january",
     "source": "Anime Corner",
     "sourceUrl": "https://animecorner.me/hidive-to-stream-uncensored-version-of-murcielago-anime-in-january/",
@@ -56,7 +96,7 @@
     "voiceCast": [],
     "sourceMaterial": null,
     "matchedAnime": null,
-    "editorialSummary": "A notable production bulletin has arrived for HIDIVE to Stream Uncensored Version of Murciélago Anime in January, outlining key releases and scheduling. As the anime industry continues its global expansion, developments regarding production committees, streaming licensing, animation studio workflows, and seasonal schedules offer valuable foresight into upcoming programming trends. AniHubStream monitors ongoing Japanese broadcast updates to ensure international audiences have access to synchronized episode schedules, official streaming metadata, and timely announcements across all major seasonal titles with zero disruptive takeovers. Full reporting and official production announcements originally published by Anime Corner.",
+    "editorialSummary": "A notable production bulletin has arrived for HIDIVE to Stream Uncensored Version of MURCIÉLAGO Anime in January, outlining key releases and scheduling. As the anime industry continues its global expansion, developments regarding production committees, streaming licensing, animation studio workflows, and seasonal schedules offer valuable foresight into upcoming programming trends. AniHubStream monitors ongoing Japanese broadcast updates to ensure international audiences have access to synchronized episode schedules, official streaming metadata, and timely announcements across all major seasonal titles with zero disruptive takeovers. Full reporting and official production announcements originally published by Anime Corner.",
     "wordCount": 91
   },
   {
@@ -3450,13 +3490,63 @@
     "format": "Light Novel",
     "category": "Light Novel News",
     "imageUrl": "https://cdn.myanimelist.net/s/common/uploaded_files/1798379627-4b8df78a79171ea3e0ed91f321cf22ac.jpeg",
-    "studio": null,
-    "staff": [],
-    "voiceCast": [],
-    "sourceMaterial": null,
+    "studio": "Studio 3Hz",
+    "staff": [
+      {
+        "role": "Original Story",
+        "name": "Satoshi Wagahara"
+      },
+      {
+        "role": "Original Character Design",
+        "name": "029"
+      },
+      {
+        "role": "Director",
+        "name": "Daisuke Tsukushi"
+      },
+      {
+        "role": "Series Composition",
+        "name": "Masahiro Yokotani"
+      },
+      {
+        "role": "Character Design",
+        "name": "Yuudai Iino"
+      },
+      {
+        "role": "Design Works",
+        "name": "Ryou Akizuki"
+      }
+    ],
+    "voiceCast": [
+      {
+        "character": "Satan Jacob",
+        "actor": "Ryouta Oosaka",
+        "voiceActor": "Ryouta Oosaka",
+        "name": "Ryouta Oosaka"
+      },
+      {
+        "character": "Emilia Justina",
+        "actor": "Youko Hikasa",
+        "voiceActor": "Youko Hikasa",
+        "name": "Youko Hikasa"
+      },
+      {
+        "character": "Alciel",
+        "actor": "Yuuki Ono",
+        "voiceActor": "Yuuki Ono",
+        "name": "Yuuki Ono"
+      },
+      {
+        "character": "Chiho Sasaki",
+        "actor": "Nao Touyama",
+        "voiceActor": "Nao Touyama",
+        "name": "Nao Touyama"
+      }
+    ],
+    "sourceMaterial": "LIGHT NOVEL",
     "matchedAnime": null,
-    "editorialSummary": "Broadcasters and industry partners have announced major news regarding 'Hataraku Maou-sama!' Author Begins New Light Novel. This new release marks an important milestone for readers and collectors. Strong readership engagement frequently serves as a catalyst for future multimedia and anime adaptation decisions. Although an animated television series has yet to debut, fans of high-stakes story arcs can explore AniHubStream's curated anime catalog for closely matching thematic adventures. Source verification and official Japanese press releases tracked via MyAnimeList.",
-    "wordCount": 77
+    "editorialSummary": "Broadcasters and industry partners have announced major news regarding 'Hataraku Maou-sama!' Author Begins New Light Novel. Animation production is spearheaded by Studio 3Hz, featuring key leadership under Original Story Satoshi Wagahara, originating from LIGHT NOVEL, holding a strong 6.5/10 community rating. This new release marks an important milestone for readers and collectors. Strong readership engagement frequently serves as a catalyst for future multimedia and anime adaptation decisions. Although an animated television series has yet to debut, fans of high-stakes story arcs can explore AniHubStream's curated anime catalog for closely matching thematic adventures. Source verification and official Japanese press releases tracked via MyAnimeList.",
+    "wordCount": 102
   },
   {
     "id": "a9d411307d82",
@@ -4247,45 +4337,5 @@
     },
     "editorialSummary": "Industry sources have confirmed new developments concerning Sailor Moon's Original '90s Moon Stick Returns With New International Release Date. This announcement directly impacts the global community following Sailor Moon. Production timelines, voice cast reprisals, and international simulcast arrangements remain focal points for fans eager to see key story arcs animated with cinematic fidelity. With anticipation building for this next chapter, fans can stream the complete animated series in full 1080p high definition—featuring dual audio options and accurate subtitles—over on AniHubStream's dedicated episode hub for Sailor Moon. Full reporting and official production announcements originally published by CBR Anime.",
     "wordCount": 97
-  },
-  {
-    "id": "238605e6a818",
-    "title": "5 Best Anime Franchises Ever Made, Ranked",
-    "originalTitle": "5 Best Anime Franchises Ever Made, Ranked",
-    "slug": "5-best-anime-franchises-ever-made-ranked",
-    "source": "CBR Anime",
-    "sourceUrl": "https://www.cbr.com/best-anime-franchises-ever-made-ranked/",
-    "publishedAt": "2026-12-26T21:15:11.000Z",
-    "timestamp": 1798319711000,
-    "format": "Anime",
-    "category": "Anime News",
-    "imageUrl": "https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/04/sailor-moon-and-son-goku-90s-anime-collage.jpg",
-    "studio": null,
-    "staff": [],
-    "voiceCast": [],
-    "sourceMaterial": null,
-    "matchedAnime": null,
-    "editorialSummary": "A notable production bulletin has arrived for 5 Best Anime Franchises Ever Made, Ranked, outlining key releases and scheduling. Broadcast schedules for upcoming seasons highlight an exciting convergence of celebrated auteur directors, returning blockbuster series, and inventive original productions. Anime fans looking for current seasonal broadcasts can explore AniHubStream's searchable index featuring verified episode countdowns, HD releases, and subtitle tracks. Official promotional materials, cast details, and coverage sourced from CBR Anime.",
-    "wordCount": 71
-  },
-  {
-    "id": "e5755e7e52fd",
-    "title": "10 Most Powerful Anime Swords of All Time",
-    "originalTitle": "10 Most Powerful Anime Swords of All Time",
-    "slug": "10-most-powerful-anime-swords-of-all-time",
-    "source": "CBR Anime",
-    "sourceUrl": "https://www.cbr.com/most-powerful-anime-swords-of-all-time/",
-    "publishedAt": "2026-12-26T20:15:11.000Z",
-    "timestamp": 1798316111000,
-    "format": "Anime",
-    "category": "Anime News",
-    "imageUrl": "https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/07/screenshot-2026-07-20-at-01-49-58-inuyasha_and_dragon_scale_tessaiga-webp-webp-image-1280-x-720-pixels-1.jpg",
-    "studio": null,
-    "staff": [],
-    "voiceCast": [],
-    "sourceMaterial": null,
-    "matchedAnime": null,
-    "editorialSummary": "Fresh coverage on 10 Most Powerful Anime Swords of All Time confirms upcoming plans across Japanese television and international streaming platforms. As the anime industry continues its global expansion, developments regarding production committees, streaming licensing, animation studio workflows, and seasonal schedules offer valuable foresight into upcoming programming trends. AniHubStream monitors ongoing Japanese broadcast updates to ensure international audiences have access to synchronized episode schedules, official streaming metadata, and timely announcements across all major seasonal titles with zero disruptive takeovers. Primary reporting, production credits, and official artwork verified via CBR Anime.",
-    "wordCount": 90
   }
 ]
