@@ -1107,10 +1107,60 @@
     "format": "Anime",
     "category": "Anime Franchise Update",
     "imageUrl": "https://i0.wp.com/anitrendz.net/news/wp-content/uploads/2026/12/BlackClover_S2_BaseAsset_KV_16x9_3840x2160_LogoCenter_Copyright_en-US.png?fit=3840%2C2160&ssl=1",
-    "studio": null,
-    "staff": [],
-    "voiceCast": [],
-    "sourceMaterial": null,
+    "studio": "Studio Pierrot",
+    "staff": [
+      {
+        "role": "Original Creator",
+        "name": "Yuuki Tabata"
+      },
+      {
+        "role": "Character Design",
+        "name": "Itsuko Takeda"
+      },
+      {
+        "role": "Sub Character Design",
+        "name": "Kumiko Tokunaga"
+      },
+      {
+        "role": "Prop Design",
+        "name": "Kousei Takahashi"
+      },
+      {
+        "role": "Main Animator",
+        "name": "Shunji Akasaka"
+      },
+      {
+        "role": "Main Animator",
+        "name": "Takaya Sunagawa"
+      }
+    ],
+    "voiceCast": [
+      {
+        "character": "Noelle Silva",
+        "actor": "Kana Yuuki",
+        "voiceActor": "Kana Yuuki",
+        "name": "Kana Yuuki"
+      },
+      {
+        "character": "Yuno",
+        "actor": "Nobunaga Shimazaki",
+        "voiceActor": "Nobunaga Shimazaki",
+        "name": "Nobunaga Shimazaki"
+      },
+      {
+        "character": "Asta",
+        "actor": "Gakuto Kajiwara",
+        "voiceActor": "Gakuto Kajiwara",
+        "name": "Gakuto Kajiwara"
+      },
+      {
+        "character": "Finral Roulacase",
+        "actor": "Jun Fukuyama",
+        "voiceActor": "Jun Fukuyama",
+        "name": "Jun Fukuyama"
+      }
+    ],
+    "sourceMaterial": "MANGA",
     "matchedAnime": {
       "title": "Black Clover",
       "slug": "black-clover",
@@ -1124,8 +1174,8 @@
         "fantasy"
       ]
     },
-    "editorialSummary": "Production updates surrounding Black Clover Dub Stars Dallas Reid & Jill Harris on Asta as a Hype Man and Noelle’s Magical Girl-esque Moment have been officially unveiled. This announcement directly impacts the global community following Black Clover. Production timelines, voice cast reprisals, and international simulcast arrangements remain focal points for fans eager to see key story arcs animated with cinematic fidelity. With anticipation building for this next chapter, fans can stream the complete animated series in full 1080p high definition—featuring dual audio options and accurate subtitles—over on AniHubStream's dedicated episode hub for Black Clover. Full reporting and official production announcements originally published by Anime Trending.",
-    "wordCount": 105
+    "editorialSummary": "Production updates surrounding Black Clover Dub Stars Dallas Reid & Jill Harris on Asta as a Hype Man and Noelle’s Magical Girl-esque Moment have been officially unveiled. Animation production is spearheaded by Studio Pierrot, featuring key leadership under Original Creator Yuuki Tabata, originating from MANGA, holding a strong 7.9/10 community rating. This announcement directly impacts the global community following Black Clover. Production timelines, voice cast reprisals, and international simulcast arrangements remain focal points for fans eager to see key story arcs animated with cinematic fidelity. With anticipation building for this next chapter, fans can stream the complete animated series in full 1080p high definition—featuring dual audio options and accurate subtitles—over on AniHubStream's dedicated episode hub for Black Clover. Full reporting and official production announcements originally published by Anime Trending.",
+    "wordCount": 129
   },
   {
     "id": "bb032938e080",
@@ -3739,63 +3789,13 @@
     "format": "Light Novel",
     "category": "Light Novel News",
     "imageUrl": "https://cdn.myanimelist.net/s/common/uploaded_files/1798379627-4b8df78a79171ea3e0ed91f321cf22ac.jpeg",
-    "studio": "Studio 3Hz",
-    "staff": [
-      {
-        "role": "Original Story",
-        "name": "Satoshi Wagahara"
-      },
-      {
-        "role": "Original Character Design",
-        "name": "029"
-      },
-      {
-        "role": "Director",
-        "name": "Daisuke Tsukushi"
-      },
-      {
-        "role": "Series Composition",
-        "name": "Masahiro Yokotani"
-      },
-      {
-        "role": "Character Design",
-        "name": "Yuudai Iino"
-      },
-      {
-        "role": "Design Works",
-        "name": "Ryou Akizuki"
-      }
-    ],
-    "voiceCast": [
-      {
-        "character": "Satan Jacob",
-        "actor": "Ryouta Oosaka",
-        "voiceActor": "Ryouta Oosaka",
-        "name": "Ryouta Oosaka"
-      },
-      {
-        "character": "Emilia Justina",
-        "actor": "Youko Hikasa",
-        "voiceActor": "Youko Hikasa",
-        "name": "Youko Hikasa"
-      },
-      {
-        "character": "Alciel",
-        "actor": "Yuuki Ono",
-        "voiceActor": "Yuuki Ono",
-        "name": "Yuuki Ono"
-      },
-      {
-        "character": "Chiho Sasaki",
-        "actor": "Nao Touyama",
-        "voiceActor": "Nao Touyama",
-        "name": "Nao Touyama"
-      }
-    ],
-    "sourceMaterial": "LIGHT NOVEL",
+    "studio": null,
+    "staff": [],
+    "voiceCast": [],
+    "sourceMaterial": null,
     "matchedAnime": null,
-    "editorialSummary": "Broadcasters and industry partners have announced major news regarding 'Hataraku Maou-sama!' Author Begins New Light Novel. Animation production is spearheaded by Studio 3Hz, featuring key leadership under Original Story Satoshi Wagahara, originating from LIGHT NOVEL, holding a strong 6.5/10 community rating. This new release marks an important milestone for readers and collectors. Strong readership engagement frequently serves as a catalyst for future multimedia and anime adaptation decisions. Although an animated television series has yet to debut, fans of high-stakes story arcs can explore AniHubStream's curated anime catalog for closely matching thematic adventures. Source verification and official Japanese press releases tracked via MyAnimeList.",
-    "wordCount": 102
+    "editorialSummary": "Broadcasters and industry partners have announced major news regarding 'Hataraku Maou-sama!' Author Begins New Light Novel. This new release marks an important milestone for readers and collectors. Strong readership engagement frequently serves as a catalyst for future multimedia and anime adaptation decisions. Although an animated television series has yet to debut, fans of high-stakes story arcs can explore AniHubStream's curated anime catalog for closely matching thematic adventures. Source verification and official Japanese press releases tracked via MyAnimeList.",
+    "wordCount": 77
   },
   {
     "id": "a9d411307d82",
