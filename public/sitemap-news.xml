@@ -2,6 +2,18 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://anihubstream.com/news/10-most-unwatchable-anime-from-every-year-of-the-2000s</loc>
+    <lastmod>2026-12-30</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-30T21:15:18.000Z</news:publication_date>
+      <news:title>10 Most Unwatchable Anime From Every Year Of The 2000s</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://anihubstream.com/news/interview-macross-creator-shoji-kawamori-on-modern-anime-i-think</loc>
     <lastmod>2026-12-30</lastmod>
     <news:news>
@@ -731,30 +743,6 @@
       </news:publication>
       <news:publication_date>2026-12-28T21:40:18.000Z</news:publication_date>
       <news:title>Dragon Ball Drops 62 Official Character Designs in New Year-End</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/4-masterpiece-anime-with-better-sword-fights-than-demon-slayer</loc>
-    <lastmod>2026-12-28</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-28T21:15:18.000Z</news:publication_date>
-      <news:title>4 Masterpiece Anime With Better Sword Fights Than Demon Slayer</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/hidive-licenses-tsugumi-project-for-winter-2027-streaming</loc>
-    <lastmod>2026-12-28</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-28T21:08:04.000Z</news:publication_date>
-      <news:title>HIDIVE Licenses Tsugumi Project for Winter 2027 Streaming</news:title>
     </news:news>
   </url>
 </urlset>
