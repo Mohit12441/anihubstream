@@ -2,6 +2,42 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://anihubstream.com/news/gundam-officially-confirms-the-end-of-an-era-after-nearly-9-years</loc>
+    <lastmod>2026-12-30</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-30T23:35:18.000Z</news:publication_date>
+      <news:title>Gundam Officially Confirms the End of an Era After Nearly 9 Years</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/10-anime-ranked-to-find-the-greatest-of-all-time</loc>
+    <lastmod>2026-12-30</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-30T23:15:18.000Z</news:publication_date>
+      <news:title>10 Anime Ranked to Find the Greatest of All Time</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/the-apothecary-diaries-author-hyuganatsu-talks-maomao-and-romance</loc>
+    <lastmod>2026-12-30</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-30T22:34:13.000Z</news:publication_date>
+      <news:title>The Apothecary Diaries Author Hyuganatsu Talks Maomao and Romance</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://anihubstream.com/news/10-most-unwatchable-anime-from-every-year-of-the-2000s</loc>
     <lastmod>2026-12-30</lastmod>
     <news:news>
@@ -695,54 +731,6 @@
       </news:publication>
       <news:publication_date>2026-12-29T01:15:18.000Z</news:publication_date>
       <news:title>10 Anime Characters Powerful Enough to Defeat Beerus</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/major-piracy-site-hacked-with-malware-disguised-as-anime-episodes</loc>
-    <lastmod>2026-12-28</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-28T23:35:18.000Z</news:publication_date>
-      <news:title>Major Piracy Site Hacked With Malware Disguised as Anime Episodes</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/anime-that-get-power-progression-right</loc>
-    <lastmod>2026-12-28</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-28T23:15:18.000Z</news:publication_date>
-      <news:title>Anime That Get Power Progression Right</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/celebrating-a-merry-christmas-in-2026-with-the-anime-world</loc>
-    <lastmod>2026-12-28</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-28T23:13:52.000Z</news:publication_date>
-      <news:title>Celebrating A Merry Christmas in 2026 with the Anime World</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/dragon-ball-drops-62-official-character-designs-in-new-year-end</loc>
-    <lastmod>2026-12-28</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-28T21:40:18.000Z</news:publication_date>
-      <news:title>Dragon Ball Drops 62 Official Character Designs in New Year-End</news:title>
     </news:news>
   </url>
 </urlset>
