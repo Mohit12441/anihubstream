@@ -2,6 +2,42 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://anihubstream.com/news/japan-officially-names-its-no-1-manga-of-2026</loc>
+    <lastmod>2026-12-31</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-31T23:30:18.000Z</news:publication_date>
+      <news:title>Japan Officially Names Its No. 1 Manga of 2026</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/10-unwatchable-anime-that-are-all-hype-and-no-substance</loc>
+    <lastmod>2026-12-31</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-31T23:15:18.000Z</news:publication_date>
+      <news:title>10 Unwatchable Anime That Are All Hype and No Substance</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/solo-leveling-webtoon-officially-ends-after-12-episodes</loc>
+    <lastmod>2026-12-31</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-31T21:41:18.000Z</news:publication_date>
+      <news:title>Solo Leveling Webtoon Officially Ends After 12 Episodes</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://anihubstream.com/news/5-strongest-gundams-that-never-appeared-in-an-anime-ranked</loc>
     <lastmod>2026-12-31</lastmod>
     <news:news>
@@ -587,42 +623,6 @@
       </news:publication>
       <news:publication_date>2026-12-29T23:56:09.000Z</news:publication_date>
       <news:title>A Season for Romance: Three Series That Stand Out in Fall 2026</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/gundam-seed-officially-ranks-its-top-10-characters-of-all-time-after</loc>
-    <lastmod>2026-12-29</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-29T23:35:18.000Z</news:publication_date>
-      <news:title>Gundam SEED Officially Ranks Its Top 10 Characters of All Time After</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/say-hello-to-the-next-6-big-fantasy-anime</loc>
-    <lastmod>2026-12-29</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-29T23:16:18.000Z</news:publication_date>
-      <news:title>Say Hello to the Next 6 Big Fantasy Anime</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/legendary-magical-girl-anime-returns-to-us-theaters-january-2-with</loc>
-    <lastmod>2026-12-29</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-29T21:40:19.000Z</news:publication_date>
-      <news:title>Legendary Magical Girl Anime Returns to U.S. Theaters January 2 With</news:title>
     </news:news>
   </url>
 </urlset>
