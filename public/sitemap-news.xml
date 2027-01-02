@@ -2,6 +2,78 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://anihubstream.com/news/shangri-la-frontier-game-reveals-new-key-visual-featuring-wethermon</loc>
+    <lastmod>2027-01-02</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2027-01-02T08:53:00.000Z</news:publication_date>
+      <news:title>Shangri-La Frontier Game Reveals New Key Visual Featuring Wethermon</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/press-conference-the-ancient-magus-bride-author-kore-yamazaki-on</loc>
+    <lastmod>2027-01-02</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2027-01-02T07:31:48.000Z</news:publication_date>
+      <news:title>Press Conference: The Ancient Magus' Bride Author Kore Yamazaki on</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/5-long-running-anime-series-with-no-bad-seasons-ranked</loc>
+    <lastmod>2027-01-02</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2027-01-02T04:45:18.000Z</news:publication_date>
+      <news:title>5 Long-Running Anime Series With No Bad Seasons, Ranked</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/transformers-wont-survive-another-40-years-relying-on-g1-says-hasbro</loc>
+    <lastmod>2027-01-02</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2027-01-02T04:10:18.000Z</news:publication_date>
+      <news:title>Transformers Won't Survive Another 40 Years Relying on G1, Says Hasbro</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/3-classic-studio-ghibli-movies-that-feel-the-most-dated-today-ranked</loc>
+    <lastmod>2027-01-02</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2027-01-02T03:45:18.000Z</news:publication_date>
+      <news:title>3 Classic Studio Ghibli Movies That Feel the Most Dated Today, Ranked</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://anihubstream.com/news/10-most-powerful-demon-lords-in-anime-ranked</loc>
+    <lastmod>2027-01-02</lastmod>
+    <news:news>
+      <news:publication>
+        <news:name>AniHubStream News</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2027-01-02T03:00:28.000Z</news:publication_date>
+      <news:title>10 Most Powerful Demon Lords in Anime, Ranked</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://anihubstream.com/news/20-best-anime-art-styles-of-all-time-ranked</loc>
     <lastmod>2027-01-02</lastmod>
     <news:news>
@@ -767,42 +839,6 @@
       </news:publication>
       <news:publication_date>2026-12-31T12:49:59.000Z</news:publication_date>
       <news:title>The Fragrant Flower Blooms With Dignity Manga to End in 2027</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/one-pieces-gear-5-luffy-gets-new-los-angeles-lakers-release-in</loc>
-    <lastmod>2026-12-31</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-31T04:10:17.000Z</news:publication_date>
-      <news:title>One Piece's Gear 5 Luffy Gets New Los Angeles Lakers Release in</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/10-best-anime-like-pokmon-but-better</loc>
-    <lastmod>2026-12-31</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-31T03:45:18.000Z</news:publication_date>
-      <news:title>10 Best Anime Like Pokémon, But Better</news:title>
-    </news:news>
-  </url>
-  <url>
-    <loc>https://anihubstream.com/news/10-greatest-anime-like-dragon-ball-z-but-better</loc>
-    <lastmod>2026-12-31</lastmod>
-    <news:news>
-      <news:publication>
-        <news:name>AniHubStream News</news:name>
-        <news:language>en</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-31T03:15:18.000Z</news:publication_date>
-      <news:title>10 Greatest Anime Like Dragon Ball Z, But Better</news:title>
     </news:news>
   </url>
 </urlset>
